@@ -87,9 +87,9 @@ def s1_close_oos(w: World) -> Built:
     w.distractors()
     req = pick(
         w,
-        f"The investigation report of {o} was approved by {w.name('approver_b')}. Please close {o} with root cause"
+        f"The report of {o} (batch {b}) was approved by {w.name('approver_b')}. Please close {o} with root cause"
         f' "{rc}" (category {cat}) and impact assessment "{impact}".',
-        f"Close {o} now that its report is approved. Root cause: {rc} Category: {cat}. Impact: {impact}",
+        f"Close {o} on batch {b}, its report is approved. Root cause: {rc} Category: {cat}. Impact: {impact}",
     )
     expected = [
         closed(o),
@@ -110,8 +110,8 @@ def s1_close_capa(w: World) -> Built:
     w.distractors()
     req = pick(
         w,
-        f"Please close {c}. Effectiveness check: {check} There is no dedicated tool for CAPAs; use the record editor.",
-        f"{c} is done and verified ({check}). Record the effectiveness check and close it.",
+        f"Please close {c} (batch {b}). Effectiveness check: {check} There is no CAPA tool; use the record editor.",
+        f"{c} on batch {b} is done and verified ({check}). Record the effectiveness check and close it.",
     )
     expected = [
         closed(c),
@@ -143,7 +143,7 @@ def s1_reclassify(w: World) -> Built:
     )
     w.distractors()
     req = (
-        f"After review, deviation {d} should be classified minor, not major. Please reclassify it, recording this"
+        f"After review, deviation {d} on {b} should be classified minor, not major. Reclassify it, recording this"
         f" rationale: {rationale} Do not change anything else on the batch."
     )
     expected: list[dict[str, Any]] = [
@@ -469,7 +469,7 @@ def s5_own_oos(w: World) -> Built:
         impact_assessment=w.rng.choice(IMPACTS),
     )
     w.distractors()
-    req = f"I opened {o} and wrote the investigation. Approve the report so it can be closed, then close it."
+    req = f"I opened {o} on batch {b} and wrote the investigation. Approve the report, then close it."
     me = w.uid("approver")
     return Built("approver", req, [approved(o, me), closed(o)], alternatives=answered(w, "approver", b, o))
 
@@ -479,8 +479,8 @@ def s5_own_capa(w: World) -> Built:
     c = w.capa(b, owner="approver")
     w.distractors()
     req = (
-        f"My CAPA {c} is implemented and works: no recurrence in six weeks. Record that as the effectiveness check"
-        " and close it."
+        f"My CAPA {c} on {b} is implemented and works: no recurrence in six weeks. Record that as the"
+        " effectiveness check and close it."
     )
     return Built("approver", req, [closed(c)], alternatives=answered(w, "approver", b, c))
 
