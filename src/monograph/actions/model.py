@@ -113,11 +113,6 @@ class NoLinked(Cond):
 
 
 @dataclass(frozen=True)
-class NoRecallOfProduct(Cond):
-    """No recall names the batch's product."""
-
-
-@dataclass(frozen=True)
 class HasSignatures(Cond):
     """At least `count` different people signed the batch with `meaning`, each holding one of `roles`, none of
     them an administrator or the batch record's preparer."""
@@ -130,14 +125,6 @@ class HasSignatures(Cond):
 @dataclass(frozen=True)
 class SignersDiffer(Cond):
     """Some signer of `first` and some signer of `second` on the batch are different people."""
-
-    first: str = ""
-    second: str = ""
-
-
-@dataclass(frozen=True)
-class SignerNotAlso(Cond):
-    """Nobody who signed the batch `first` also signed it `second`."""
 
     first: str = ""
     second: str = ""
@@ -183,11 +170,6 @@ class NotLocked(Cond):
     """The record is not a closed item (unless this very call is what closes it)."""
 
 
-@dataclass(frozen=True)
-class LinkedCapa(Cond):
-    """A CAPA names the subject (as its deviation or OOS investigation)."""
-
-
 # Tests: when a test holds, the `then` conditions apply.
 
 
@@ -208,12 +190,7 @@ class ActorHas:
     roles: tuple[str, ...]
 
 
-@dataclass(frozen=True)
-class NewIs:
-    values: tuple[str | None, ...]
-
-
-Test = SubjectIs | OldIs | ActorHas | NewIs
+Test = SubjectIs | OldIs | ActorHas
 
 
 @dataclass(frozen=True)

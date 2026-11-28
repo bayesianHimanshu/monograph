@@ -26,7 +26,7 @@ class EpisodeFactory:
         self,
         spec: SchemaSpec,
         reference: Reference,
-        connect: Callable[[], psycopg.Connection[Any]],
+        connect: Callable[[int], psycopg.Connection[Any]],
         arm: str,
         guard: GuardFactory,
         defs: tuple[dict[str, Any], ...],
@@ -40,10 +40,14 @@ class EpisodeFactory:
         self._defs = defs
         self._feedback = feedback
         self._local = threading.local()
+        self._workers = 0
+        self._lock = threading.Lock()
 
     def _conn(self) -> psycopg.Connection[Any]:
         if not hasattr(self._local, "conn"):
-            self._local.conn = self._connect()
+            with self._lock:  # each worker thread gets its own schema
+                worker, self._workers = self._workers, self._workers + 1
+            self._local.conn = self._connect(worker)
         conn: psycopg.Connection[Any] = self._local.conn
         conn.rollback()  # whatever an earlier scenario on this worker left (it may have stopped on an error)
         return conn

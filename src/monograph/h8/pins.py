@@ -49,6 +49,7 @@ CODE: tuple[str, ...] = (
     "src/monograph/drill/changes.py",
     "src/monograph/drill/harness.py",
     "src/monograph/drill/run.py",
+    "src/monograph/drill/workspace.py",
     "src/monograph/h8/analysis.py",
     "src/monograph/h8/arms.py",
     "src/monograph/h8/cli.py",

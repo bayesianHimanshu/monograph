@@ -91,7 +91,7 @@ def run_config(
     split: str,
     client: ToolClient,
     write: Writer,
-    connect: Callable[[], psycopg.Connection[Any]],
+    connect: Callable[[int], psycopg.Connection[Any]],
     system: str,
     defs: tuple[dict[str, Any], ...],
     guard: arms.GuardFactory,

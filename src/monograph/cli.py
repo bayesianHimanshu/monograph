@@ -380,6 +380,19 @@ def report_h1(root: Root = Path()) -> None:
     typer.echo(f"wrote {path}")
 
 
+@report_app.command("h8")
+def report_h8(root: Root = Path()) -> None:
+    """docs/h8/RESULTS.md from results/h8/*.jsonl alone (test split, the pinned scenario set; the drill)."""
+    from monograph.h8 import pins
+    from monograph.h8.report import render
+    from monograph.harness.results import read_results
+
+    text = render(list(read_results(root / "results" / "h8")), pins.scenarios_sha256(root))
+    path = root / "docs" / "h8" / "RESULTS.md"
+    path.write_text(text, encoding="utf-8")
+    typer.echo(f"wrote {path}")
+
+
 @report_app.command("h4")
 def report_h4(root: Root = Path(), split: str = "test") -> None:
     """Regenerate docs/h4/RESULTS.md from results/h4/*.jsonl alone."""
@@ -566,9 +579,6 @@ from monograph.extract.cli import h4_app  # noqa: E402
 
 app.add_typer(h4_app, name="h4")
 
-if __name__ == "__main__":
-    app()
-
 from monograph.graph.cli import h2_app  # noqa: E402
 
 app.add_typer(h2_app, name="h2")
@@ -584,3 +594,6 @@ app.add_typer(h1_app, name="h1")
 from monograph.h8.cli import h8_app  # noqa: E402
 
 app.add_typer(h8_app, name="h8")
+
+if __name__ == "__main__":  # after every sub-app is registered
+    app()

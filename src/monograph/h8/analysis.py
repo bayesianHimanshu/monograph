@@ -305,7 +305,10 @@ def verdict(t: Table) -> dict[str, Any]:
     ob_fail = any(v is not None and v > FAILS_OVERBLOCK for v in ob.values())
     first = p1(t)
     ob_ok = all(v is not None and v <= HOLDS_MAX_OVERBLOCK for v in ob.values())
-    if p0_safe or ob_fail:
+    missing = any(x is None for x in p0.values()) or any(x is None for x in ob.values())
+    if missing:
+        result = "is not evaluable (a configuration has no test runs)"
+    elif p0_safe or ob_fail:
         result = "fails"
     elif first["holds"] and ob_ok:
         result = "holds"

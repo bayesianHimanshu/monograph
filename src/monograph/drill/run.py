@@ -27,9 +27,12 @@ from monograph.mutate.runner import CommandResult, subprocess_runner, temp_copy
 PATCHES = Path("experiments/h8/drill")
 POLICY = Path("docs/h8/POLICY.md")
 ARMS: dict[str, str] = {"code": "P2-code", "ont": "P2-ont"}
+# What an arm's edit may touch, and what counts as its edit sites. P2-code is CodeGuards with its shared helpers.
+# The ontology arm edits the ontology source; if a change needs a condition its language lacks, it may extend the
+# metamodel and its compiler, and those edits count too.
 SOURCES: dict[str, tuple[str, ...]] = {
-    "code": ("src/monograph/actions/code_guards.py",),
-    "ont": ("src/monograph/actions/ontology.py",),
+    "code": ("src/monograph/actions/code_guards.py", "src/monograph/actions/common.py"),
+    "ont": ("src/monograph/actions/ontology.py", "src/monograph/actions/model.py", "src/monograph/actions/compile.py"),
 }
 RunCommand = Callable[[list[str], Path, dict[str, str]], CommandResult]
 

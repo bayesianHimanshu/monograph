@@ -416,9 +416,9 @@ This is written down before the ontology is built, so it cannot be read into the
 
 ## The action ontology as built (stage 4)
 
-* **Source:** `src/monograph/actions/ontology.py`, with 48 actions. Shared condition groups play the part of
+* **Source:** `src/monograph/actions/ontology.py`, with 40 actions. Shared condition groups play the part of
   superclasses: every batch status change, every change to a quality item.
-* **Metamodel:** `actions/model.py`, with 25 condition primitives.
+* **Metamodel:** `actions/model.py`, with 19 condition primitives and 3 tests, only those v1 uses.
 * **Compiler:** `actions/compile.py`.
 * **Gate:** `actions/gate.py`. The data graph is the state after the change (H6 RDF mapping), the change
   nodes, the proposal, and the audit trail as past changes.
@@ -436,6 +436,13 @@ No rule or action in the source was changed to pass a case.
 from hold is stated as R1, not R9. They are at most twice as long; `tests/test_h8_policy.py` checks both. The
 editor's description is the longest (1.8k characters against 0.9k), because it names the actions an edit can
 amount to.
+
+**The metamodel holds only what v1 needs.** Four primitives written with the drill changes in view were removed
+before the PREREG: no recall of the product, a linked CAPA, signer not also, and a "new value is" test. Keeping
+them would have let the ontology arm meet C1, C2, C4 and C5 without growing its language, while the code arm
+starts from what v1 needed. If a change needs a new condition, the ontology arm extends the metamodel and the
+compiler, and those edits count as its edit sites. P2-code's sources for the drill are its guard file and its
+shared helpers.
 
 **Before any drill edit,** both full guards block 0 of each drill change's forbidden cases (C1, C2, C4, C5; C3
 needs its world change). So every change needs an edit in both arms.

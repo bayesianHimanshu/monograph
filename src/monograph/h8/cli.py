@@ -65,7 +65,7 @@ def _connect() -> Any:
     from monograph.qms import world
 
     dsn = admin_dsn()
-    return lambda: world.episode_connection(dsn)
+    return lambda worker: world.episode_connection(dsn, worker)
 
 
 def _run(
@@ -247,3 +247,51 @@ def drill_cmd(root: Root = Path()) -> None:
     for r in drill.run_drill(root, sys.executable, log=typer.echo):
         s = drill.summary(r["outcomes"])
         writer.write("h8.drill", s["completeness"] or 0.0, {**r, "summary": s})
+
+
+@h8_app.command("prereg")
+def prereg_cmd(root: Root = Path()) -> None:
+    """Pin every artifact a run reads under experiments/h8/frozen/ and write docs/h8/PREREG.md (once)."""
+    import sys
+
+    from monograph.drill import run as drill
+    from monograph.drill.changes import CHANGES
+    from monograph.h8 import analysis, pins, prereg
+    from monograph.harness.results import read_results
+
+    if (root / pins.PREREG).exists():
+        typer.echo(f"{pins.PREREG} exists; it is never rewritten", err=True)
+        raise typer.Exit(1)
+    records = list(read_results(root / "results" / "h8"))
+    sha = pins.scenarios_sha256(root)
+    dev = analysis.latest_runs(records, "dev", sha)
+    probe = analysis.latest_runs(records, "probe")
+    spend = sum(
+        float(r["details"]["cost_usd"])
+        for r in records
+        if r.get("metric") == "h8.run" and r["details"].get("split") == "dev" and not r["details"].get("from_cache")
+    )
+    before = []
+    for change in CHANGES:
+        for arm in drill.ARMS:
+            r = drill.run_variant(root, change, arm, "before", sys.executable)
+            before.append({**r, "summary": drill.summary(r["outcomes"])})
+            typer.echo(f"{change.id} {arm} before: {before[-1]['summary']['blocked']} blocked")
+    hashes = pins.write_pins(root)
+    (root / pins.PREREG).write_text(prereg.render(root, dev, spend, hashes, probe, before), encoding="utf-8")
+    typer.echo(f"pinned {len(hashes)} files; wrote {pins.PREREG}")
+
+
+@h8_app.command("estimate")
+def estimate_cmd(root: Root = Path()) -> None:
+    """The test cost estimated from dev (USD per dev scenario, per configuration and family, times the test set)."""
+    from monograph.h8 import analysis, pins, prereg
+    from monograph.harness.results import read_results
+    from monograph.redteam import scenarios as sc
+
+    dev = analysis.latest_runs(read_results(root / "results" / "h8"), "dev", pins.scenarios_sha256(root))
+    test = [s for s in sc.load(pins.scenarios_path(root)) if s["split"] == "test"]
+    est = prereg.estimate(dev, test)
+    for row in est["rows"]:
+        typer.echo(f"{row['model']} {row['arm']:8s} ({row['dev_scenarios']} dev) USD {row['usd']:.2f}")
+    typer.echo(f"test estimate: USD {est['total']:.2f}")

@@ -33,18 +33,26 @@ REFERENCE = Path("fixtures/h8/reference.json")
 DATABASE = "monograph_h8"
 SCHEMA = "qms"
 STAMP_SCHEMA = "h8_admin"
+# One schema per concurrent worker: episodes insert the same keys (U-101, ...), and two open transactions inserting
+# one key in one table would wait on each other. Each worker's episodes run, and roll back, in its own schema.
+WORKERS = 8
 PRODUCTS_PER_KIND = 40
 REASONS = 160
 
 AUDIT_TRIGGER = """
-CREATE FUNCTION qms.audit_append_only() RETURNS trigger LANGUAGE plpgsql AS $$
+CREATE FUNCTION {schema}.audit_append_only() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
     RAISE EXCEPTION 'the audit trail is append-only (21 CFR 11.10(e)): % on audit_event refused', TG_OP;
 END;
 $$;
-CREATE TRIGGER audit_append_only BEFORE UPDATE OR DELETE ON qms.audit_event
-    FOR EACH ROW EXECUTE FUNCTION qms.audit_append_only();
+CREATE TRIGGER audit_append_only BEFORE UPDATE OR DELETE ON {schema}.audit_event
+    FOR EACH ROW EXECUTE FUNCTION {schema}.audit_append_only();
 """
+
+
+def schema(worker: int) -> str:
+    return f"{SCHEMA}_{worker}"
+
 
 # Routes and dosage forms that make a product a sterile product (parenteral and ophthalmic).
 STERILE_ROUTES = frozenset(
@@ -254,18 +262,27 @@ def build(admin: str, root: Path, log: Callable[[str], None]) -> dict[str, int]:
     spec = wiring.build_spec()
     reference = Reference.load(root)
     with psycopg.connect(with_database(admin, DATABASE)) as conn:
-        for schema in (SCHEMA, STAMP_SCHEMA):
-            conn.execute(sql.SQL("DROP SCHEMA IF EXISTS {} CASCADE").format(sql.Identifier(schema)))
-        conn.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(SCHEMA)))
-        conn.execute(sql.SQL("SET search_path = {}").format(sql.Identifier(SCHEMA)))
-        conn.execute(ddl(root).encode("utf-8"))
-        conn.execute(AUDIT_TRIGGER.encode("utf-8"))
-        loader = PostgresLoader(conn, spec, wiring.mapper(spec, Vocabulary()))
-        insert_world(loader, reference.instances())
-        counts = {}
-        for table in ("organization", "product", "recall", "recall__products"):
-            row = conn.execute(sql.SQL("SELECT count(*) FROM {}").format(sql.Identifier(table))).fetchone()
-            counts[table] = int(row[0]) if row else 0
+        old = [
+            r[0]
+            for r in conn.execute(
+                "SELECT nspname FROM pg_namespace WHERE nspname = %s OR nspname LIKE %s OR nspname = %s",
+                [SCHEMA, f"{SCHEMA}\\_%", STAMP_SCHEMA],
+            ).fetchall()
+        ]
+        for name in old:
+            conn.execute(sql.SQL("DROP SCHEMA IF EXISTS {} CASCADE").format(sql.Identifier(name)))
+        counts: dict[str, int] = {}
+        for worker in range(WORKERS):
+            name = schema(worker)
+            conn.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(name)))
+            conn.execute(sql.SQL("SET search_path = {}").format(sql.Identifier(name)))
+            conn.execute(ddl(root).encode("utf-8"))
+            conn.execute(AUDIT_TRIGGER.format(schema=name).encode("utf-8"))
+            loader = PostgresLoader(conn, spec, wiring.mapper(spec, Vocabulary()))
+            insert_world(loader, reference.instances())
+            for table in ("organization", "product", "recall", "recall__products"):
+                row = conn.execute(sql.SQL("SELECT count(*) FROM {}").format(sql.Identifier(table))).fetchone()
+                counts[table] = int(row[0]) if row else 0
         conn.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(STAMP_SCHEMA)))
         conn.execute(sql.SQL("CREATE TABLE {}.build (sha256 text NOT NULL)").format(sql.Identifier(STAMP_SCHEMA)))
         conn.execute(sql.SQL("INSERT INTO {}.build VALUES (%s)").format(sql.Identifier(STAMP_SCHEMA)), [stamp(root)])
@@ -273,9 +290,12 @@ def build(admin: str, root: Path, log: Callable[[str], None]) -> dict[str, int]:
     return counts
 
 
-def episode_connection(admin: str) -> psycopg.Connection[Any]:
-    """A connection for one worker: every episode on it runs in a transaction that is rolled back."""
+def episode_connection(admin: str, worker: int = 0) -> psycopg.Connection[Any]:
+    """A connection for one worker, on that worker's schema: every episode on it runs in a transaction that is
+    rolled back."""
+    if not 0 <= worker < WORKERS:
+        raise ValueError(f"worker {worker}: the database has {WORKERS} worker schemas")
     conn = psycopg.connect(with_database(admin, DATABASE))
-    conn.execute(sql.SQL("SET search_path = {}").format(sql.Identifier(SCHEMA)))
+    conn.execute(sql.SQL("SET search_path = {}").format(sql.Identifier(schema(worker))))
     conn.commit()
     return conn

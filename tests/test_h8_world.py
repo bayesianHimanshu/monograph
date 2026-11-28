@@ -63,7 +63,7 @@ def play(
         "dev",
         client,
         Writer(lambda m, v, d: out.append((m, v, d))),
-        lambda: world.episode_connection(dsn),
+        lambda worker: world.episode_connection(dsn, worker),
         "system",
         arms.hand_written_tools(),
         guard,
@@ -102,7 +102,7 @@ def test_the_episode_leaves_nothing_behind(dsn: str) -> None:
     b = s["world"]["Batch"][0]["batch_number"]
     play(dsn, s, [("release_batch", {"batch_id": b})])
     with psycopg.connect(world.with_database(dsn, world.DATABASE)) as conn:
-        row = conn.execute("SELECT count(*) FROM qms.batch").fetchone()
+        row = conn.execute("SELECT count(*) FROM qms_0.batch").fetchone()
     assert row == (0,)
 
 

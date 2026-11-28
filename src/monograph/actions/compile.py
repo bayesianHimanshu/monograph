@@ -150,10 +150,10 @@ class Compiler:
             x, cls = self.start(effect, t.on)
             f = self._last_field(cls, t.path)
             return f"{x} {self.path(cls, t.path)} ?tv . FILTER(?tv IN ({', '.join(self.term(f, v) for v in t.values)}))"
-        if isinstance(t, a.OldIs | a.NewIs):
+        if isinstance(t, a.OldIs):
             assert isinstance(effect, a.Update)
             f = self.field(effect.cls, effect.field)
-            var = "?old" if isinstance(t, a.OldIs) else "?new"
+            var = "?old"
             return f"FILTER({var} IN ({', '.join(self.term(f, v) for v in t.values)}))"
         role = f"<{self.vocab.prop(self.field('QmsUser', 'roles'))}>"
         return f"?actor {role} ?tr . FILTER(?tr IN ({self.roles(t.roles)}))"
@@ -198,12 +198,6 @@ class Compiler:
                 f = self.field(c.cls, name)
                 lines.append(f"?value <{self.vocab.prop(f)}> ?nl{i} . FILTER(?nl{i} IN ({self.terms(f, values)}))")
             return "\n".join(lines)
-        if isinstance(c, a.NoRecallOfProduct):
-            return (
-                f"?b <{self.prop('Batch', 'product')}> ?prod .\n"
-                f"?value a <{self.vocab.cls(m.Recall)}> ;"
-                f" <{self.vocab.prop(self.spec.of(m.Recall).field('products'))}> ?prod ."
-            )
         if isinstance(c, a.HasSignatures):
             blocks = [self.sig(i, c.meaning, f"?u{i}", c.roles) for i in range(c.count)]
             distinct = [f"FILTER(?u{i} != ?u{j})" for i in range(c.count) for j in range(i + 1, c.count)]
@@ -216,8 +210,6 @@ class Compiler:
                 + self.sig(1, c.second, "?u1")
                 + "\nFILTER(?u0 != ?u1)\n}\nBIND(?b AS ?value)"
             )
-        if isinstance(c, a.SignerNotAlso):
-            return self.sig(0, c.first, "?value") + "\n" + self.sig(1, c.second, "?value")
         if isinstance(c, a.ActorHasNotSigned):
             # Each union branch binds ?value; outer variables are only visible outside the branches.
             blocks = [
@@ -265,11 +257,6 @@ class Compiler:
                 f"?s <{p}> {self.term(f, 'closed')} .\n"
                 f"FILTER NOT EXISTS {{ ?c2 <{ACT.proposal}> ?p ; <{ACT.subject}> ?s ; <{ACT.property}> <{p}> ;"
                 f" <{ACT.old}> {self.term(f, 'open')} ; <{ACT.new}> {self.term(f, 'closed')} }}\nBIND(?s AS ?value)"
-            )
-        if isinstance(c, a.LinkedCapa):
-            return (
-                f"FILTER NOT EXISTS {{ ?k a <{self.cls_iri('Capa')}> ;"
-                f" <{self.prop('Capa', 'deviation')}>|<{self.prop('Capa', 'oos')}> ?s }}\nBIND(?s AS ?value)"
             )
         raise OntologyError(f"no SPARQL for condition {type(c).__name__}")
 
