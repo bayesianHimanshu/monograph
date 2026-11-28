@@ -60,11 +60,28 @@ def guard_factory(root: Path, arm: str) -> arms.GuardFactory:
         from monograph.actions.code_guards import CodeGuards
 
         return CodeGuards
-    raise NotImplementedError(f"the {arm} guard is built in a later stage (docs/h8/PLAN.md)")
+    from monograph.actions.gate import OntologyGuard, load_shapes
+
+    guard = OntologyGuard(wiring.build_spec(), load_shapes(generated_file(root, SHAPES)))  # stateless: shared
+    return lambda: guard
+
+
+SHAPES = "h8.actions.shapes.ttl"
+TOOLS = "h8.actions.tools.json"
+
+
+def generated_file(root: Path, name: str) -> Path:
+    """A generated artifact a run reads: the pinned copy once the PREREG froze it."""
+    from monograph.h8 import pins
+
+    return pins.generated_path(root, name)
 
 
 def tool_definitions(root: Path, arm: str) -> tuple[dict[str, Any], ...]:
-    return arms.hand_written_tools()
+    """Hand-written descriptions for P0, P1 and P2-code; generated from the ontology for P2-ont and P3-ont."""
+    from monograph.h8 import pins
+
+    return pins.tools(root, arm)
 
 
 def run_config(

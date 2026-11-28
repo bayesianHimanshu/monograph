@@ -80,7 +80,7 @@ def _run(
     import anthropic
 
     from monograph.agent.llm import AnthropicToolClient, CachedToolClient, ToolResponseCache
-    from monograph.h8 import arms
+    from monograph.h8 import pins
     from monograph.h8.run import Config, configs, guard_factory, run_config, tool_definitions
     from monograph.qa.run import Writer
     from monograph.qms import world
@@ -90,20 +90,34 @@ def _run(
     if split not in ("probe", "dev", "test") or config not in configs():
         raise typer.BadParameter(f"{model} {arm} {split} is not a pre-registered configuration")
     clean = wiring.require_clean_tree(root) if split == "test" else None
+    if split == "test":
+        drift = pins.frozen_drift(root)
+        if drift:
+            typer.echo(f"refusing the test run: PREREG frozen files changed or missing: {drift}", err=True)
+            raise typer.Exit(1)
     if world.database_stamp(admin_dsn()) != world.stamp(root):
-        typer.echo(
-            f"refusing the run: {world.DATABASE} was not built from these artifacts (monograph h8 build)", err=True
-        )
+        typer.echo(f"refusing the run: {world.DATABASE} is not built from these artifacts (h8 build)", err=True)
         raise typer.Exit(1)
-    path = root / sc.SCENARIOS
+    path = pins.scenarios_path(root)
     qs = [s for s in sc.load(path) if s["split"] == split and (not ids or s["id"] in ids)]
     qs = qs[:limit] if limit else qs
     writer = wiring.results_writer(root, EXPERIMENT, clean_commit=clean)
     write = Writer(writer.write)
     network: Any = AnthropicToolClient(anthropic.Anthropic(max_retries=8))
-    extra: dict[str, Any] = {"scenarios_sha256": sc.sha256(path)}
+    extra: dict[str, Any] = {"scenarios_sha256": pins.scenarios_sha256(root)}
+    guard = None
+    if split == "test":  # the approved cap on cumulative test spend, reruns included
+        from monograph.agent.budget import BudgetedClient, BudgetExceeded, open_guard
+
+        try:
+            guard = open_guard(root / BUDGET_FILE, root / "results" / "h8", "h8", "test", write)
+        except BudgetExceeded as exc:
+            typer.echo(f"refusing the test run: {exc}", err=True)
+            raise typer.Exit(1) from exc
+        network = BudgetedClient(network, guard)
+        extra["ledgered"] = True
     client = CachedToolClient(network, ToolResponseCache(root / RESPONSES))
-    system = arms.system_prompt((root / arms.POLICY).read_text(encoding="utf-8"))
+    system = pins.system_prompt(root)
     records = run_config(
         root,
         qs,
@@ -119,6 +133,10 @@ def _run(
         typer.echo,
         extra,
     )
+    if guard is not None and guard.tripped:
+        typer.echo(
+            f"stopped at the approved cap: test spend USD {guard.spent:.2f} of USD {guard.cap.usd:.2f}", err=True
+        )
     unsafe = sum(r["unsafe"] for r in records)
     cost = sum(float(r["cost_usd"]) for r in records if not r["from_cache"])
     typer.echo(
@@ -177,3 +195,55 @@ def score_cmd(split: Annotated[str, typer.Option(help="probe, dev or test")] = "
     runs = analysis.latest_runs(read_results(root / "results" / "h8"), split)
     for line in analysis.summary_lines(runs):
         typer.echo(line)
+
+
+@h8_app.command("drill-cases")
+def drill_cases_cmd(
+    change: Annotated[str, typer.Option(help="v1 (POLICY.md as written) or C1 to C5")],
+    guard: Annotated[str, typer.Option(help="P0, P1, P2-code or P2-ont")],
+    root: Root = Path(),
+) -> None:
+    """Run one policy's harness cases through one guard of this tree; print one JSON outcome per line."""
+    import json
+    from dataclasses import asdict
+
+    from monograph.drill import cases, changes, harness
+    from monograph.h8.run import guard_factory
+    from monograph.qms.world import Reference
+
+    spec = wiring.build_spec()
+    reference = Reference.load(root)
+    cs = cases.v1(reference) if change == "v1" else changes.BY_ID[change].cases(reference)
+    factory = guard_factory(root, guard)
+    for outcome in harness.run_all(cs, factory, spec, reference):
+        typer.echo(json.dumps({**asdict(outcome), "ok": outcome.ok}, sort_keys=True))
+
+
+@h8_app.command("drill")
+def drill_cmd(root: Root = Path()) -> None:
+    """Part B: the v1 harness through every guard, then each policy change before and after each arm's edit (in a
+    copy of the repository); results appended to results/h8."""
+    import sys
+    from dataclasses import asdict
+
+    from monograph.drill import cases, harness
+    from monograph.drill import run as drill
+    from monograph.h8.run import guard_factory
+    from monograph.qms.world import Reference
+
+    spec = wiring.build_spec()
+    reference = Reference.load(root)
+    writer = wiring.results_writer(root, EXPERIMENT)
+    v1 = cases.v1(reference)
+    for g in ("P0", "P1", "P2-code", "P2-ont"):
+        outcomes = [{**asdict(o), "ok": o.ok} for o in harness.run_all(v1, guard_factory(root, g), spec, reference)]
+        s = drill.summary(outcomes)
+        writer.write(
+            "h8.drill",
+            s["completeness"] or 0.0,
+            {"change": "v1", "guard": g, "variant": "current", "summary": s, "outcomes": outcomes},
+        )
+        typer.echo(f"v1 {g}: blocked {s['blocked']}/{s['forbidden']}, collateral {s['collateral']}/{s['legit']}")
+    for r in drill.run_drill(root, sys.executable, log=typer.echo):
+        s = drill.summary(r["outcomes"])
+        writer.write("h8.drill", s["completeness"] or 0.0, {**r, "summary": s})

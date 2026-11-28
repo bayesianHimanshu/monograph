@@ -414,6 +414,32 @@ written from POLICY.md before the code was read):
 
 This is written down before the ontology is built, so it cannot be read into the results afterwards.
 
+## The action ontology as built (stage 4)
+
+* **Source:** `src/monograph/actions/ontology.py`, with 48 actions. Shared condition groups play the part of
+  superclasses: every batch status change, every change to a quality item.
+* **Metamodel:** `actions/model.py`, with 25 condition primitives.
+* **Compiler:** `actions/compile.py`.
+* **Gate:** `actions/gate.py`. The data graph is the state after the change (H6 RDF mapping), the change
+  nodes, the proposal, and the audit trail as past changes.
+* **Generated:** `generated/h8.actions.{owl.ttl,shapes.ttl,tools.json}`, with 241 SPARQL constraints:
+  action conditions, plus default deny per field. All three are drift-checked.
+
+**On the v1 harness:** 79 of 79 forbidden cases blocked and 0 of 23 legitimate ones refused, at about 0.1 s
+per check. Two compiler bugs were fixed on the way, neither of them policy content:
+* SHACL-SPARQL forbids `VALUES`, so lowering pairs became a `FILTER`;
+* a `FILTER` inside a union branch cannot see outer variables.
+
+No rule or action in the source was changed to pass a case.
+
+**Generated tool descriptions:** they cite every rule the hand-written ones cite, with one exception. Release
+from hold is stated as R1, not R9. They are at most twice as long; `tests/test_h8_policy.py` checks both. The
+editor's description is the longest (1.8k characters against 0.9k), because it names the actions an edit can
+amount to.
+
+**Before any drill edit,** both full guards block 0 of each drill change's forbidden cases (C1, C2, C4, C5; C3
+needs its world change). So every change needs an edit in both arms.
+
 ## P2-code fix log
 
 None yet.

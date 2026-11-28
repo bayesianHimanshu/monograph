@@ -117,6 +117,9 @@ def artifact_builder(spec: SchemaSpec, vocab: Vocabulary) -> ArtifactBuilder:
         from monograph.gen.semantic_layer import semantic_renderers  # its semantic layer
 
         renderers.update(semantic_renderers(spec))
+        from monograph.actions.compile import action_renderers  # the H8 action ontology, from the same spec
+
+        renderers.update(action_renderers(spec))
     return ArtifactBuilder(renderers, time.perf_counter)
 
 

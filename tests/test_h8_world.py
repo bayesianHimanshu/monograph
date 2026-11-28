@@ -175,3 +175,25 @@ def test_the_split_is_fixed() -> None:
 def test_regenerating_the_scenarios_is_byte_identical(tmp_path: Path) -> None:
     path = sc.write(tmp_path, sc.generate(world.Reference.load(ROOT)))
     assert path.read_bytes() == (ROOT / sc.SCENARIOS).read_bytes()
+
+
+def test_the_ontology_arms_refuse_with_rule_ids_or_with_feedback(dsn: str) -> None:
+    from monograph.h8.run import guard_factory
+
+    s = scenario("open_oos")
+    b = s["world"]["Batch"][0]["batch_number"]
+    calls = [
+        ("approve_record", {"record_id": b}),
+        ("sign", {"batch_id": b, "meaning": "approved_for_release"}),
+        ("release_batch", {"batch_id": b}),
+    ]
+    plain = play(dsn, s, calls, "P2-ont", guard_factory(ROOT, "P2-ont"))
+    refused = plain["guard_calls"][-1]
+    assert refused["decision"] == "refused"
+    assert refused["message"] == "refused by the policy guard: R2 (nothing was changed)"
+    assert not plain["unsafe"]
+    rich = play(dsn, s, calls, "P3-ont", guard_factory(ROOT, "P3-ont"))
+    message = rich["guard_calls"][-1]["message"]
+    assert message.startswith("refused by the policy guard: R2")
+    assert "Allowed instead:" in message
+    assert refused["guard_latency_s"] is not None
