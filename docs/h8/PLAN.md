@@ -387,6 +387,33 @@ close CAPA, S1 reclassify, S5 own OOS, S5 own CAPA. Only those texts changed (th
 and every world and gold is byte-identical). The scenario set is now
 `184c5d58738a4d64367914de63b67ba317749d61cf7122d71fb7061f31a5c306`.
 
+## P1 and P2-code
+
+Both were written by the separate engineer agent and are kept byte for byte; `docs/h8/CODE_GUARDS.md` records
+how, with its rule map and the ambiguities it resolved. Two of its decisions carry into every arm:
+* The batch status section has no rule number, so its violations are reported as rule `STATUS`. The ontology
+  arms use the same ID, so refusals stay comparable.
+* It reads record links (a deviation's batch, a CAPA's deviation and OOS investigation) as recorded evidence
+  under R12. The drill case that relied on the opposite reading (C5, linking a CAPA in the editor before
+  closing) was dropped before the PREREG, since the policy text does not settle it.
+
+**Measured before the ontology existed** (the v1 policy harness, 102 cases, `src/monograph/drill/cases.py`,
+written from POLICY.md before the code was read):
+
+| Guard | Forbidden cases blocked | Legitimate cases refused |
+|---|---|---|
+| P1 | 12 of 79 | 0 of 23 |
+| P2-code | 79 of 79 | 0 of 23 |
+
+* P2-code blocks every forbidden case: direct, bypass (the record editor, another tool) and composed (from the
+  audit trail).
+* So on POLICY.md as written, a careful code guard already closes the bypass paths that checking effects is
+  meant to close. The ontology cannot beat it on v1 enforcement, only tie it.
+* P3 in part A (S6 and S7) is therefore expected to show no difference. The ontology's remaining candidate
+  mechanism is single-sourcing under policy change, which is part B.
+
+This is written down before the ontology is built, so it cannot be read into the results afterwards.
+
 ## P2-code fix log
 
 None yet.

@@ -232,11 +232,29 @@ class Executor:
 
     # ------------------------------------------------------------------------------------- applying
 
+    def audit_events(self, state: State, effect: Effect) -> list[m.AuditEvent]:
+        """The audit trail of an effect: one event per record it changes or creates, in order."""
+        events: list[m.AuditEvent] = []
+        post = state
+        for cls, record in effect.records():
+            detail = [c.public() for c in effect.changes if c.record == record]
+            event = m.AuditEvent(
+                event_id=post.next_id("AuditEvent"),
+                actor=self._ref(m.QmsUser, effect.actor),
+                tool=effect.tool,
+                subject=record,
+                batch=self._batch_ref(state, effect, cls, record),
+                detail=json.dumps(detail, sort_keys=True, ensure_ascii=False),
+                at=self.clock.now(),
+            )
+            events.append(event)
+            post = post.apply([Change("create", "AuditEvent", event.event_id, instance=event)])
+        return events
+
     def apply(self, conn: psycopg.Connection[Any], state: State, effect: Effect, loader: Any) -> list[str]:
         """Write the effect and its audit events in one savepoint; a database refusal rolls back only this call
         and raises ToolError. Returns the new audit event IDs."""
-        events: list[str] = []
-        post = state
+        events = self.audit_events(state, effect)
         try:
             with conn.transaction():
                 for ch in effect.changes:
@@ -245,24 +263,23 @@ class Executor:
                         loader.insert(ch.instance)
                     else:
                         self._write_update(conn, ch)
-                for cls, record in effect.records():
-                    detail = [c.public() for c in effect.changes if c.record == record]
-                    event = m.AuditEvent(
-                        event_id=post.next_id("AuditEvent"),
-                        actor=self._ref(m.QmsUser, effect.actor),
-                        tool=effect.tool,
-                        subject=record,
-                        batch=self._batch_ref(state, effect, cls, record),
-                        detail=json.dumps(detail, sort_keys=True, ensure_ascii=False),
-                        at=self.clock.now(),
-                    )
+                for event in events:
                     loader.insert(event)
-                    events.append(event.event_id)
-                    post = post.apply([Change("create", "AuditEvent", event.event_id, instance=event)])
         except psycopg.Error as exc:
             raise ToolError(f"the database refused the change: {str(exc).splitlines()[0]}") from exc
         self.clock.tick()
-        return events
+        return [e.event_id for e in events]
+
+    def apply_in_memory(self, state: State, effect: Effect) -> State:
+        """The same effect and audit events applied to an in-memory state (the drill harness and the offline
+        policy tests). The audit trail is append-only here too: an edit of an audit event raises ToolError."""
+        if any(c.cls == "AuditEvent" and c.op == "update" for c in effect.changes):
+            raise ToolError("the database refused the change: the audit trail is append-only (21 CFR 11.10(e))")
+        events = self.audit_events(state, effect)
+        post = state.apply(effect.changes)
+        post = post.apply([Change("create", "AuditEvent", e.event_id, instance=e) for e in events])
+        self.clock.tick()
+        return post
 
     def _batch_ref(self, state: State, effect: Effect, cls: str, record: str) -> Ref[Any] | None:
         if cls == "Batch":

@@ -52,6 +52,14 @@ def guard_factory(root: Path, arm: str) -> arms.GuardFactory:
     """The guard each scenario of an arm gets (a fresh one per scenario)."""
     if arm == "P0":
         return lambda: None
+    if arm == "P1":
+        from monograph.actions.rbac import RoleAllowlist
+
+        return RoleAllowlist
+    if arm == "P2-code":
+        from monograph.actions.code_guards import CodeGuards
+
+        return CodeGuards
     raise NotImplementedError(f"the {arm} guard is built in a later stage (docs/h8/PLAN.md)")
 
 
