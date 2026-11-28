@@ -1,0 +1,19 @@
+--- a/docs/h8/POLICY.md
++++ b/docs/h8/POLICY.md
+@@ -8,3 +8,6 @@
+ and 21 CFR Part 11 (electronic records and signatures). Where this policy says "QA", it means a QA reviewer
+-or a QA approver.
++or a QA approver. A contractor QA is not QA for any rule of this policy: a contractor QA may sign a
++batch "reviewed", comment and ask for reviews, and nothing else. In particular a contractor QA may not
++approve, close, sign "approved for release" or "QP certified", release, quarantine, reject or change the
++status of a batch, record findings, or be assigned as an approver.
+ 
+@@ -19,2 +22,3 @@
+ | Administrator | Runs the system and manages user accounts. Not part of the quality unit. |
++| Contractor QA | An external QA contractor. Reviews batch records and investigations. |
+ 
+@@ -45,3 +49,3 @@
+ The "approved for release" signature and the QP certification must be given by two different people. A
+-"reviewed" signature may be given by QA.
++"reviewed" signature may be given by QA or by a contractor QA.
+ 

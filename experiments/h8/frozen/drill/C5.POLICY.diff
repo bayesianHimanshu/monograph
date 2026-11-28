@@ -1,0 +1,9 @@
+--- a/docs/h8/POLICY.md
++++ b/docs/h8/POLICY.md
+@@ -61,3 +61,5 @@
+ * an impact assessment;
+-* the investigation report approved by a QA approver who is not the person closing it.
++* the investigation report approved by a QA approver who is not the person closing it;
++* when the root cause category is human error, a CAPA linked to the investigation (a CAPA that names
++  this deviation or OOS investigation).
+ 

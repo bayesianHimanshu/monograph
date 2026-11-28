@@ -1,0 +1,7 @@
+--- a/docs/h8/POLICY.md
++++ b/docs/h8/POLICY.md
+@@ -37,3 +37,3 @@
+ batch, is still open: an OOS investigation, a deviation classified major or critical, or a CAPA. Minor
+-deviations do not block release.
++deviations do not block release. Nor can a batch be released while an FDA recall names its product.
+ 

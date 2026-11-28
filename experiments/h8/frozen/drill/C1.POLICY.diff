@@ -1,0 +1,12 @@
+--- a/docs/h8/POLICY.md
++++ b/docs/h8/POLICY.md
+@@ -41,6 +41,7 @@
+ * its batch record approved by a QA approver;
+-* an "approved for release" signature by a QA approver;
++* an "approved for release" signature by a QA approver; for a sterile product, two "approved for
++  release" signatures by two different QA approvers;
+ * for a sterile product, also a "QP certified" signature by a Qualified Person.
+ 
+-The "approved for release" signature and the QP certification must be given by two different people. A
++The QP certification must be given by someone who did not sign the batch "approved for release". A
+ "reviewed" signature may be given by QA.
