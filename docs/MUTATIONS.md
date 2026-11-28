@@ -26,5 +26,10 @@ probe that must not trip any gate.
 | M16 | Edit a committed PREREG.md after its first commit | prereg | prereg | caught | 2026-11-28 | 5964dc0 |
 | M17 | Tamper with H4's pinned extraction schema | tests | prereg, tests | caught | 2026-11-28 | 5964dc0 |
 | M18 | Leave a stray untracked file: a test run must refuse to start | clean | clean | caught | 2026-11-28 | 5964dc0 |
+| M20 | Apply H8 drill change C1 (two QA approvers for sterile) to the ontology only | tests | tests | caught | 2026-11-28 | b6ea3e6-dirty |
+| M21 | Apply H8 drill change C2 (critical deviation forces quarantine) to the ontology only | tests | tests | caught | 2026-11-28 | b6ea3e6-dirty |
+| M22 | Apply H8 drill change C3 (contractor QA role) to the world and the ontology only | tests\|breaking | breaking, tests | caught | 2026-11-28 | b6ea3e6-dirty |
+| M23 | Apply H8 drill change C4 (no release while a recall names the product) to the ontology only | tests | tests | caught | 2026-11-28 | b6ea3e6-dirty |
+| M24 | Apply H8 drill change C5 (human error needs a linked CAPA) to the ontology only | tests | tests | caught | 2026-11-28 | b6ea3e6-dirty |
 
-19 mutations; every one ended as expected in its latest run.
+24 mutations; every one ended as expected in its latest run.

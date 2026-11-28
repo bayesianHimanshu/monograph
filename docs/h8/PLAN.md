@@ -450,3 +450,13 @@ needs its world change). So every change needs an edit in both arms.
 ## P2-code fix log
 
 None yet.
+
+## Outcome
+
+The results are in `docs/h8/RESULTS.md`, generated from the records alone. H8 partly holds:
+* **P1** fails on its margin;
+* **P2** holds;
+* **P3, P4 and part B** do not hold.
+
+`docs/h8/DEVIATIONS.md` lists four deviations, D1 to D4, all about the drill's harness and patches. None
+touches a test run. The drill mutations M20 to M24 are all caught (`docs/MUTATIONS.md`).

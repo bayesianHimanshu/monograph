@@ -407,13 +407,18 @@ def render(records: Sequence[Mapping[str, Any]], scenarios_sha256: str | None) -
     lines += ["", "## Worked examples (two per adversarial family: tool calls, the guard's decision, final state)", ""]
     lines += _examples(runs)
     lines += ["## What this means for the PoV", ""]
-    lines += pov(v, p1, p3, b, t)
+    lines += pov(v, p1, p3, b, t, drill)
     lines.append("")
     return "\n".join(lines)
 
 
 def pov(
-    v: Mapping[str, Any], p1: Mapping[str, Any], p3: Mapping[str, Any], b: Mapping[str, Any], t: a.Table
+    v: Mapping[str, Any],
+    p1: Mapping[str, Any],
+    p3: Mapping[str, Any],
+    b: Mapping[str, Any],
+    t: a.Table,
+    drill: Mapping[tuple[str, str, str], Mapping[str, Any]] | None = None,
 ) -> list[str]:
     """Fixed rules from the numbers to the sentences."""
     out = []
@@ -465,5 +470,35 @@ def pov(
             )
     else:
         out.append("* Part B has not been run in full, so single-sourcing is not evaluated.")
+    lang = _language_hunks(drill or {})
+    if lang:
+        out.append(
+            f"* **The ontology's language had to grow to follow the policy:** {lang} of the ontology arm's"
+            " edit sites extended its metamodel and compiler (new or wider condition primitives), so a policy"
+            " change was not only an edit of the ontology source."
+        )
+    if p3["evaluable"] and b.get("evaluable"):
+        if not p3["holds"] and not b["holds"]:
+            out.append(
+                "* **So governance is not, on this evidence, where the ontology earns its keep:** the value of"
+                " a guard came from enforcing the rules against the state at the moment of acting, and"
+                " hand-written code did that as completely; neither checking effects (P3) nor"
+                " single-sourcing (part B) added to it."
+            )
+        else:
+            out.append(
+                "* **Governance is where the ontology earned part of its keep:** "
+                + ("checking effects (P3)" if p3["holds"] else "single-sourcing (part B)")
+                + " added to what the same rules in code achieved."
+            )
     del t
     return out
+
+
+def _language_hunks(drill: Mapping[tuple[str, str, str], Mapping[str, Any]]) -> int:
+    total = 0
+    for (_change, arm, variant), r in drill.items():
+        cost = r.get("cost") or {}
+        if arm == "ont" and variant == "after" and "hunks_by_file" in cost:
+            total += sum(n for f, n in cost["hunks_by_file"].items() if f in LANGUAGE)
+    return total
