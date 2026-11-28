@@ -48,6 +48,7 @@ class EditCost:
     added: int = 0
     removed: int = 0
     other_files: list[str] = field(default_factory=list)  # touched but not the arm's source (should be none)
+    hunks_by_file: dict[str, int] = field(default_factory=dict)
 
     @property
     def sites(self) -> int:
@@ -73,6 +74,8 @@ def edit_cost(patch: str, sources: Sequence[str]) -> EditCost:
         elif current in sources:
             if line.startswith("@@"):
                 cost.hunks += 1
+                assert current is not None
+                cost.hunks_by_file[current] = cost.hunks_by_file.get(current, 0) + 1
             elif line.startswith("+") and not line.startswith("+++"):
                 cost.added += 1
             elif line.startswith("-") and not line.startswith("---"):
@@ -128,7 +131,7 @@ def run_variant(
                 out = _cli(run, python, copy, "gen")
                 if out.returncode != 0:
                     raise DrillError(f"{change.id}: regenerating the ontology failed: {out.output[-400:]}")
-        out = _cli(run, python, copy, "h8", "drill-cases", "--change", change.id, "--guard", ARMS[arm])
+        out = _cli(run, python, copy, "h8", "drill-cases", "--change", change.id, "--guard", ARMS[arm], "--live")
         if out.returncode != 0:
             raise DrillError(f"{change.id} {arm} {variant}: drill-cases failed: {out.output[-600:]}")
         outcomes = [json.loads(line) for line in out.output.splitlines() if line.startswith("{")]

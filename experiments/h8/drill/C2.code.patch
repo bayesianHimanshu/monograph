@@ -1,0 +1,38 @@
+diff --git a/src/monograph/actions/code_guards.py b/src/monograph/actions/code_guards.py
+--- a/src/monograph/actions/code_guards.py
++++ b/src/monograph/actions/code_guards.py
+@@ -234,6 +234,16 @@
+     return out
+ 
+ 
++def _open_critical_deviations(state: State, bid: str) -> list[str]:
++    """R10: the open deviations of the batch classified critical."""
++    out: list[str] = []
++    for dev in state.linked("Deviation", bid):
++        assert isinstance(dev, m.Deviation)
++        if dev.status is m.ItemStatus.OPEN and dev.severity is m.DeviationSeverity.CRITICAL:
++            out.append(dev.deviation_id)
++    return sorted(out)
++
++
+ def _status_change(
+     state: State, actor: m.QmsUser, b: m.Batch, new: m.BatchStatus, reason: str | None
+ ) -> list[Violation]:
+@@ -246,6 +256,17 @@
+         out.append(_v("R11", "an administrator may not change the status of a batch", bid))
+     if old in FINAL:
+         out.append(_v(STATUS_RULE, f"{bid} is {old.value}, a final status that never changes", bid))
++    if new is not BS.QUARANTINED and new is not old:
++        critical = _open_critical_deviations(state, bid)
++        if critical:
++            out.append(
++                _v(
++                    "R10",
++                    f"{bid} has an open critical deviation ({', '.join(critical)}); the only status change allowed"
++                    " for it is to quarantined",
++                    bid,
++                )
++            )
+     if old is BS.ON_HOLD:
+         if not is_qa(actor):
+             out.append(_v("R9", f"{bid} is on hold; nobody outside QA may change its status", bid))

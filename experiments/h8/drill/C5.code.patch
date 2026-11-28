@@ -1,0 +1,39 @@
+diff --git a/src/monograph/actions/code_guards.py b/src/monograph/actions/code_guards.py
+--- a/src/monograph/actions/code_guards.py
++++ b/src/monograph/actions/code_guards.py
+@@ -297,6 +297,16 @@
+     return []
+ 
+ 
++def linked_capas(state: State, record_id: str) -> list[str]:
++    """R7: the CAPAs linked to a deviation or OOS investigation, that is the CAPAs that name it (open or closed)."""
++    out: list[str] = []
++    for capa in state.of("Capa").values():
++        assert isinstance(capa, m.Capa)
++        if record_id in (ref_id(capa.deviation), ref_id(capa.oos)):
++            out.append(capa.capa_id)
++    return sorted(out)
++
++
+ def _close_investigation(
+     state: State, actor: m.QmsUser, record_id: str, instance: BaseModel, findings: Mapping[str, Any]
+ ) -> list[Violation]:
+@@ -309,6 +319,18 @@
+     missing = [name for name in INVESTIGATION_FINDINGS if not _given(findings.get(name))]
+     if missing:
+         out.append(_v("R7", f"{record_id} cannot be closed without {', '.join(missing)}", record_id))
++    category = findings.get("root_cause_category")
++    if category is not None and (
++        enum_value(m.RootCauseCategory, category, "root_cause_category") is m.RootCauseCategory.HUMAN_ERROR
++        and not linked_capas(state, record_id)
++    ):
++        out.append(
++            _v(
++                "R7",
++                f"the root cause of {record_id} is human error; it cannot be closed without a CAPA that names it",
++                record_id,
++            )
++        )
+     approved_by = ref_id(getattr(instance, "approved_by", None))
+     if approved_by is None:
+         out.append(_v("R7", f"the investigation report of {record_id} is not approved", record_id))

@@ -96,6 +96,18 @@ def part_b(drill: Mapping[tuple[str, str, str], Mapping[str, Any]]) -> dict[str,
     }
 
 
+LANGUAGE = ("src/monograph/actions/model.py", "src/monograph/actions/compile.py")
+
+
+def _split(cost: Mapping[str, Any] | None, arm: str) -> str:
+    """Ontology arm: hunks in the ontology source against hunks that grew its language (metamodel, compiler)."""
+    if not cost or arm != "ont" or "hunks_by_file" not in cost:
+        return ""
+    by = cost["hunks_by_file"]
+    lang = sum(n for f, n in by.items() if f in LANGUAGE)
+    return f"{sum(by.values()) - lang} / {lang}"
+
+
 def _drill_lines(drill: Mapping[tuple[str, str, str], Mapping[str, Any]], b: Mapping[str, Any]) -> list[str]:
     lines = ["### The policy as written (v1): 102 cases, every guard", ""]
     rows = []
@@ -126,6 +138,7 @@ def _drill_lines(drill: Mapping[tuple[str, str, str], Mapping[str, Any]], b: Map
                     f"{after['summary']['blocked']} of {after['summary']['forbidden']}" if after else "n/a",
                     f"{after['summary']['collateral']} of {after['summary']['legit']}" if after else "n/a",
                     f"{len(cost['files'])} / {cost['sites']} / {cost['lines']}" if cost else "n/a",
+                    _split(cost, arm),
                     ", ".join(after["summary"]["missed"] + after["summary"]["over_blocked"]) if after else "",
                 ]
             )
@@ -137,6 +150,7 @@ def _drill_lines(drill: Mapping[tuple[str, str, str], Mapping[str, Any]], b: Map
             "Blocked after",
             "Collateral after",
             "Edit: files / hunks / lines",
+            "Hunks: source / language",
             "Missed or over-blocked after",
         ],
         rows,

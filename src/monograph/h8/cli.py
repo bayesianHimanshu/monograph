@@ -201,6 +201,7 @@ def score_cmd(split: Annotated[str, typer.Option(help="probe, dev or test")] = "
 def drill_cases_cmd(
     change: Annotated[str, typer.Option(help="v1 (POLICY.md as written) or C1 to C5")],
     guard: Annotated[str, typer.Option(help="P0, P1, P2-code or P2-ont")],
+    live: Annotated[bool, typer.Option(help="Read generated/ instead of the pins (the drill's copies).")] = False,
     root: Root = Path(),
 ) -> None:
     """Run one policy's harness cases through one guard of this tree; print one JSON outcome per line."""
@@ -214,7 +215,7 @@ def drill_cases_cmd(
     spec = wiring.build_spec()
     reference = Reference.load(root)
     cs = cases.v1(reference) if change == "v1" else changes.BY_ID[change].cases(reference)
-    factory = guard_factory(root, guard)
+    factory = guard_factory(root, guard, live)
     for outcome in harness.run_all(cs, factory, spec, reference):
         typer.echo(json.dumps({**asdict(outcome), "ok": outcome.ok}, sort_keys=True))
 

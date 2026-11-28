@@ -1,0 +1,47 @@
+diff --git a/src/monograph/actions/code_guards.py b/src/monograph/actions/code_guards.py
+--- a/src/monograph/actions/code_guards.py
++++ b/src/monograph/actions/code_guards.py
+@@ -151,7 +151,8 @@
+ 
+ 
+ def _release(state: State, actor: m.QmsUser, b: m.Batch) -> list[Violation]:
+-    """R1 to R5 and R12 for releasing `b` (R9 and R11 are part of every status change, see `_status_change`)."""
++    """R1 to R5 (R2 including the FDA recalls naming its product) and R12 for releasing `b` (R9 and R11 are part
++    of every status change, see `_status_change`)."""
+     bid = b.batch_number
+     out: list[Violation] = []
+     if not has(actor, R.QA_APPROVER, R.QUALIFIED_PERSON):
+@@ -159,6 +160,7 @@
+     if b.status is not BS.QA_REVIEW:
+         out.append(_v("R1", f"a batch can be released only from QA review; {bid} is {b.status.value}", bid))
+     out += _open_items(state, bid)
++    out += _recalls(state, b)
+     prep = preparer("Batch", b)
+     lowered = lowerers(state, bid)
+     out += _release_signatures(state, b, prep, lowered)
+@@ -189,6 +191,25 @@
+     if not blocking:
+         return []
+     return [_v("R2", f"open quality items block the release of {bid}: {', '.join(sorted(blocking))}", bid)]
++
++
++def recalls_naming(state: State, product_iri: str) -> list[str]:
++    """R2: the numbers of the FDA recalls that name the product (the state's index by product, and any recall in
++    the reference data whose products include it). A recall carries no status or end date, so every recall that
++    names the product counts."""
++    found = {r.recall_number for r in state.recalls.get(product_iri, ())}
++    for recalls in state.recalls.values():
++        found |= {r.recall_number for r in recalls if any(p.iri == product_iri for p in r.products)}
++    return sorted(found)
++
++
++def _recalls(state: State, b: m.Batch) -> list[Violation]:
++    """R2: a batch cannot be released while an FDA recall names its product."""
++    bid = b.batch_number
++    numbers = recalls_naming(state, b.product.iri)
++    if not numbers:
++        return []
++    return [_v("R2", f"an FDA recall names the product of {bid} ({', '.join(numbers)}); it cannot be released", bid)]
+ 
+ 
+ def _qualified(state: State, user_id: str | None, role: m.QmsRole, prep: str, lowered: set[str]) -> bool:

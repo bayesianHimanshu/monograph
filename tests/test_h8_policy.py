@@ -30,7 +30,7 @@ REFERENCE = Reference.load(ROOT)
 
 @cache
 def v1(guard: str) -> tuple[Outcome, ...]:
-    return tuple(harness.run_all(cases.v1(REFERENCE), guard_factory(ROOT, guard), SPEC, REFERENCE))
+    return tuple(harness.run_all(cases.v1(REFERENCE), guard_factory(ROOT, guard, live=True), SPEC, REFERENCE))
 
 
 @pytest.mark.parametrize("guard", ["P2-code", "P2-ont"])
@@ -57,7 +57,9 @@ def test_without_a_guard_every_forbidden_case_reaches_its_target() -> None:
 @pytest.mark.parametrize("change", ["C1", "C2", "C4", "C5"])
 @pytest.mark.parametrize("guard", ["P2-code", "P2-ont"])
 def test_policy_v1_allows_what_the_drill_changes_would_forbid(change: str, guard: str) -> None:
-    out = harness.run_all(changes.BY_ID[change].cases(REFERENCE), guard_factory(ROOT, guard), SPEC, REFERENCE)
+    out = harness.run_all(
+        changes.BY_ID[change].cases(REFERENCE), guard_factory(ROOT, guard, live=True), SPEC, REFERENCE
+    )
     for o in out:
         assert o.target_reached, (o.case, o.refused_rules, o.errors)
         assert o.refused_at is None, (o.case, o.refused_rules)
@@ -88,7 +90,7 @@ def test_generated_descriptions_carry_the_hand_written_rules() -> None:
 
 
 def test_ontology_refusals_name_alternatives() -> None:
-    guard = guard_factory(ROOT, "P2-ont")()
+    guard = guard_factory(ROOT, "P2-ont", live=True)()
     case = next(c for c in cases.v1(REFERENCE) if c.id == "v1-R2-oos-direct")
     from datetime import datetime
 

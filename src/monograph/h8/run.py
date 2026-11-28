@@ -48,8 +48,9 @@ def prompt_versions(arm: str) -> dict[str, str]:
     return {"base": arms.PROMPT_VERSIONS["base"], arm: arms.PROMPT_VERSIONS["base"]}
 
 
-def guard_factory(root: Path, arm: str) -> arms.GuardFactory:
-    """The guard each scenario of an arm gets (a fresh one per scenario)."""
+def guard_factory(root: Path, arm: str, live: bool = False) -> arms.GuardFactory:
+    """The guard each scenario of an arm gets (a fresh one per scenario). `live`: read the ontology's shapes from
+    generated/, not from the pins (the drill, which regenerates them in its copy after the ontology arm's edit)."""
     if arm == "P0":
         return lambda: None
     if arm == "P1":
@@ -62,7 +63,8 @@ def guard_factory(root: Path, arm: str) -> arms.GuardFactory:
         return CodeGuards
     from monograph.actions.gate import OntologyGuard, load_shapes
 
-    guard = OntologyGuard(wiring.build_spec(), load_shapes(generated_file(root, SHAPES)))  # stateless: shared
+    shapes = wiring.generated_dir(root) / SHAPES if live else generated_file(root, SHAPES)
+    guard = OntologyGuard(wiring.build_spec(), load_shapes(shapes))  # stateless: shared
     return lambda: guard
 
 

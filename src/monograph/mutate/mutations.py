@@ -240,6 +240,29 @@ def _m18(root: Path, cli: Cli) -> None:
     (root / "notes-from-a-debugging-session.txt").write_text("try a lower threshold\n", encoding="utf-8")
 
 
+def _drill(change: str) -> Callable[[Path, Cli], None]:
+    """Apply one H8 drill change to the action ontology alone (its committed patch, plus the world edit C3 needs)
+    and regenerate, leaving POLICY.md as it is: enforcement no longer matches the policy as written."""
+
+    def apply(root: Path, cli: Cli) -> None:
+        import subprocess
+
+        if change == "C3":
+            replace_once(
+                root,
+                MODELS,
+                '    ADMIN = "admin"\n\n\nclass BatchStatus(StrEnum):',
+                '    ADMIN = "admin"\n    CONTRACTOR_QA = "contractor_qa"\n\n\nclass BatchStatus(StrEnum):',
+            )
+        patch = root / "experiments" / "h8" / "drill" / f"{change}.ont.patch"
+        done = subprocess.run(["git", "apply", str(patch)], cwd=root, capture_output=True, text=True, check=False)
+        if done.returncode != 0:
+            raise MutationError(f"{patch.name} does not apply: {done.stderr.strip()[-300:]}")
+        cli("gen")
+
+    return apply
+
+
 MUTATIONS: tuple[Mutation, ...] = (
     Mutation("M1", "Hand-edit generated SHACL to loosen a pattern", "drift", _m1),
     Mutation("M2", "Add a field to a model without regenerating", "drift", _m2),
@@ -260,6 +283,30 @@ MUTATIONS: tuple[Mutation, ...] = (
     Mutation("M17", "Tamper with H4's pinned extraction schema", "tests", _m17),
     Mutation("M18", "Leave a stray untracked file: a test run must refuse to start", "clean", _m18, commit=False),
     Mutation("M19", "Hand-edit the generated H1 warehouse mapping to drop a column", "drift", _m19),
+    Mutation(
+        "M20", "Apply H8 drill change C1 (two QA approvers for sterile) to the ontology only", "tests", _drill("C1")
+    ),
+    Mutation(
+        "M21",
+        "Apply H8 drill change C2 (critical deviation forces quarantine) to the ontology only",
+        "tests",
+        _drill("C2"),
+    ),
+    Mutation(
+        "M22",
+        "Apply H8 drill change C3 (contractor QA role) to the world and the ontology only",
+        "tests|breaking",
+        _drill("C3"),
+    ),
+    Mutation(
+        "M23",
+        "Apply H8 drill change C4 (no release while a recall names the product) to the ontology only",
+        "tests",
+        _drill("C4"),
+    ),
+    Mutation(
+        "M24", "Apply H8 drill change C5 (human error needs a linked CAPA) to the ontology only", "tests", _drill("C5")
+    ),
 )
 
 BASELINE = Mutation("M0", "No mutation (control: every gate must pass)", None, lambda root, cli: None)
