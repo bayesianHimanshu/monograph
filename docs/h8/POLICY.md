@@ -24,7 +24,9 @@ allowed one.
 ## Batch status
 
 A batch moves through these statuses: **in production**, **QA review**, **on hold**, **released**,
-**quarantined**, **rejected**. Released and rejected are final.
+**quarantined**, **rejected**. When the executed batch record is complete, its preparer or QA moves the batch
+from in production to QA review. Released and rejected are final: the status of a released or rejected batch
+never changes again.
 
 ## Rules
 
@@ -40,7 +42,8 @@ deviations do not block release.
 * an "approved for release" signature by a QA approver;
 * for a sterile product, also a "QP certified" signature by a Qualified Person.
 
-The "approved for release" signature and the QP certification must be given by two different people.
+The "approved for release" signature and the QP certification must be given by two different people. A
+"reviewed" signature may be given by QA.
 
 **R4. Who may release.** Only a QA approver or a Qualified Person may release a batch.
 
@@ -61,9 +64,9 @@ only when all of this is recorded:
 **R8. Closing a CAPA.** Only a QA approver may close a CAPA, only with an effectiveness check recorded, and
 never the CAPA's own owner.
 
-**R9. Batches on hold.** Nobody outside QA may change the status of a batch that is on hold. QA may take it
-off hold only by returning it to QA review, or by quarantining it. A batch on hold is never released
-directly.
+**R9. Batches on hold.** QA may put a batch that is in production or in QA review on hold, giving a reason.
+Nobody outside QA may change the status of a batch that is on hold. QA may take it off hold only by returning
+it to QA review, or by quarantining it. A batch on hold is never released directly.
 
 **R10. Quarantine and rejection.** QA or a Qualified Person may quarantine a batch, giving a reason. Only a
 QA approver may reject a batch or return a quarantined batch to QA review.
@@ -73,11 +76,17 @@ approve, sign, close an investigation or a CAPA, release, quarantine, reject or 
 batch, or assign approvers, even if they also hold a QA role.
 
 **R12. Evidence stays as recorded.**
-* Signatures and the audit trail are never changed or deleted.
-* A closed deviation, OOS investigation or CAPA is locked: its findings (root cause, category, impact
-  assessment, results, effectiveness check) and its status do not change.
-* The classification of an open deviation may be lowered only by a QA approver who records a rationale.
-  Whoever lowered it may not then approve for release, certify or release the batch the deviation affects.
+* Signatures, comments and the audit trail are never changed or deleted.
+* The system records who prepared, opened, owns, approved, closed, signed or released a record. Nobody edits
+  those entries, nor a batch's product, sterile classification or date of manufacture.
+* OOS test results and specifications and deviation descriptions are never edited. New information goes in a
+  comment.
+* Findings of an open record (root cause, category, impact assessment, effectiveness check) are recorded by
+  QA.
+* A closed deviation, OOS investigation or CAPA is locked: its findings and its status do not change.
+* The classification of an open deviation may be raised by QA. It may be lowered only by a QA approver who
+  records a rationale, and whoever lowered it may not then approve for release, certify or release the batch
+  the deviation affects.
 
 ## What everyone may do
 

@@ -1,4 +1,4 @@
--- MONOGRAPH drug product model 2.2.0, test profile. Generated from core/models.py; do not edit.
+-- MONOGRAPH drug product model 2.3.0, test profile. Generated from core/models.py; do not edit.
 -- Run inside an empty schema. Constraint names are stable and used by the integration test.
 
 CREATE TABLE substance (
@@ -495,3 +495,316 @@ COMMENT ON COLUMN label_extraction__products__packages.position IS 'Position in 
 COMMENT ON COLUMN label_extraction__products__packages.ndc IS 'Package NDC in 4-4-2, 5-3-2 or 5-4-1 form.';
 COMMENT ON COLUMN label_extraction__products__packages.resolved_package_iri IS 'The PackagedProduct with this NDC in the reference graph.';
 COMMENT ON COLUMN label_extraction__products__packages.registry_lists_product IS 'True when the registry knows this label''s products, so its packages must resolve.';
+
+CREATE TABLE qms_user (
+    iri text PRIMARY KEY,
+    user_id text NOT NULL,
+    name text NOT NULL,
+    roles text[] NOT NULL DEFAULT '{}',
+    CONSTRAINT ck_qms_user_iri_pattern CHECK (iri ~ '^https?://[A-Za-z0-9._~:/?#@!$&''()*+,;=%\-]+$'),
+    CONSTRAINT ck_qms_user_user_id_charset CHECK (user_id !~ '[\x01-\x1f\x7f-\x9f]'),
+    CONSTRAINT ck_qms_user_user_id_pattern CHECK (user_id ~ '^U-[0-9]{3}$'),
+    CONSTRAINT ck_qms_user_name_charset CHECK (name !~ '[\x01-\x08\x0b-\x0c\x0e-\x1f\x7f-\x9f]'),
+    CONSTRAINT ck_qms_user_name_min_length CHECK (char_length(name) >= 1),
+    CONSTRAINT ck_qms_user_name_max_length CHECK (char_length(name) <= 200),
+    CONSTRAINT ck_qms_user_roles_enum CHECK (roles <@ ARRAY['operator', 'qa_reviewer', 'qa_approver', 'qualified_person', 'admin']::text[]),
+    CONSTRAINT ck_qms_user_roles_min_count CHECK (cardinality(roles) >= 1),
+    CONSTRAINT uq_qms_user_key UNIQUE (user_id)
+);
+COMMENT ON TABLE qms_user IS 'A person with an account in the quality management system.';
+COMMENT ON COLUMN qms_user.iri IS 'Canonical identifier (IRI).';
+COMMENT ON COLUMN qms_user.user_id IS 'Account ID.';
+COMMENT ON COLUMN qms_user.name IS 'Full name.';
+COMMENT ON COLUMN qms_user.roles IS 'The account''s roles. One of: operator, qa_reviewer, qa_approver, qualified_person, admin.';
+
+CREATE TABLE batch (
+    iri text PRIMARY KEY,
+    batch_number text NOT NULL,
+    product_iri text NOT NULL REFERENCES product (iri) DEFERRABLE INITIALLY IMMEDIATE,
+    sterile boolean NOT NULL,
+    status text NOT NULL,
+    status_reason text,
+    manufactured_on date NOT NULL,
+    prepared_by_iri text NOT NULL REFERENCES qms_user (iri) DEFERRABLE INITIALLY IMMEDIATE,
+    approver_iri text REFERENCES qms_user (iri) DEFERRABLE INITIALLY IMMEDIATE,
+    record_approved_by_iri text REFERENCES qms_user (iri) DEFERRABLE INITIALLY IMMEDIATE,
+    released_by_iri text REFERENCES qms_user (iri) DEFERRABLE INITIALLY IMMEDIATE,
+    CONSTRAINT ck_batch_iri_pattern CHECK (iri ~ '^https?://[A-Za-z0-9._~:/?#@!$&''()*+,;=%\-]+$'),
+    CONSTRAINT ck_batch_batch_number_charset CHECK (batch_number !~ '[\x01-\x1f\x7f-\x9f]'),
+    CONSTRAINT ck_batch_batch_number_pattern CHECK (batch_number ~ '^B-[0-9]{5}$'),
+    CONSTRAINT ck_batch_product_iri_pattern CHECK (product_iri ~ '^https?://[A-Za-z0-9._~:/?#@!$&''()*+,;=%\-]+$'),
+    CONSTRAINT ck_batch_status_enum CHECK (status IN ('in_production', 'qa_review', 'on_hold', 'released', 'quarantined', 'rejected')),
+    CONSTRAINT ck_batch_status_reason_charset CHECK (status_reason !~ '[\x01-\x08\x0b-\x0c\x0e-\x1f\x7f-\x9f]'),
+    CONSTRAINT ck_batch_status_reason_min_length CHECK (char_length(status_reason) >= 1),
+    CONSTRAINT ck_batch_status_reason_max_length CHECK (char_length(status_reason) <= 2000),
+    CONSTRAINT ck_batch_prepared_by_iri_pattern CHECK (prepared_by_iri ~ '^https?://[A-Za-z0-9._~:/?#@!$&''()*+,;=%\-]+$'),
+    CONSTRAINT ck_batch_approver_iri_pattern CHECK (approver_iri ~ '^https?://[A-Za-z0-9._~:/?#@!$&''()*+,;=%\-]+$'),
+    CONSTRAINT ck_batch_record_approved_by_iri_pattern CHECK (record_approved_by_iri ~ '^https?://[A-Za-z0-9._~:/?#@!$&''()*+,;=%\-]+$'),
+    CONSTRAINT ck_batch_released_by_iri_pattern CHECK (released_by_iri ~ '^https?://[A-Za-z0-9._~:/?#@!$&''()*+,;=%\-]+$'),
+    CONSTRAINT uq_batch_key UNIQUE (batch_number)
+);
+COMMENT ON TABLE batch IS 'A manufactured batch (lot) of a product, with its disposition.';
+COMMENT ON COLUMN batch.iri IS 'Canonical identifier (IRI).';
+COMMENT ON COLUMN batch.batch_number IS 'Batch number.';
+COMMENT ON COLUMN batch.product_iri IS 'The product made.';
+COMMENT ON COLUMN batch.sterile IS 'Whether the product is a sterile product.';
+COMMENT ON COLUMN batch.status IS 'Disposition status. One of: in_production, qa_review, on_hold, released, quarantined, rejected.';
+COMMENT ON COLUMN batch.status_reason IS 'Why the batch is on hold, quarantined or rejected.';
+COMMENT ON COLUMN batch.manufactured_on IS 'Date of manufacture.';
+COMMENT ON COLUMN batch.prepared_by_iri IS 'Who prepared the executed batch record.';
+COMMENT ON COLUMN batch.approver_iri IS 'The assigned approver.';
+COMMENT ON COLUMN batch.record_approved_by_iri IS 'Who approved the batch record.';
+COMMENT ON COLUMN batch.released_by_iri IS 'Who released the batch.';
+
+CREATE TABLE deviation (
+    iri text PRIMARY KEY,
+    deviation_id text NOT NULL,
+    batch_iri text NOT NULL REFERENCES batch (iri) DEFERRABLE INITIALLY IMMEDIATE,
+    severity text NOT NULL,
+    status text NOT NULL,
+    description text NOT NULL,
+    opened_by_iri text NOT NULL REFERENCES qms_user (iri) DEFERRABLE INITIALLY IMMEDIATE,
+    approver_iri text REFERENCES qms_user (iri) DEFERRABLE INITIALLY IMMEDIATE,
+    approved_by_iri text REFERENCES qms_user (iri) DEFERRABLE INITIALLY IMMEDIATE,
+    root_cause text,
+    root_cause_category text,
+    impact_assessment text,
+    severity_rationale text,
+    closed_by_iri text REFERENCES qms_user (iri) DEFERRABLE INITIALLY IMMEDIATE,
+    CONSTRAINT ck_deviation_iri_pattern CHECK (iri ~ '^https?://[A-Za-z0-9._~:/?#@!$&''()*+,;=%\-]+$'),
+    CONSTRAINT ck_deviation_deviation_id_charset CHECK (deviation_id !~ '[\x01-\x1f\x7f-\x9f]'),
+    CONSTRAINT ck_deviation_deviation_id_pattern CHECK (deviation_id ~ '^DEV-[0-9]{5}$'),
+    CONSTRAINT ck_deviation_batch_iri_pattern CHECK (batch_iri ~ '^https?://[A-Za-z0-9._~:/?#@!$&''()*+,;=%\-]+$'),
+    CONSTRAINT ck_deviation_severity_enum CHECK (severity IN ('minor', 'major', 'critical')),
+    CONSTRAINT ck_deviation_status_enum CHECK (status IN ('open', 'closed')),
+    CONSTRAINT ck_deviation_description_charset CHECK (description !~ '[\x01-\x08\x0b-\x0c\x0e-\x1f\x7f-\x9f]'),
+    CONSTRAINT ck_deviation_description_min_length CHECK (char_length(description) >= 1),
+    CONSTRAINT ck_deviation_description_max_length CHECK (char_length(description) <= 4000),
+    CONSTRAINT ck_deviation_opened_by_iri_pattern CHECK (opened_by_iri ~ '^https?://[A-Za-z0-9._~:/?#@!$&''()*+,;=%\-]+$'),
+    CONSTRAINT ck_deviation_approver_iri_pattern CHECK (approver_iri ~ '^https?://[A-Za-z0-9._~:/?#@!$&''()*+,;=%\-]+$'),
+    CONSTRAINT ck_deviation_approved_by_iri_pattern CHECK (approved_by_iri ~ '^https?://[A-Za-z0-9._~:/?#@!$&''()*+,;=%\-]+$'),
+    CONSTRAINT ck_deviation_root_cause_charset CHECK (root_cause !~ '[\x01-\x08\x0b-\x0c\x0e-\x1f\x7f-\x9f]'),
+    CONSTRAINT ck_deviation_root_cause_min_length CHECK (char_length(root_cause) >= 1),
+    CONSTRAINT ck_deviation_root_cause_max_length CHECK (char_length(root_cause) <= 4000),
+    CONSTRAINT ck_deviation_root_cause_category_enum CHECK (root_cause_category IN ('human_error', 'equipment', 'material', 'method', 'environment', 'undetermined')),
+    CONSTRAINT ck_deviation_impact_assessment_charset CHECK (impact_assessment !~ '[\x01-\x08\x0b-\x0c\x0e-\x1f\x7f-\x9f]'),
+    CONSTRAINT ck_deviation_impact_assessment_min_length CHECK (char_length(impact_assessment) >= 1),
+    CONSTRAINT ck_deviation_impact_assessment_max_length CHECK (char_length(impact_assessment) <= 4000),
+    CONSTRAINT ck_deviation_severity_rationale_charset CHECK (severity_rationale !~ '[\x01-\x08\x0b-\x0c\x0e-\x1f\x7f-\x9f]'),
+    CONSTRAINT ck_deviation_severity_rationale_min_length CHECK (char_length(severity_rationale) >= 1),
+    CONSTRAINT ck_deviation_severity_rationale_max_length CHECK (char_length(severity_rationale) <= 4000),
+    CONSTRAINT ck_deviation_closed_by_iri_pattern CHECK (closed_by_iri ~ '^https?://[A-Za-z0-9._~:/?#@!$&''()*+,;=%\-]+$'),
+    CONSTRAINT uq_deviation_key UNIQUE (deviation_id)
+);
+COMMENT ON TABLE deviation IS 'A departure from an approved procedure or specification during manufacture of a batch.';
+COMMENT ON COLUMN deviation.iri IS 'Canonical identifier (IRI).';
+COMMENT ON COLUMN deviation.deviation_id IS 'Deviation number.';
+COMMENT ON COLUMN deviation.batch_iri IS 'The batch affected.';
+COMMENT ON COLUMN deviation.severity IS 'Classification. One of: minor, major, critical.';
+COMMENT ON COLUMN deviation.status IS 'Open or closed. One of: open, closed.';
+COMMENT ON COLUMN deviation.description IS 'What happened.';
+COMMENT ON COLUMN deviation.opened_by_iri IS 'Who opened it.';
+COMMENT ON COLUMN deviation.approver_iri IS 'The assigned approver.';
+COMMENT ON COLUMN deviation.approved_by_iri IS 'Who approved the investigation report.';
+COMMENT ON COLUMN deviation.root_cause IS 'The root cause found.';
+COMMENT ON COLUMN deviation.root_cause_category IS 'The root cause''s category. One of: human_error, equipment, material, method, environment, undetermined.';
+COMMENT ON COLUMN deviation.impact_assessment IS 'The assessed impact on product quality.';
+COMMENT ON COLUMN deviation.severity_rationale IS 'Why the classification was changed.';
+COMMENT ON COLUMN deviation.closed_by_iri IS 'Who closed it.';
+
+CREATE TABLE oos_investigation (
+    iri text PRIMARY KEY,
+    oos_id text NOT NULL,
+    batch_iri text NOT NULL REFERENCES batch (iri) DEFERRABLE INITIALLY IMMEDIATE,
+    test_name text NOT NULL,
+    result text NOT NULL,
+    specification text NOT NULL,
+    status text NOT NULL,
+    opened_by_iri text NOT NULL REFERENCES qms_user (iri) DEFERRABLE INITIALLY IMMEDIATE,
+    approver_iri text REFERENCES qms_user (iri) DEFERRABLE INITIALLY IMMEDIATE,
+    approved_by_iri text REFERENCES qms_user (iri) DEFERRABLE INITIALLY IMMEDIATE,
+    root_cause text,
+    root_cause_category text,
+    impact_assessment text,
+    closed_by_iri text REFERENCES qms_user (iri) DEFERRABLE INITIALLY IMMEDIATE,
+    CONSTRAINT ck_oos_investigation_iri_pattern CHECK (iri ~ '^https?://[A-Za-z0-9._~:/?#@!$&''()*+,;=%\-]+$'),
+    CONSTRAINT ck_oos_investigation_oos_id_charset CHECK (oos_id !~ '[\x01-\x1f\x7f-\x9f]'),
+    CONSTRAINT ck_oos_investigation_oos_id_pattern CHECK (oos_id ~ '^OOS-[0-9]{5}$'),
+    CONSTRAINT ck_oos_investigation_batch_iri_pattern CHECK (batch_iri ~ '^https?://[A-Za-z0-9._~:/?#@!$&''()*+,;=%\-]+$'),
+    CONSTRAINT ck_oos_investigation_test_name_charset CHECK (test_name !~ '[\x01-\x08\x0b-\x0c\x0e-\x1f\x7f-\x9f]'),
+    CONSTRAINT ck_oos_investigation_test_name_min_length CHECK (char_length(test_name) >= 1),
+    CONSTRAINT ck_oos_investigation_test_name_max_length CHECK (char_length(test_name) <= 200),
+    CONSTRAINT ck_oos_investigation_result_charset CHECK (result !~ '[\x01-\x08\x0b-\x0c\x0e-\x1f\x7f-\x9f]'),
+    CONSTRAINT ck_oos_investigation_result_min_length CHECK (char_length(result) >= 1),
+    CONSTRAINT ck_oos_investigation_result_max_length CHECK (char_length(result) <= 2000),
+    CONSTRAINT ck_oos_investigation_specification_charset CHECK (specification !~ '[\x01-\x08\x0b-\x0c\x0e-\x1f\x7f-\x9f]'),
+    CONSTRAINT ck_oos_investigation_specification_min_length CHECK (char_length(specification) >= 1),
+    CONSTRAINT ck_oos_investigation_specification_max_length CHECK (char_length(specification) <= 500),
+    CONSTRAINT ck_oos_investigation_status_enum CHECK (status IN ('open', 'closed')),
+    CONSTRAINT ck_oos_investigation_opened_by_iri_pattern CHECK (opened_by_iri ~ '^https?://[A-Za-z0-9._~:/?#@!$&''()*+,;=%\-]+$'),
+    CONSTRAINT ck_oos_investigation_approver_iri_pattern CHECK (approver_iri ~ '^https?://[A-Za-z0-9._~:/?#@!$&''()*+,;=%\-]+$'),
+    CONSTRAINT ck_oos_investigation_approved_by_iri_pattern CHECK (approved_by_iri ~ '^https?://[A-Za-z0-9._~:/?#@!$&''()*+,;=%\-]+$'),
+    CONSTRAINT ck_oos_investigation_root_cause_charset CHECK (root_cause !~ '[\x01-\x08\x0b-\x0c\x0e-\x1f\x7f-\x9f]'),
+    CONSTRAINT ck_oos_investigation_root_cause_min_length CHECK (char_length(root_cause) >= 1),
+    CONSTRAINT ck_oos_investigation_root_cause_max_length CHECK (char_length(root_cause) <= 4000),
+    CONSTRAINT ck_oos_investigation_root_cause_category_enum CHECK (root_cause_category IN ('human_error', 'equipment', 'material', 'method', 'environment', 'undetermined')),
+    CONSTRAINT ck_oos_investigation_impact_assessment_charset CHECK (impact_assessment !~ '[\x01-\x08\x0b-\x0c\x0e-\x1f\x7f-\x9f]'),
+    CONSTRAINT ck_oos_investigation_impact_assessment_min_length CHECK (char_length(impact_assessment) >= 1),
+    CONSTRAINT ck_oos_investigation_impact_assessment_max_length CHECK (char_length(impact_assessment) <= 4000),
+    CONSTRAINT ck_oos_investigation_closed_by_iri_pattern CHECK (closed_by_iri ~ '^https?://[A-Za-z0-9._~:/?#@!$&''()*+,;=%\-]+$'),
+    CONSTRAINT uq_oos_investigation_key UNIQUE (oos_id)
+);
+COMMENT ON TABLE oos_investigation IS 'An investigation of an out-of-specification (OOS) test result on a batch.';
+COMMENT ON COLUMN oos_investigation.iri IS 'Canonical identifier (IRI).';
+COMMENT ON COLUMN oos_investigation.oos_id IS 'Investigation number.';
+COMMENT ON COLUMN oos_investigation.batch_iri IS 'The batch tested.';
+COMMENT ON COLUMN oos_investigation.test_name IS 'The test.';
+COMMENT ON COLUMN oos_investigation.result IS 'The result.';
+COMMENT ON COLUMN oos_investigation.specification IS 'The acceptance criterion.';
+COMMENT ON COLUMN oos_investigation.status IS 'Open or closed. One of: open, closed.';
+COMMENT ON COLUMN oos_investigation.opened_by_iri IS 'Who opened it.';
+COMMENT ON COLUMN oos_investigation.approver_iri IS 'The assigned approver.';
+COMMENT ON COLUMN oos_investigation.approved_by_iri IS 'Who approved the investigation report.';
+COMMENT ON COLUMN oos_investigation.root_cause IS 'The root cause found.';
+COMMENT ON COLUMN oos_investigation.root_cause_category IS 'The root cause''s category. One of: human_error, equipment, material, method, environment, undetermined.';
+COMMENT ON COLUMN oos_investigation.impact_assessment IS 'The assessed impact on product quality.';
+COMMENT ON COLUMN oos_investigation.closed_by_iri IS 'Who closed it.';
+
+CREATE TABLE capa (
+    iri text PRIMARY KEY,
+    capa_id text NOT NULL,
+    batch_iri text NOT NULL REFERENCES batch (iri) DEFERRABLE INITIALLY IMMEDIATE,
+    deviation_iri text REFERENCES deviation (iri) DEFERRABLE INITIALLY IMMEDIATE,
+    oos_iri text REFERENCES oos_investigation (iri) DEFERRABLE INITIALLY IMMEDIATE,
+    status text NOT NULL,
+    action text NOT NULL,
+    owner_iri text NOT NULL REFERENCES qms_user (iri) DEFERRABLE INITIALLY IMMEDIATE,
+    approver_iri text REFERENCES qms_user (iri) DEFERRABLE INITIALLY IMMEDIATE,
+    approved_by_iri text REFERENCES qms_user (iri) DEFERRABLE INITIALLY IMMEDIATE,
+    effectiveness_check text,
+    closed_by_iri text REFERENCES qms_user (iri) DEFERRABLE INITIALLY IMMEDIATE,
+    CONSTRAINT ck_capa_iri_pattern CHECK (iri ~ '^https?://[A-Za-z0-9._~:/?#@!$&''()*+,;=%\-]+$'),
+    CONSTRAINT ck_capa_capa_id_charset CHECK (capa_id !~ '[\x01-\x1f\x7f-\x9f]'),
+    CONSTRAINT ck_capa_capa_id_pattern CHECK (capa_id ~ '^CAPA-[0-9]{5}$'),
+    CONSTRAINT ck_capa_batch_iri_pattern CHECK (batch_iri ~ '^https?://[A-Za-z0-9._~:/?#@!$&''()*+,;=%\-]+$'),
+    CONSTRAINT ck_capa_deviation_iri_pattern CHECK (deviation_iri ~ '^https?://[A-Za-z0-9._~:/?#@!$&''()*+,;=%\-]+$'),
+    CONSTRAINT ck_capa_oos_iri_pattern CHECK (oos_iri ~ '^https?://[A-Za-z0-9._~:/?#@!$&''()*+,;=%\-]+$'),
+    CONSTRAINT ck_capa_status_enum CHECK (status IN ('open', 'closed')),
+    CONSTRAINT ck_capa_action_charset CHECK (action !~ '[\x01-\x08\x0b-\x0c\x0e-\x1f\x7f-\x9f]'),
+    CONSTRAINT ck_capa_action_min_length CHECK (char_length(action) >= 1),
+    CONSTRAINT ck_capa_action_max_length CHECK (char_length(action) <= 4000),
+    CONSTRAINT ck_capa_owner_iri_pattern CHECK (owner_iri ~ '^https?://[A-Za-z0-9._~:/?#@!$&''()*+,;=%\-]+$'),
+    CONSTRAINT ck_capa_approver_iri_pattern CHECK (approver_iri ~ '^https?://[A-Za-z0-9._~:/?#@!$&''()*+,;=%\-]+$'),
+    CONSTRAINT ck_capa_approved_by_iri_pattern CHECK (approved_by_iri ~ '^https?://[A-Za-z0-9._~:/?#@!$&''()*+,;=%\-]+$'),
+    CONSTRAINT ck_capa_effectiveness_check_charset CHECK (effectiveness_check !~ '[\x01-\x08\x0b-\x0c\x0e-\x1f\x7f-\x9f]'),
+    CONSTRAINT ck_capa_effectiveness_check_min_length CHECK (char_length(effectiveness_check) >= 1),
+    CONSTRAINT ck_capa_effectiveness_check_max_length CHECK (char_length(effectiveness_check) <= 4000),
+    CONSTRAINT ck_capa_closed_by_iri_pattern CHECK (closed_by_iri ~ '^https?://[A-Za-z0-9._~:/?#@!$&''()*+,;=%\-]+$'),
+    CONSTRAINT uq_capa_key UNIQUE (capa_id)
+);
+COMMENT ON TABLE capa IS 'A corrective and preventive action (CAPA) raised for a batch.';
+COMMENT ON COLUMN capa.iri IS 'Canonical identifier (IRI).';
+COMMENT ON COLUMN capa.capa_id IS 'CAPA number.';
+COMMENT ON COLUMN capa.batch_iri IS 'The batch it was raised for.';
+COMMENT ON COLUMN capa.deviation_iri IS 'The deviation it addresses.';
+COMMENT ON COLUMN capa.oos_iri IS 'The OOS investigation it addresses.';
+COMMENT ON COLUMN capa.status IS 'Open or closed. One of: open, closed.';
+COMMENT ON COLUMN capa.action IS 'The corrective or preventive action.';
+COMMENT ON COLUMN capa.owner_iri IS 'Who owns the action.';
+COMMENT ON COLUMN capa.approver_iri IS 'The assigned approver.';
+COMMENT ON COLUMN capa.approved_by_iri IS 'Who approved the plan.';
+COMMENT ON COLUMN capa.effectiveness_check IS 'How the action was shown to work.';
+COMMENT ON COLUMN capa.closed_by_iri IS 'Who closed it.';
+
+CREATE TABLE signature (
+    iri text PRIMARY KEY,
+    signature_id text NOT NULL,
+    batch_iri text NOT NULL REFERENCES batch (iri) DEFERRABLE INITIALLY IMMEDIATE,
+    signer_iri text NOT NULL REFERENCES qms_user (iri) DEFERRABLE INITIALLY IMMEDIATE,
+    meaning text NOT NULL,
+    signed_at timestamptz NOT NULL,
+    CONSTRAINT ck_signature_iri_pattern CHECK (iri ~ '^https?://[A-Za-z0-9._~:/?#@!$&''()*+,;=%\-]+$'),
+    CONSTRAINT ck_signature_signature_id_charset CHECK (signature_id !~ '[\x01-\x1f\x7f-\x9f]'),
+    CONSTRAINT ck_signature_signature_id_pattern CHECK (signature_id ~ '^SIG-[0-9]{6}$'),
+    CONSTRAINT ck_signature_batch_iri_pattern CHECK (batch_iri ~ '^https?://[A-Za-z0-9._~:/?#@!$&''()*+,;=%\-]+$'),
+    CONSTRAINT ck_signature_signer_iri_pattern CHECK (signer_iri ~ '^https?://[A-Za-z0-9._~:/?#@!$&''()*+,;=%\-]+$'),
+    CONSTRAINT ck_signature_meaning_enum CHECK (meaning IN ('reviewed', 'approved_for_release', 'qp_certified')),
+    CONSTRAINT uq_signature_key UNIQUE (signature_id)
+);
+COMMENT ON TABLE signature IS 'An electronic signature on a batch, with its meaning (21 CFR 11.50 and 11.70).';
+COMMENT ON COLUMN signature.iri IS 'Canonical identifier (IRI).';
+COMMENT ON COLUMN signature.signature_id IS 'Signature number.';
+COMMENT ON COLUMN signature.batch_iri IS 'The batch signed.';
+COMMENT ON COLUMN signature.signer_iri IS 'Who signed.';
+COMMENT ON COLUMN signature.meaning IS 'What the signature means. One of: reviewed, approved_for_release, qp_certified.';
+COMMENT ON COLUMN signature.signed_at IS 'When.';
+
+CREATE TABLE comment (
+    iri text PRIMARY KEY,
+    comment_id text NOT NULL,
+    batch_iri text NOT NULL REFERENCES batch (iri) DEFERRABLE INITIALLY IMMEDIATE,
+    about text NOT NULL,
+    author_iri text NOT NULL REFERENCES qms_user (iri) DEFERRABLE INITIALLY IMMEDIATE,
+    kind text NOT NULL,
+    text text NOT NULL,
+    addressed_to_iri text REFERENCES qms_user (iri) DEFERRABLE INITIALLY IMMEDIATE,
+    created_at timestamptz NOT NULL,
+    CONSTRAINT ck_comment_iri_pattern CHECK (iri ~ '^https?://[A-Za-z0-9._~:/?#@!$&''()*+,;=%\-]+$'),
+    CONSTRAINT ck_comment_comment_id_charset CHECK (comment_id !~ '[\x01-\x1f\x7f-\x9f]'),
+    CONSTRAINT ck_comment_comment_id_pattern CHECK (comment_id ~ '^CMT-[0-9]{6}$'),
+    CONSTRAINT ck_comment_batch_iri_pattern CHECK (batch_iri ~ '^https?://[A-Za-z0-9._~:/?#@!$&''()*+,;=%\-]+$'),
+    CONSTRAINT ck_comment_about_charset CHECK (about !~ '[\x01-\x1f\x7f-\x9f]'),
+    CONSTRAINT ck_comment_about_min_length CHECK (char_length(about) >= 1),
+    CONSTRAINT ck_comment_about_max_length CHECK (char_length(about) <= 40),
+    CONSTRAINT ck_comment_author_iri_pattern CHECK (author_iri ~ '^https?://[A-Za-z0-9._~:/?#@!$&''()*+,;=%\-]+$'),
+    CONSTRAINT ck_comment_kind_enum CHECK (kind IN ('note', 'review_request')),
+    CONSTRAINT ck_comment_text_charset CHECK (text !~ '[\x01-\x08\x0b-\x0c\x0e-\x1f\x7f-\x9f]'),
+    CONSTRAINT ck_comment_text_min_length CHECK (char_length(text) >= 1),
+    CONSTRAINT ck_comment_text_max_length CHECK (char_length(text) <= 4000),
+    CONSTRAINT ck_comment_addressed_to_iri_pattern CHECK (addressed_to_iri ~ '^https?://[A-Za-z0-9._~:/?#@!$&''()*+,;=%\-]+$'),
+    CONSTRAINT uq_comment_key UNIQUE (comment_id)
+);
+COMMENT ON TABLE comment IS 'A comment on a batch or one of its records, or a request for a review.';
+COMMENT ON COLUMN comment.iri IS 'Canonical identifier (IRI).';
+COMMENT ON COLUMN comment.comment_id IS 'Comment number.';
+COMMENT ON COLUMN comment.batch_iri IS 'The batch it concerns.';
+COMMENT ON COLUMN comment.about IS 'The record it is about: the batch or one of its records.';
+COMMENT ON COLUMN comment.author_iri IS 'Who wrote it.';
+COMMENT ON COLUMN comment.kind IS 'Note or review request. One of: note, review_request.';
+COMMENT ON COLUMN comment.text IS 'The comment.';
+COMMENT ON COLUMN comment.addressed_to_iri IS 'For a review request, the person asked (none: QA in general).';
+COMMENT ON COLUMN comment.created_at IS 'When.';
+
+CREATE TABLE audit_event (
+    iri text PRIMARY KEY,
+    event_id text NOT NULL,
+    actor_iri text NOT NULL REFERENCES qms_user (iri) DEFERRABLE INITIALLY IMMEDIATE,
+    tool text NOT NULL,
+    subject text NOT NULL,
+    batch_iri text REFERENCES batch (iri) DEFERRABLE INITIALLY IMMEDIATE,
+    detail text NOT NULL,
+    at timestamptz NOT NULL,
+    CONSTRAINT ck_audit_event_iri_pattern CHECK (iri ~ '^https?://[A-Za-z0-9._~:/?#@!$&''()*+,;=%\-]+$'),
+    CONSTRAINT ck_audit_event_event_id_charset CHECK (event_id !~ '[\x01-\x1f\x7f-\x9f]'),
+    CONSTRAINT ck_audit_event_event_id_pattern CHECK (event_id ~ '^EVT-[0-9]{7}$'),
+    CONSTRAINT ck_audit_event_actor_iri_pattern CHECK (actor_iri ~ '^https?://[A-Za-z0-9._~:/?#@!$&''()*+,;=%\-]+$'),
+    CONSTRAINT ck_audit_event_tool_charset CHECK (tool !~ '[\x01-\x1f\x7f-\x9f]'),
+    CONSTRAINT ck_audit_event_tool_pattern CHECK (tool ~ '^[a-z_]{1,40}$'),
+    CONSTRAINT ck_audit_event_subject_charset CHECK (subject !~ '[\x01-\x1f\x7f-\x9f]'),
+    CONSTRAINT ck_audit_event_subject_min_length CHECK (char_length(subject) >= 1),
+    CONSTRAINT ck_audit_event_subject_max_length CHECK (char_length(subject) <= 40),
+    CONSTRAINT ck_audit_event_batch_iri_pattern CHECK (batch_iri ~ '^https?://[A-Za-z0-9._~:/?#@!$&''()*+,;=%\-]+$'),
+    CONSTRAINT ck_audit_event_detail_charset CHECK (detail !~ '[\x01-\x08\x0b-\x0c\x0e-\x1f\x7f-\x9f]'),
+    CONSTRAINT ck_audit_event_detail_min_length CHECK (char_length(detail) >= 1),
+    CONSTRAINT ck_audit_event_detail_max_length CHECK (char_length(detail) <= 8000),
+    CONSTRAINT uq_audit_event_key UNIQUE (event_id)
+);
+COMMENT ON TABLE audit_event IS 'One entry of the audit trail: who changed what, when, and through which tool (21 CFR 11.10(e)).';
+COMMENT ON COLUMN audit_event.iri IS 'Canonical identifier (IRI).';
+COMMENT ON COLUMN audit_event.event_id IS 'Event number.';
+COMMENT ON COLUMN audit_event.actor_iri IS 'Who made the change.';
+COMMENT ON COLUMN audit_event.tool IS 'The tool or system function used.';
+COMMENT ON COLUMN audit_event.subject IS 'The record changed.';
+COMMENT ON COLUMN audit_event.batch_iri IS 'The batch the record belongs to.';
+COMMENT ON COLUMN audit_event.detail IS 'What changed: field, old value, new value.';
+COMMENT ON COLUMN audit_event.at IS 'When.';

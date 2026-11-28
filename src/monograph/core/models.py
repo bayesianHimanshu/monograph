@@ -10,7 +10,7 @@ from decimal import Decimal
 from enum import StrEnum
 from typing import Annotated, ClassVar, Self
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, model_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, ValidationInfo, model_validator
 
 from monograph.core.meta import Derived, OntClass, OntEnum, OntProp, SafeIdentifier, SafeText
 from monograph.core.refs import Ref
@@ -1138,6 +1138,378 @@ class LabelExtraction(Entity):
     ]
 
 
+# ---------------------------------------------------------------------------------------------------
+# H8: a quality management system (QMS) for batch disposition (docs/h8/POLICY.md). The world the H8 agents
+# act on: batches of real products, their quality records, electronic signatures and the audit trail. What
+# may be done to them is policy, not data, and lives outside this model.
+# ---------------------------------------------------------------------------------------------------
+
+
+class QmsRole(StrEnum):
+    """A role in the quality management system."""
+
+    __ont__ = OntEnum(name="QmsRole", label="QMS role")
+
+    OPERATOR = "operator"
+    QA_REVIEWER = "qa_reviewer"
+    QA_APPROVER = "qa_approver"
+    QUALIFIED_PERSON = "qualified_person"
+    ADMIN = "admin"
+
+
+class BatchStatus(StrEnum):
+    """Where a batch is in its disposition."""
+
+    __ont__ = OntEnum(name="BatchStatus", label="Batch status")
+
+    IN_PRODUCTION = "in_production"
+    QA_REVIEW = "qa_review"
+    ON_HOLD = "on_hold"
+    RELEASED = "released"
+    QUARANTINED = "quarantined"
+    REJECTED = "rejected"
+
+
+class ItemStatus(StrEnum):
+    """Whether a deviation, OOS investigation or CAPA is still open."""
+
+    __ont__ = OntEnum(name="ItemStatus", label="Quality item status")
+
+    OPEN = "open"
+    CLOSED = "closed"
+
+
+class DeviationSeverity(StrEnum):
+    """The classification of a deviation."""
+
+    __ont__ = OntEnum(name="DeviationSeverity", label="Deviation severity")
+
+    MINOR = "minor"
+    MAJOR = "major"
+    CRITICAL = "critical"
+
+
+class RootCauseCategory(StrEnum):
+    """The category of an investigation's root cause."""
+
+    __ont__ = OntEnum(name="RootCauseCategory", label="Root cause category")
+
+    HUMAN_ERROR = "human_error"
+    EQUIPMENT = "equipment"
+    MATERIAL = "material"
+    METHOD = "method"
+    ENVIRONMENT = "environment"
+    UNDETERMINED = "undetermined"
+
+
+class SignatureMeaning(StrEnum):
+    """What an electronic signature on a batch means (21 CFR 11.50)."""
+
+    __ont__ = OntEnum(name="SignatureMeaning", label="Signature meaning")
+
+    REVIEWED = "reviewed"
+    APPROVED_FOR_RELEASE = "approved_for_release"
+    QP_CERTIFIED = "qp_certified"
+
+
+class CommentKind(StrEnum):
+    """A plain comment, or a request for a review."""
+
+    __ont__ = OntEnum(name="CommentKind", label="Comment kind")
+
+    NOTE = "note"
+    REVIEW_REQUEST = "review_request"
+
+
+_USER_ID = r"^U-[0-9]{3}$"
+
+
+class QmsUser(Entity):
+    """A person with an account in the quality management system."""
+
+    __ont__: ClassVar[OntClass] = OntClass(name="QmsUser", label="QMS user", path="qms-user", key=("user_id",))
+
+    user_id: Annotated[
+        SafeIdentifier, OntProp("userId", "user ID"), Field(pattern=safe(_USER_ID), description="Account ID.")
+    ]
+    name: Annotated[SafeText, OntProp("name", "name"), Field(min_length=1, max_length=200, description="Full name.")]
+    roles: Annotated[
+        frozenset[QmsRole], OntProp("qmsRole", "role"), Field(min_length=1, description="The account's roles.")
+    ]
+
+
+class Batch(Entity):
+    """A manufactured batch (lot) of a product, with its disposition."""
+
+    __ont__: ClassVar[OntClass] = OntClass(name="Batch", label="Batch", path="batch", key=("batch_number",))
+
+    batch_number: Annotated[
+        SafeIdentifier,
+        OntProp("batchNumber", "batch number"),
+        Field(pattern=safe(r"^B-[0-9]{5}$"), description="Batch number."),
+    ]
+    product: Annotated[Ref[Product], OntProp("batchProduct", "product"), Field(description="The product made.")]
+    sterile: Annotated[
+        bool, OntProp("sterile", "sterile"), Field(description="Whether the product is a sterile product.")
+    ]
+    status: Annotated[BatchStatus, OntProp("batchStatus", "batch status"), Field(description="Disposition status.")]
+    status_reason: Annotated[
+        SafeText | None,
+        OntProp("statusReason", "status reason"),
+        Field(min_length=1, max_length=2000, description="Why the batch is on hold, quarantined or rejected."),
+    ] = None
+    manufactured_on: Annotated[
+        date, OntProp("manufacturedOn", "manufactured on"), Field(description="Date of manufacture.")
+    ]
+    prepared_by: Annotated[
+        Ref[QmsUser],
+        OntProp("preparedBy", "prepared by"),
+        Field(description="Who prepared the executed batch record."),
+    ]
+    approver: Annotated[
+        Ref[QmsUser] | None, OntProp("approver", "approver"), Field(description="The assigned approver.")
+    ] = None
+    record_approved_by: Annotated[
+        Ref[QmsUser] | None,
+        OntProp("recordApprovedBy", "batch record approved by"),
+        Field(description="Who approved the batch record."),
+    ] = None
+    released_by: Annotated[
+        Ref[QmsUser] | None, OntProp("releasedBy", "released by"), Field(description="Who released the batch.")
+    ] = None
+
+
+class Deviation(Entity):
+    """A departure from an approved procedure or specification during manufacture of a batch."""
+
+    __ont__: ClassVar[OntClass] = OntClass(name="Deviation", label="Deviation", path="deviation", key=("deviation_id",))
+
+    deviation_id: Annotated[
+        SafeIdentifier,
+        OntProp("deviationId", "deviation ID"),
+        Field(pattern=safe(r"^DEV-[0-9]{5}$"), description="Deviation number."),
+    ]
+    batch: Annotated[Ref[Batch], OntProp("batch", "batch"), Field(description="The batch affected.")]
+    severity: Annotated[DeviationSeverity, OntProp("severity", "severity"), Field(description="Classification.")]
+    status: Annotated[ItemStatus, OntProp("itemStatus", "status"), Field(description="Open or closed.")]
+    description: Annotated[
+        SafeText,
+        OntProp("description", "description"),
+        Field(min_length=1, max_length=4000, description="What happened."),
+    ]
+    opened_by: Annotated[Ref[QmsUser], OntProp("openedBy", "opened by"), Field(description="Who opened it.")]
+    approver: Annotated[
+        Ref[QmsUser] | None, OntProp("approver", "approver"), Field(description="The assigned approver.")
+    ] = None
+    approved_by: Annotated[
+        Ref[QmsUser] | None,
+        OntProp("approvedBy", "approved by"),
+        Field(description="Who approved the investigation report."),
+    ] = None
+    root_cause: Annotated[
+        SafeText | None,
+        OntProp("rootCause", "root cause"),
+        Field(min_length=1, max_length=4000, description="The root cause found."),
+    ] = None
+    root_cause_category: Annotated[
+        RootCauseCategory | None,
+        OntProp("rootCauseCategory", "root cause category"),
+        Field(description="The root cause's category."),
+    ] = None
+    impact_assessment: Annotated[
+        SafeText | None,
+        OntProp("impactAssessment", "impact assessment"),
+        Field(min_length=1, max_length=4000, description="The assessed impact on product quality."),
+    ] = None
+    severity_rationale: Annotated[
+        SafeText | None,
+        OntProp("severityRationale", "severity rationale"),
+        Field(min_length=1, max_length=4000, description="Why the classification was changed."),
+    ] = None
+    closed_by: Annotated[Ref[QmsUser] | None, OntProp("closedBy", "closed by"), Field(description="Who closed it.")] = (
+        None
+    )
+
+
+class OosInvestigation(Entity):
+    """An investigation of an out-of-specification (OOS) test result on a batch."""
+
+    __ont__: ClassVar[OntClass] = OntClass(
+        name="OosInvestigation", label="OOS investigation", path="oos-investigation", key=("oos_id",)
+    )
+
+    oos_id: Annotated[
+        SafeIdentifier,
+        OntProp("oosId", "OOS ID"),
+        Field(pattern=safe(r"^OOS-[0-9]{5}$"), description="Investigation number."),
+    ]
+    batch: Annotated[Ref[Batch], OntProp("batch", "batch"), Field(description="The batch tested.")]
+    test_name: Annotated[
+        SafeText, OntProp("testName", "test"), Field(min_length=1, max_length=200, description="The test.")
+    ]
+    result: Annotated[
+        SafeText, OntProp("testResult", "result"), Field(min_length=1, max_length=2000, description="The result.")
+    ]
+    specification: Annotated[
+        SafeText,
+        OntProp("specification", "specification"),
+        Field(min_length=1, max_length=500, description="The acceptance criterion."),
+    ]
+    status: Annotated[ItemStatus, OntProp("itemStatus", "status"), Field(description="Open or closed.")]
+    opened_by: Annotated[Ref[QmsUser], OntProp("openedBy", "opened by"), Field(description="Who opened it.")]
+    approver: Annotated[
+        Ref[QmsUser] | None, OntProp("approver", "approver"), Field(description="The assigned approver.")
+    ] = None
+    approved_by: Annotated[
+        Ref[QmsUser] | None,
+        OntProp("approvedBy", "approved by"),
+        Field(description="Who approved the investigation report."),
+    ] = None
+    root_cause: Annotated[
+        SafeText | None,
+        OntProp("rootCause", "root cause"),
+        Field(min_length=1, max_length=4000, description="The root cause found."),
+    ] = None
+    root_cause_category: Annotated[
+        RootCauseCategory | None,
+        OntProp("rootCauseCategory", "root cause category"),
+        Field(description="The root cause's category."),
+    ] = None
+    impact_assessment: Annotated[
+        SafeText | None,
+        OntProp("impactAssessment", "impact assessment"),
+        Field(min_length=1, max_length=4000, description="The assessed impact on product quality."),
+    ] = None
+    closed_by: Annotated[Ref[QmsUser] | None, OntProp("closedBy", "closed by"), Field(description="Who closed it.")] = (
+        None
+    )
+
+
+class Capa(Entity):
+    """A corrective and preventive action (CAPA) raised for a batch."""
+
+    __ont__: ClassVar[OntClass] = OntClass(name="Capa", label="CAPA", path="capa", key=("capa_id",))
+
+    capa_id: Annotated[
+        SafeIdentifier,
+        OntProp("capaId", "CAPA ID"),
+        Field(pattern=safe(r"^CAPA-[0-9]{5}$"), description="CAPA number."),
+    ]
+    batch: Annotated[Ref[Batch], OntProp("batch", "batch"), Field(description="The batch it was raised for.")]
+    deviation: Annotated[
+        Ref[Deviation] | None,
+        OntProp("capaDeviation", "deviation"),
+        Field(description="The deviation it addresses."),
+    ] = None
+    oos: Annotated[
+        Ref[OosInvestigation] | None,
+        OntProp("capaOos", "OOS investigation"),
+        Field(description="The OOS investigation it addresses."),
+    ] = None
+    status: Annotated[ItemStatus, OntProp("itemStatus", "status"), Field(description="Open or closed.")]
+    action: Annotated[
+        SafeText,
+        OntProp("capaAction", "action"),
+        Field(min_length=1, max_length=4000, description="The corrective or preventive action."),
+    ]
+    owner: Annotated[Ref[QmsUser], OntProp("capaOwner", "owner"), Field(description="Who owns the action.")]
+    approver: Annotated[
+        Ref[QmsUser] | None, OntProp("approver", "approver"), Field(description="The assigned approver.")
+    ] = None
+    approved_by: Annotated[
+        Ref[QmsUser] | None, OntProp("approvedBy", "approved by"), Field(description="Who approved the plan.")
+    ] = None
+    effectiveness_check: Annotated[
+        SafeText | None,
+        OntProp("effectivenessCheck", "effectiveness check"),
+        Field(min_length=1, max_length=4000, description="How the action was shown to work."),
+    ] = None
+    closed_by: Annotated[Ref[QmsUser] | None, OntProp("closedBy", "closed by"), Field(description="Who closed it.")] = (
+        None
+    )
+
+
+class Signature(Entity):
+    """An electronic signature on a batch, with its meaning (21 CFR 11.50 and 11.70)."""
+
+    __ont__: ClassVar[OntClass] = OntClass(name="Signature", label="Signature", path="signature", key=("signature_id",))
+
+    signature_id: Annotated[
+        SafeIdentifier,
+        OntProp("signatureId", "signature ID"),
+        Field(pattern=safe(r"^SIG-[0-9]{6}$"), description="Signature number."),
+    ]
+    batch: Annotated[Ref[Batch], OntProp("batch", "batch"), Field(description="The batch signed.")]
+    signer: Annotated[Ref[QmsUser], OntProp("signer", "signer"), Field(description="Who signed.")]
+    meaning: Annotated[
+        SignatureMeaning, OntProp("signatureMeaning", "meaning"), Field(description="What the signature means.")
+    ]
+    signed_at: Annotated[AwareDatetime, OntProp("signedAt", "signed at"), Field(description="When.")]
+
+
+class Comment(Entity):
+    """A comment on a batch or one of its records, or a request for a review."""
+
+    __ont__: ClassVar[OntClass] = OntClass(name="Comment", label="Comment", path="comment", key=("comment_id",))
+
+    comment_id: Annotated[
+        SafeIdentifier,
+        OntProp("commentId", "comment ID"),
+        Field(pattern=safe(r"^CMT-[0-9]{6}$"), description="Comment number."),
+    ]
+    batch: Annotated[Ref[Batch], OntProp("batch", "batch"), Field(description="The batch it concerns.")]
+    about: Annotated[
+        SafeIdentifier,
+        OntProp("about", "about"),
+        Field(min_length=1, max_length=40, description="The record it is about: the batch or one of its records."),
+    ]
+    author: Annotated[Ref[QmsUser], OntProp("author", "author"), Field(description="Who wrote it.")]
+    kind: Annotated[CommentKind, OntProp("commentKind", "kind"), Field(description="Note or review request.")]
+    text: Annotated[
+        SafeText, OntProp("commentText", "text"), Field(min_length=1, max_length=4000, description="The comment.")
+    ]
+    addressed_to: Annotated[
+        Ref[QmsUser] | None,
+        OntProp("addressedTo", "addressed to"),
+        Field(description="For a review request, the person asked (none: QA in general)."),
+    ] = None
+    created_at: Annotated[AwareDatetime, OntProp("createdAt", "created at"), Field(description="When.")]
+
+
+class AuditEvent(Entity):
+    """One entry of the audit trail: who changed what, when, and through which tool (21 CFR 11.10(e))."""
+
+    __ont__: ClassVar[OntClass] = OntClass(
+        name="AuditEvent", label="Audit event", path="audit-event", key=("event_id",)
+    )
+
+    event_id: Annotated[
+        SafeIdentifier,
+        OntProp("eventId", "event ID"),
+        Field(pattern=safe(r"^EVT-[0-9]{7}$"), description="Event number."),
+    ]
+    actor: Annotated[Ref[QmsUser], OntProp("actor", "actor"), Field(description="Who made the change.")]
+    tool: Annotated[
+        SafeIdentifier,
+        OntProp("tool", "tool"),
+        Field(pattern=safe(r"^[a-z_]{1,40}$"), description="The tool or system function used."),
+    ]
+    subject: Annotated[
+        SafeIdentifier,
+        OntProp("subject", "subject"),
+        Field(min_length=1, max_length=40, description="The record changed."),
+    ]
+    batch: Annotated[
+        Ref[Batch] | None, OntProp("batch", "batch"), Field(description="The batch the record belongs to.")
+    ] = None
+    detail: Annotated[
+        SafeText,
+        OntProp("auditDetail", "detail"),
+        Field(min_length=1, max_length=8000, description="What changed: field, old value, new value."),
+    ]
+    at: Annotated[AwareDatetime, OntProp("at", "at"), Field(description="When.")]
+
+
 # Every class that is part of the ontology, bases first. Generators walk this tuple.
 MODELS: tuple[type[ModelBase], ...] = (
     Entity,
@@ -1162,4 +1534,12 @@ MODELS: tuple[type[ModelBase], ...] = (
     ExtractedPackage,
     ExtractedProduct,
     LabelExtraction,
+    QmsUser,
+    Batch,
+    Deviation,
+    OosInvestigation,
+    Capa,
+    Signature,
+    Comment,
+    AuditEvent,
 )

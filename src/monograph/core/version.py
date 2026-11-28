@@ -1,6 +1,6 @@
 """The version of the drug product model. Bump it according to semver; CI enforces the rules."""
 
-SCHEMA_VERSION = "2.2.0"
+SCHEMA_VERSION = "2.3.0"
 
 # What changed in each release and why. Every entry corrects the model in response to an H6 or H6.1
 # real-data finding; none of them loosens a constraint for its own sake. `monograph measure` writes this
@@ -105,6 +105,17 @@ CHANGES: dict[str, tuple[tuple[str, str, str], ...]] = {
             "(MoietyLink), ClinicalDrug.term_type and generic (GenericLink), Organization.aliases "
             "(OrganizationAlias), PackagedProduct.ndc11, DrugInvolvement.harmonized_clinical_drugs. Every link "
             "carries its provenance.",
+        ),
+    ),
+    "2.3.0": (
+        (
+            "quality-management-system",
+            "H8 tests whether an action ontology keeps an agent's tool calls inside a QA policy, and needs a world "
+            "to act on: batches of real products and their quality records.",
+            "Additive: QmsUser, Batch, Deviation, OosInvestigation, Capa, Signature, Comment and AuditEvent, with "
+            "the enums QmsRole, BatchStatus, ItemStatus, DeviationSeverity, RootCauseCategory, SignatureMeaning "
+            "and CommentKind. They carry state only; what may be done to them is policy (docs/h8/POLICY.md) and "
+            "stays outside the model. The H2, H2.1 and H1 projections leave them out.",
         ),
     ),
 }

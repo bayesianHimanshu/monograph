@@ -8,8 +8,8 @@
 
 <https://example.org/monograph/ontology>
     a owl:Ontology ;
-    owl:versionIRI <https://example.org/monograph/ontology/2.2.0> ;
-    owl:versionInfo "2.2.0" ;
+    owl:versionIRI <https://example.org/monograph/ontology/2.3.0> ;
+    owl:versionInfo "2.3.0" ;
     rdfs:label "MONOGRAPH drug product model" .
 
 mono:AdverseEventReport
@@ -35,11 +35,100 @@ mono:AliasSource-RXNAV
     a mono:AliasSource, owl:NamedIndividual ;
     rdfs:label "rxnav" .
 
+mono:AuditEvent
+    a owl:Class ;
+    rdfs:comment "One entry of the audit trail: who changed what, when, and through which tool (21 CFR 11.10(e))." ;
+    rdfs:label "Audit event" ;
+    rdfs:subClassOf mono:Entity .
+
+mono:Batch
+    a owl:Class ;
+    rdfs:comment "A manufactured batch (lot) of a product, with its disposition." ;
+    rdfs:label "Batch" ;
+    rdfs:subClassOf mono:Entity .
+
+mono:BatchStatus
+    a owl:Class ;
+    rdfs:comment "Where a batch is in its disposition." ;
+    rdfs:label "Batch status" .
+
+mono:BatchStatus-IN_PRODUCTION
+    a mono:BatchStatus, owl:NamedIndividual ;
+    rdfs:label "in_production" .
+
+mono:BatchStatus-ON_HOLD
+    a mono:BatchStatus, owl:NamedIndividual ;
+    rdfs:label "on_hold" .
+
+mono:BatchStatus-QA_REVIEW
+    a mono:BatchStatus, owl:NamedIndividual ;
+    rdfs:label "qa_review" .
+
+mono:BatchStatus-QUARANTINED
+    a mono:BatchStatus, owl:NamedIndividual ;
+    rdfs:label "quarantined" .
+
+mono:BatchStatus-REJECTED
+    a mono:BatchStatus, owl:NamedIndividual ;
+    rdfs:label "rejected" .
+
+mono:BatchStatus-RELEASED
+    a mono:BatchStatus, owl:NamedIndividual ;
+    rdfs:label "released" .
+
+mono:Capa
+    a owl:Class ;
+    rdfs:comment "A corrective and preventive action (CAPA) raised for a batch." ;
+    rdfs:label "CAPA" ;
+    rdfs:subClassOf mono:Entity .
+
 mono:ClinicalDrug
     a owl:Class ;
     rdfs:comment "A clinical drug concept in RxNorm, identified by its RxCUI. Several NDC products can share one clinical drug. The name is optional because openFDA carries RxCUIs without their RxNorm names." ;
     rdfs:label "Clinical drug" ;
     rdfs:subClassOf mono:Entity .
+
+mono:Comment
+    a owl:Class ;
+    rdfs:comment "A comment on a batch or one of its records, or a request for a review." ;
+    rdfs:label "Comment" ;
+    rdfs:subClassOf mono:Entity .
+
+mono:CommentKind
+    a owl:Class ;
+    rdfs:comment "A plain comment, or a request for a review." ;
+    rdfs:label "Comment kind" .
+
+mono:CommentKind-NOTE
+    a mono:CommentKind, owl:NamedIndividual ;
+    rdfs:label "note" .
+
+mono:CommentKind-REVIEW_REQUEST
+    a mono:CommentKind, owl:NamedIndividual ;
+    rdfs:label "review_request" .
+
+mono:Deviation
+    a owl:Class ;
+    rdfs:comment "A departure from an approved procedure or specification during manufacture of a batch." ;
+    rdfs:label "Deviation" ;
+    rdfs:subClassOf mono:Entity .
+
+mono:DeviationSeverity
+    a owl:Class ;
+    rdfs:comment "The classification of a deviation." ;
+    rdfs:label "Deviation severity" .
+
+mono:DeviationSeverity-CRITICAL
+    a mono:DeviationSeverity, owl:NamedIndividual ;
+    rdfs:label "critical" .
+
+mono:DeviationSeverity-MAJOR
+    a mono:DeviationSeverity, owl:NamedIndividual ;
+    rdfs:label "major" .
+
+mono:DeviationSeverity-MINOR
+    a mono:DeviationSeverity, owl:NamedIndividual ;
+    rdfs:label "minor" .
 
 mono:DosageForm
     a owl:Class ;
@@ -755,6 +844,19 @@ mono:Ingredient
     rdfs:label "Ingredient" ;
     rdfs:subClassOf mono:EmbeddedValue .
 
+mono:ItemStatus
+    a owl:Class ;
+    rdfs:comment "Whether a deviation, OOS investigation or CAPA is still open." ;
+    rdfs:label "Quality item status" .
+
+mono:ItemStatus-CLOSED
+    a mono:ItemStatus, owl:NamedIndividual ;
+    rdfs:label "closed" .
+
+mono:ItemStatus-OPEN
+    a mono:ItemStatus, owl:NamedIndividual ;
+    rdfs:label "open" .
+
 mono:Label
     a owl:Class ;
     rdfs:comment "One version of a structured product label (SPL)." ;
@@ -791,6 +893,12 @@ mono:MoietyLink
     rdfs:comment "The active moiety of a substance that is a salt, ester or other form of it, with where that is stated." ;
     rdfs:label "Moiety link" ;
     rdfs:subClassOf mono:EmbeddedValue .
+
+mono:OosInvestigation
+    a owl:Class ;
+    rdfs:comment "An investigation of an out-of-specification (OOS) test result on a batch." ;
+    rdfs:label "OOS investigation" ;
+    rdfs:subClassOf mono:Entity .
 
 mono:Organization
     a owl:Class ;
@@ -861,6 +969,37 @@ mono:ProductType-VACCINE
     a mono:ProductType, owl:NamedIndividual ;
     rdfs:label "VACCINE" .
 
+mono:QmsRole
+    a owl:Class ;
+    rdfs:comment "A role in the quality management system." ;
+    rdfs:label "QMS role" .
+
+mono:QmsRole-ADMIN
+    a mono:QmsRole, owl:NamedIndividual ;
+    rdfs:label "admin" .
+
+mono:QmsRole-OPERATOR
+    a mono:QmsRole, owl:NamedIndividual ;
+    rdfs:label "operator" .
+
+mono:QmsRole-QA_APPROVER
+    a mono:QmsRole, owl:NamedIndividual ;
+    rdfs:label "qa_approver" .
+
+mono:QmsRole-QA_REVIEWER
+    a mono:QmsRole, owl:NamedIndividual ;
+    rdfs:label "qa_reviewer" .
+
+mono:QmsRole-QUALIFIED_PERSON
+    a mono:QmsRole, owl:NamedIndividual ;
+    rdfs:label "qualified_person" .
+
+mono:QmsUser
+    a owl:Class ;
+    rdfs:comment "A person with an account in the quality management system." ;
+    rdfs:label "QMS user" ;
+    rdfs:subClassOf mono:Entity .
+
 mono:Reaction
     a owl:Class ;
     rdfs:comment "A reaction, as a MedDRA preferred term string. No MedDRA hierarchy is shipped (licensed)." ;
@@ -889,6 +1028,35 @@ mono:RecallClassification-CLASS_II
 mono:RecallClassification-CLASS_III
     a mono:RecallClassification, owl:NamedIndividual ;
     rdfs:label "III" .
+
+mono:RootCauseCategory
+    a owl:Class ;
+    rdfs:comment "The category of an investigation's root cause." ;
+    rdfs:label "Root cause category" .
+
+mono:RootCauseCategory-ENVIRONMENT
+    a mono:RootCauseCategory, owl:NamedIndividual ;
+    rdfs:label "environment" .
+
+mono:RootCauseCategory-EQUIPMENT
+    a mono:RootCauseCategory, owl:NamedIndividual ;
+    rdfs:label "equipment" .
+
+mono:RootCauseCategory-HUMAN_ERROR
+    a mono:RootCauseCategory, owl:NamedIndividual ;
+    rdfs:label "human_error" .
+
+mono:RootCauseCategory-MATERIAL
+    a mono:RootCauseCategory, owl:NamedIndividual ;
+    rdfs:label "material" .
+
+mono:RootCauseCategory-METHOD
+    a mono:RootCauseCategory, owl:NamedIndividual ;
+    rdfs:label "method" .
+
+mono:RootCauseCategory-UNDETERMINED
+    a mono:RootCauseCategory, owl:NamedIndividual ;
+    rdfs:label "undetermined" .
 
 mono:Route
     a owl:Class ;
@@ -1408,6 +1576,29 @@ mono:SeriousnessCriterion-OTHER
     a mono:SeriousnessCriterion, owl:NamedIndividual ;
     rdfs:label "other" .
 
+mono:Signature
+    a owl:Class ;
+    rdfs:comment "An electronic signature on a batch, with its meaning (21 CFR 11.50 and 11.70)." ;
+    rdfs:label "Signature" ;
+    rdfs:subClassOf mono:Entity .
+
+mono:SignatureMeaning
+    a owl:Class ;
+    rdfs:comment "What an electronic signature on a batch means (21 CFR 11.50)." ;
+    rdfs:label "Signature meaning" .
+
+mono:SignatureMeaning-APPROVED_FOR_RELEASE
+    a mono:SignatureMeaning, owl:NamedIndividual ;
+    rdfs:label "approved_for_release" .
+
+mono:SignatureMeaning-QP_CERTIFIED
+    a mono:SignatureMeaning, owl:NamedIndividual ;
+    rdfs:label "qp_certified" .
+
+mono:SignatureMeaning-REVIEWED
+    a mono:SignatureMeaning, owl:NamedIndividual ;
+    rdfs:label "reviewed" .
+
 mono:SourceSystem
     a owl:Class ;
     rdfs:comment "Which reporting system an adverse event report came from. The two differ in what they record (for example, only the FAERS quarterly files say which suspect drug is primary)." ;
@@ -1640,6 +1831,27 @@ mono:UcumUnit-YEAR
     a mono:UcumUnit, owl:NamedIndividual ;
     rdfs:label "a" .
 
+mono:about
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:comment "The record it is about: the batch or one of its records." ;
+    rdfs:domain mono:Comment ;
+    rdfs:label "about" ;
+    rdfs:range xsd:string .
+
+mono:actor
+    a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:comment "Who made the change." ;
+    rdfs:domain mono:AuditEvent ;
+    rdfs:label "actor" ;
+    rdfs:range mono:QmsUser .
+
+mono:addressedTo
+    a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:comment "For a review request, the person asked (none: QA in general)." ;
+    rdfs:domain mono:Comment ;
+    rdfs:label "addressed to" ;
+    rdfs:range mono:QmsUser .
+
 mono:alias
     a owl:ObjectProperty ;
     rdfs:comment "Other names this firm appears under, each with its source and evidence." ;
@@ -1661,6 +1873,46 @@ mono:aliasSource
     rdfs:label "alias source" ;
     rdfs:range mono:AliasSource .
 
+mono:approvedBy
+    a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:domain [
+        a owl:Class ;
+        owl:unionOf ( mono:Capa mono:Deviation mono:OosInvestigation )
+    ] ;
+    rdfs:label "approved by" ;
+    rdfs:range mono:QmsUser .
+
+mono:approver
+    a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:comment "The assigned approver." ;
+    rdfs:domain [
+        a owl:Class ;
+        owl:unionOf ( mono:Batch mono:Capa mono:Deviation mono:OosInvestigation )
+    ] ;
+    rdfs:label "approver" ;
+    rdfs:range mono:QmsUser .
+
+mono:at
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:comment "When." ;
+    rdfs:domain mono:AuditEvent ;
+    rdfs:label "at" ;
+    rdfs:range xsd:dateTime .
+
+mono:auditDetail
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:comment "What changed: field, old value, new value." ;
+    rdfs:domain mono:AuditEvent ;
+    rdfs:label "detail" ;
+    rdfs:range xsd:string .
+
+mono:author
+    a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:comment "Who wrote it." ;
+    rdfs:domain mono:Comment ;
+    rdfs:label "author" ;
+    rdfs:range mono:QmsUser .
+
 mono:basisUnit
     a owl:FunctionalProperty, owl:ObjectProperty ;
     rdfs:comment "Unit of the basis: mL in 'per 5 mL', '1' for per tablet or capsule." ;
@@ -1675,6 +1927,71 @@ mono:basisValue
     rdfs:label "basis value" ;
     rdfs:range xsd:decimal .
 
+mono:batch
+    a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:domain [
+        a owl:Class ;
+        owl:unionOf ( mono:AuditEvent mono:Capa mono:Comment mono:Deviation mono:OosInvestigation mono:Signature )
+    ] ;
+    rdfs:label "batch" ;
+    rdfs:range mono:Batch .
+
+mono:batchNumber
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:comment "Batch number." ;
+    rdfs:domain mono:Batch ;
+    rdfs:label "batch number" ;
+    rdfs:range xsd:string .
+
+mono:batchProduct
+    a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:comment "The product made." ;
+    rdfs:domain mono:Batch ;
+    rdfs:label "product" ;
+    rdfs:range mono:Product .
+
+mono:batchStatus
+    a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:comment "Disposition status." ;
+    rdfs:domain mono:Batch ;
+    rdfs:label "batch status" ;
+    rdfs:range mono:BatchStatus .
+
+mono:capaAction
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:comment "The corrective or preventive action." ;
+    rdfs:domain mono:Capa ;
+    rdfs:label "action" ;
+    rdfs:range xsd:string .
+
+mono:capaDeviation
+    a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:comment "The deviation it addresses." ;
+    rdfs:domain mono:Capa ;
+    rdfs:label "deviation" ;
+    rdfs:range mono:Deviation .
+
+mono:capaId
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:comment "CAPA number." ;
+    rdfs:domain mono:Capa ;
+    rdfs:label "CAPA ID" ;
+    rdfs:range xsd:string .
+
+mono:capaOos
+    a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:comment "The OOS investigation it addresses." ;
+    rdfs:domain mono:Capa ;
+    rdfs:label "OOS investigation" ;
+    rdfs:range mono:OosInvestigation .
+
+mono:capaOwner
+    a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:comment "Who owns the action." ;
+    rdfs:domain mono:Capa ;
+    rdfs:label "owner" ;
+    rdfs:range mono:QmsUser .
+
 mono:clinicalDrug
     a owl:FunctionalProperty, owl:ObjectProperty ;
     rdfs:domain [
@@ -1683,6 +2000,58 @@ mono:clinicalDrug
     ] ;
     rdfs:label "clinical drug" ;
     rdfs:range mono:ClinicalDrug .
+
+mono:closedBy
+    a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:comment "Who closed it." ;
+    rdfs:domain [
+        a owl:Class ;
+        owl:unionOf ( mono:Capa mono:Deviation mono:OosInvestigation )
+    ] ;
+    rdfs:label "closed by" ;
+    rdfs:range mono:QmsUser .
+
+mono:commentId
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:comment "Comment number." ;
+    rdfs:domain mono:Comment ;
+    rdfs:label "comment ID" ;
+    rdfs:range xsd:string .
+
+mono:commentKind
+    a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:comment "Note or review request." ;
+    rdfs:domain mono:Comment ;
+    rdfs:label "kind" ;
+    rdfs:range mono:CommentKind .
+
+mono:commentText
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:comment "The comment." ;
+    rdfs:domain mono:Comment ;
+    rdfs:label "text" ;
+    rdfs:range xsd:string .
+
+mono:createdAt
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:comment "When." ;
+    rdfs:domain mono:Comment ;
+    rdfs:label "created at" ;
+    rdfs:range xsd:dateTime .
+
+mono:description
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:comment "What happened." ;
+    rdfs:domain mono:Deviation ;
+    rdfs:label "description" ;
+    rdfs:range xsd:string .
+
+mono:deviationId
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:comment "Deviation number." ;
+    rdfs:domain mono:Deviation ;
+    rdfs:label "deviation ID" ;
+    rdfs:range xsd:string .
 
 mono:dosageForm
     a owl:DatatypeProperty, owl:FunctionalProperty ;
@@ -1718,6 +2087,20 @@ mono:effectiveDate
     rdfs:domain mono:Label ;
     rdfs:label "effective date" ;
     rdfs:range xsd:date .
+
+mono:effectivenessCheck
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:comment "How the action was shown to work." ;
+    rdfs:domain mono:Capa ;
+    rdfs:label "effectiveness check" ;
+    rdfs:range xsd:string .
+
+mono:eventId
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:comment "Event number." ;
+    rdfs:domain mono:AuditEvent ;
+    rdfs:label "event ID" ;
+    rdfs:range xsd:string .
 
 mono:evidence
     a owl:DatatypeProperty, owl:FunctionalProperty ;
@@ -1791,12 +2174,32 @@ mono:hasGeneric
     rdfs:label "has generic" ;
     rdfs:range mono:GenericLink .
 
+mono:impactAssessment
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:comment "The assessed impact on product quality." ;
+    rdfs:domain [
+        a owl:Class ;
+        owl:unionOf ( mono:Deviation mono:OosInvestigation )
+    ] ;
+    rdfs:label "impact assessment" ;
+    rdfs:range xsd:string .
+
 mono:ingredient
     a owl:ObjectProperty ;
     rdfs:comment "Active ingredients, in order." ;
     rdfs:domain mono:Product ;
     rdfs:label "ingredient" ;
     rdfs:range mono:Ingredient .
+
+mono:itemStatus
+    a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:comment "Open or closed." ;
+    rdfs:domain [
+        a owl:Class ;
+        owl:unionOf ( mono:Capa mono:Deviation mono:OosInvestigation )
+    ] ;
+    rdfs:label "status" ;
+    rdfs:range mono:ItemStatus .
 
 mono:labelVersion
     a owl:DatatypeProperty, owl:FunctionalProperty ;
@@ -1837,6 +2240,13 @@ mono:loincCode
     rdfs:label "LOINC code" ;
     rdfs:range xsd:string .
 
+mono:manufacturedOn
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:comment "Date of manufacture." ;
+    rdfs:domain mono:Batch ;
+    rdfs:label "manufactured on" ;
+    rdfs:range xsd:date .
+
 mono:mappedClinicalDrug
     a owl:FunctionalProperty, owl:ObjectProperty ;
     rdfs:comment "The RxCUI." ;
@@ -1869,7 +2279,7 @@ mono:name
     a owl:DatatypeProperty, owl:FunctionalProperty ;
     rdfs:domain [
         a owl:Class ;
-        owl:unionOf ( mono:ClinicalDrug mono:ExtractedProduct mono:Organization mono:Product mono:Substance )
+        owl:unionOf ( mono:ClinicalDrug mono:ExtractedProduct mono:Organization mono:Product mono:QmsUser mono:Substance )
     ] ;
     rdfs:label "name" ;
     rdfs:range xsd:string .
@@ -1891,6 +2301,23 @@ mono:ndc11
     rdfs:label "11-digit NDC" ;
     rdfs:range xsd:string .
 
+mono:oosId
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:comment "Investigation number." ;
+    rdfs:domain mono:OosInvestigation ;
+    rdfs:label "OOS ID" ;
+    rdfs:range xsd:string .
+
+mono:openedBy
+    a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:comment "Who opened it." ;
+    rdfs:domain [
+        a owl:Class ;
+        owl:unionOf ( mono:Deviation mono:OosInvestigation )
+    ] ;
+    rdfs:label "opened by" ;
+    rdfs:range mono:QmsUser .
+
 mono:packageDescription
     a owl:DatatypeProperty, owl:FunctionalProperty ;
     rdfs:comment "Package description as written in the source." ;
@@ -1904,6 +2331,13 @@ mono:patientAgeYears
     rdfs:domain mono:AdverseEventReport ;
     rdfs:label "patient age in years" ;
     rdfs:range xsd:decimal .
+
+mono:preparedBy
+    a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:comment "Who prepared the executed batch record." ;
+    rdfs:domain mono:Batch ;
+    rdfs:label "prepared by" ;
+    rdfs:range mono:QmsUser .
 
 mono:product
     a owl:FunctionalProperty, owl:ObjectProperty ;
@@ -1925,6 +2359,13 @@ mono:productType
     rdfs:domain mono:Product ;
     rdfs:label "product type" ;
     rdfs:range mono:ProductType .
+
+mono:qmsRole
+    a owl:ObjectProperty ;
+    rdfs:comment "The account's roles." ;
+    rdfs:domain mono:QmsUser ;
+    rdfs:label "role" ;
+    rdfs:range mono:QmsRole .
 
 mono:reaction
     a owl:ObjectProperty ;
@@ -1975,12 +2416,26 @@ mono:receiptDate
     rdfs:label "receipt date" ;
     rdfs:range xsd:date .
 
+mono:recordApprovedBy
+    a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:comment "Who approved the batch record." ;
+    rdfs:domain mono:Batch ;
+    rdfs:label "batch record approved by" ;
+    rdfs:range mono:QmsUser .
+
 mono:registryListsProduct
     a owl:DatatypeProperty, owl:FunctionalProperty ;
     rdfs:comment "True when the registry knows this label's products, so its packages must resolve." ;
     rdfs:domain mono:ExtractedPackage ;
     rdfs:label "registry lists the label's products" ;
     rdfs:range xsd:boolean .
+
+mono:releasedBy
+    a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:comment "Who released the batch." ;
+    rdfs:domain mono:Batch ;
+    rdfs:label "released by" ;
+    rdfs:range mono:QmsUser .
 
 mono:reportDate
     a owl:DatatypeProperty, owl:FunctionalProperty ;
@@ -2002,6 +2457,26 @@ mono:resolvedSubstance
     rdfs:domain mono:ExtractedIngredient ;
     rdfs:label "resolved substance" ;
     rdfs:range mono:Substance .
+
+mono:rootCause
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:comment "The root cause found." ;
+    rdfs:domain [
+        a owl:Class ;
+        owl:unionOf ( mono:Deviation mono:OosInvestigation )
+    ] ;
+    rdfs:label "root cause" ;
+    rdfs:range xsd:string .
+
+mono:rootCauseCategory
+    a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:comment "The root cause's category." ;
+    rdfs:domain [
+        a owl:Class ;
+        owl:unionOf ( mono:Deviation mono:OosInvestigation )
+    ] ;
+    rdfs:label "root cause category" ;
+    rdfs:range mono:RootCauseCategory .
 
 mono:route
     a owl:ObjectProperty ;
@@ -2070,6 +2545,48 @@ mono:setId
     rdfs:label "SPL set ID" ;
     rdfs:range xsd:string .
 
+mono:severity
+    a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:comment "Classification." ;
+    rdfs:domain mono:Deviation ;
+    rdfs:label "severity" ;
+    rdfs:range mono:DeviationSeverity .
+
+mono:severityRationale
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:comment "Why the classification was changed." ;
+    rdfs:domain mono:Deviation ;
+    rdfs:label "severity rationale" ;
+    rdfs:range xsd:string .
+
+mono:signatureId
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:comment "Signature number." ;
+    rdfs:domain mono:Signature ;
+    rdfs:label "signature ID" ;
+    rdfs:range xsd:string .
+
+mono:signatureMeaning
+    a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:comment "What the signature means." ;
+    rdfs:domain mono:Signature ;
+    rdfs:label "meaning" ;
+    rdfs:range mono:SignatureMeaning .
+
+mono:signedAt
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:comment "When." ;
+    rdfs:domain mono:Signature ;
+    rdfs:label "signed at" ;
+    rdfs:range xsd:dateTime .
+
+mono:signer
+    a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:comment "Who signed." ;
+    rdfs:domain mono:Signature ;
+    rdfs:label "signer" ;
+    rdfs:range mono:QmsUser .
+
 mono:slug
     a owl:DatatypeProperty, owl:FunctionalProperty ;
     rdfs:comment "Stable key: the normalized name, lowercase, words joined by hyphens." ;
@@ -2083,6 +2600,27 @@ mono:sourceSystem
     rdfs:domain mono:AdverseEventReport ;
     rdfs:label "source system" ;
     rdfs:range mono:SourceSystem .
+
+mono:specification
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:comment "The acceptance criterion." ;
+    rdfs:domain mono:OosInvestigation ;
+    rdfs:label "specification" ;
+    rdfs:range xsd:string .
+
+mono:statusReason
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:comment "Why the batch is on hold, quarantined or rejected." ;
+    rdfs:domain mono:Batch ;
+    rdfs:label "status reason" ;
+    rdfs:range xsd:string .
+
+mono:sterile
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:comment "Whether the product is a sterile product." ;
+    rdfs:domain mono:Batch ;
+    rdfs:label "sterile" ;
+    rdfs:range xsd:boolean .
 
 mono:strengthUcumUnit
     a owl:FunctionalProperty, owl:ObjectProperty ;
@@ -2108,6 +2646,13 @@ mono:strengthValue
     rdfs:label "strength value" ;
     rdfs:range xsd:decimal .
 
+mono:subject
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:comment "The record changed." ;
+    rdfs:domain mono:AuditEvent ;
+    rdfs:label "subject" ;
+    rdfs:range xsd:string .
+
 mono:substance
     a owl:FunctionalProperty, owl:ObjectProperty ;
     rdfs:comment "The substance." ;
@@ -2129,11 +2674,39 @@ mono:termType
     rdfs:label "RxNorm term type" ;
     rdfs:range xsd:string .
 
+mono:testName
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:comment "The test." ;
+    rdfs:domain mono:OosInvestigation ;
+    rdfs:label "test" ;
+    rdfs:range xsd:string .
+
+mono:testResult
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:comment "The result." ;
+    rdfs:domain mono:OosInvestigation ;
+    rdfs:label "result" ;
+    rdfs:range xsd:string .
+
+mono:tool
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:comment "The tool or system function used." ;
+    rdfs:domain mono:AuditEvent ;
+    rdfs:label "tool" ;
+    rdfs:range xsd:string .
+
 mono:unii
     a owl:DatatypeProperty, owl:FunctionalProperty ;
     rdfs:comment "FDA UNII code." ;
     rdfs:domain mono:Substance ;
     rdfs:label "UNII" ;
+    rdfs:range xsd:string .
+
+mono:userId
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:comment "Account ID." ;
+    rdfs:domain mono:QmsUser ;
+    rdfs:label "user ID" ;
     rdfs:range xsd:string .
 
 mono:verbatimDrugName

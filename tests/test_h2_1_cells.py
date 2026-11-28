@@ -24,14 +24,17 @@ from monograph.gen.artifacts import AGE_FILE, DDL_FILE
 from monograph.gen.ddl import child_table, column_name, table_name
 from monograph.graph.dataset import RECALLING_FIRM_PREFIX, Dataset, DatasetBuilder, _Orgs, recalling_firm_slug
 from monograph.tools.freeform import graph_schema_text, sql_schema_text
-from monograph.wiring import artifact_builder, build_spec, h2_excluded
+from monograph.wiring import artifact_builder, build_spec, h2_excluded, h8_classes
 
 from .conftest import ROOT
 
 
 @pytest.fixture(scope="module")
 def files() -> dict[str, str]:
-    return {name: render() for name, render in cell_renderers(build_spec(), check_pattern, h2_excluded()).items()}
+    return {
+        name: render()
+        for name, render in cell_renderers(build_spec(), check_pattern, h2_excluded(), h8_classes()).items()
+    }
 
 
 def _ddl(files: dict[str, str], cell: Cell) -> str:
@@ -81,8 +84,15 @@ def test_identity_off_removes_exactly_the_identity_fields() -> None:
 
 
 def test_the_baseline_cell_is_h2(files: dict[str, str]) -> None:
+    # The H6 DDL without the H8 classes, which the cells leave out (they came after H2.1).
+    from dataclasses import replace
+
+    from monograph.gen.ddl import DdlGenerator, DdlProfile
+
+    spec = build_spec()
+    h2 = replace(spec, classes=tuple(c for c in spec.classes if c.cls not in h8_classes()), _by_cls={})
+    assert _ddl(files, BASELINE) == DdlGenerator(h2, check_pattern, DdlProfile.DEFAULT).render()
     generated = ROOT / "generated"
-    assert _ddl(files, BASELINE) == (generated / DDL_FILE).read_text(encoding="utf-8")
     assert files[BASELINE.artifact(AGE_FILE)] == (generated / AGE_FILE).read_text(encoding="utf-8")
 
 

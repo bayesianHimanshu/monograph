@@ -98,13 +98,19 @@ def ablate_spec(spec: SchemaSpec, identity: bool) -> SchemaSpec:
 
 
 def cell_renderers(
-    spec: SchemaSpec, check_pattern: Callable[[str], None], excluded: tuple[type[BaseModel], ...]
+    spec: SchemaSpec,
+    check_pattern: Callable[[str], None],
+    excluded: tuple[type[BaseModel], ...],
+    dropped: tuple[type[BaseModel], ...] = (),
 ) -> dict[str, Callable[[], str]]:
-    """`generated/`-relative file name -> renderer, for every cell's DDL and graph projection."""
+    """`generated/`-relative file name -> renderer, for every cell's DDL and graph projection. `dropped` classes
+    (H8's, added after H2.1) are left out of the cells altogether, so the cell artifacts stay as H2.1 ran them."""
     from monograph.gen.age import AgeProjectionGenerator
     from monograph.gen.artifacts import AGE_FILE, DDL_FILE
     from monograph.gen.ddl import DdlGenerator, DdlProfile
 
+    if dropped:
+        spec = replace(spec, classes=tuple(c for c in spec.classes if c.cls not in dropped), _by_cls={})
     out: dict[str, Callable[[], str]] = {}
     for cell in CELLS:
         ablated = ablate_spec(spec, cell.identity)

@@ -85,6 +85,359 @@ shape:AdverseEventReport-sourceSystem
     sh:name "source system" ;
     sh:path mono:sourceSystem .
 
+shape:AuditEvent
+    a sh:NodeShape ;
+    rdfs:label "Audit event" ;
+    sh:closed "true"^^xsd:boolean ;
+    sh:ignoredProperties ( rdf:type ) ;
+    sh:property shape:AuditEvent-actor, shape:AuditEvent-at, shape:AuditEvent-auditDetail, shape:AuditEvent-batch, shape:AuditEvent-eventId, shape:AuditEvent-subject, shape:AuditEvent-tool ;
+    sh:targetClass mono:AuditEvent .
+
+shape:AuditEvent-actor
+    a sh:PropertyShape ;
+    sh:class mono:QmsUser ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:name "actor" ;
+    sh:nodeKind sh:IRI ;
+    sh:not [
+        sh:pattern "[\u0000-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:actor ;
+    sh:pattern "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$" .
+
+shape:AuditEvent-at
+    a sh:PropertyShape ;
+    sh:datatype xsd:dateTime ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:name "at" ;
+    sh:path mono:at ;
+    sh:pattern "(Z|[+\\-][0-9]{2}:[0-9]{2})$" .
+
+shape:AuditEvent-auditDetail
+    a sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:maxLength "8000"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:minLength "1"^^xsd:integer ;
+    sh:name "detail" ;
+    sh:not [
+        sh:pattern "[\u0000-\u0008\u000B-\u000C\u000E-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:auditDetail .
+
+shape:AuditEvent-batch
+    a sh:PropertyShape ;
+    sh:class mono:Batch ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:name "batch" ;
+    sh:nodeKind sh:IRI ;
+    sh:not [
+        sh:pattern "[\u0000-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:batch ;
+    sh:pattern "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$" .
+
+shape:AuditEvent-eventId
+    a sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:maxLength "11"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:name "event ID" ;
+    sh:not [
+        sh:pattern "[\u0000-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:eventId ;
+    sh:pattern "^EVT-[0-9]{7}$" .
+
+shape:AuditEvent-subject
+    a sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:maxLength "40"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:minLength "1"^^xsd:integer ;
+    sh:name "subject" ;
+    sh:not [
+        sh:pattern "[\u0000-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:subject .
+
+shape:AuditEvent-tool
+    a sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:maxLength "40"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:name "tool" ;
+    sh:not [
+        sh:pattern "[\u0000-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:tool ;
+    sh:pattern "^[a-z_]{1,40}$" .
+
+shape:Batch
+    a sh:NodeShape ;
+    rdfs:label "Batch" ;
+    sh:closed "true"^^xsd:boolean ;
+    sh:ignoredProperties ( rdf:type ) ;
+    sh:property shape:Batch-approver, shape:Batch-batchNumber, shape:Batch-batchProduct, shape:Batch-batchStatus, shape:Batch-manufacturedOn, shape:Batch-preparedBy, shape:Batch-recordApprovedBy, shape:Batch-releasedBy, shape:Batch-statusReason, shape:Batch-sterile ;
+    sh:targetClass mono:Batch .
+
+shape:Batch-approver
+    a sh:PropertyShape ;
+    sh:class mono:QmsUser ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:name "approver" ;
+    sh:nodeKind sh:IRI ;
+    sh:not [
+        sh:pattern "[\u0000-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:approver ;
+    sh:pattern "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$" .
+
+shape:Batch-batchNumber
+    a sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:maxLength "7"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:name "batch number" ;
+    sh:not [
+        sh:pattern "[\u0000-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:batchNumber ;
+    sh:pattern "^B-[0-9]{5}$" .
+
+shape:Batch-batchProduct
+    a sh:PropertyShape ;
+    sh:class mono:Product ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:name "product" ;
+    sh:nodeKind sh:IRI ;
+    sh:not [
+        sh:pattern "[\u0000-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:batchProduct ;
+    sh:pattern "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$" .
+
+shape:Batch-batchStatus
+    a sh:PropertyShape ;
+    sh:in ( mono:BatchStatus-IN_PRODUCTION mono:BatchStatus-QA_REVIEW mono:BatchStatus-ON_HOLD mono:BatchStatus-RELEASED mono:BatchStatus-QUARANTINED mono:BatchStatus-REJECTED ) ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:name "batch status" ;
+    sh:path mono:batchStatus .
+
+shape:Batch-manufacturedOn
+    a sh:PropertyShape ;
+    sh:datatype xsd:date ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:name "manufactured on" ;
+    sh:path mono:manufacturedOn .
+
+shape:Batch-preparedBy
+    a sh:PropertyShape ;
+    sh:class mono:QmsUser ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:name "prepared by" ;
+    sh:nodeKind sh:IRI ;
+    sh:not [
+        sh:pattern "[\u0000-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:preparedBy ;
+    sh:pattern "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$" .
+
+shape:Batch-recordApprovedBy
+    a sh:PropertyShape ;
+    sh:class mono:QmsUser ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:name "batch record approved by" ;
+    sh:nodeKind sh:IRI ;
+    sh:not [
+        sh:pattern "[\u0000-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:recordApprovedBy ;
+    sh:pattern "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$" .
+
+shape:Batch-releasedBy
+    a sh:PropertyShape ;
+    sh:class mono:QmsUser ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:name "released by" ;
+    sh:nodeKind sh:IRI ;
+    sh:not [
+        sh:pattern "[\u0000-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:releasedBy ;
+    sh:pattern "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$" .
+
+shape:Batch-statusReason
+    a sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:maxLength "2000"^^xsd:integer ;
+    sh:minLength "1"^^xsd:integer ;
+    sh:name "status reason" ;
+    sh:not [
+        sh:pattern "[\u0000-\u0008\u000B-\u000C\u000E-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:statusReason .
+
+shape:Batch-sterile
+    a sh:PropertyShape ;
+    sh:datatype xsd:boolean ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:name "sterile" ;
+    sh:path mono:sterile .
+
+shape:Capa
+    a sh:NodeShape ;
+    rdfs:label "CAPA" ;
+    sh:closed "true"^^xsd:boolean ;
+    sh:ignoredProperties ( rdf:type ) ;
+    sh:property shape:Capa-approvedBy, shape:Capa-approver, shape:Capa-batch, shape:Capa-capaAction, shape:Capa-capaDeviation, shape:Capa-capaId, shape:Capa-capaOos, shape:Capa-capaOwner, shape:Capa-closedBy, shape:Capa-effectivenessCheck, shape:Capa-itemStatus ;
+    sh:targetClass mono:Capa .
+
+shape:Capa-approvedBy
+    a sh:PropertyShape ;
+    sh:class mono:QmsUser ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:name "approved by" ;
+    sh:nodeKind sh:IRI ;
+    sh:not [
+        sh:pattern "[\u0000-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:approvedBy ;
+    sh:pattern "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$" .
+
+shape:Capa-approver
+    a sh:PropertyShape ;
+    sh:class mono:QmsUser ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:name "approver" ;
+    sh:nodeKind sh:IRI ;
+    sh:not [
+        sh:pattern "[\u0000-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:approver ;
+    sh:pattern "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$" .
+
+shape:Capa-batch
+    a sh:PropertyShape ;
+    sh:class mono:Batch ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:name "batch" ;
+    sh:nodeKind sh:IRI ;
+    sh:not [
+        sh:pattern "[\u0000-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:batch ;
+    sh:pattern "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$" .
+
+shape:Capa-capaAction
+    a sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:maxLength "4000"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:minLength "1"^^xsd:integer ;
+    sh:name "action" ;
+    sh:not [
+        sh:pattern "[\u0000-\u0008\u000B-\u000C\u000E-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:capaAction .
+
+shape:Capa-capaDeviation
+    a sh:PropertyShape ;
+    sh:class mono:Deviation ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:name "deviation" ;
+    sh:nodeKind sh:IRI ;
+    sh:not [
+        sh:pattern "[\u0000-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:capaDeviation ;
+    sh:pattern "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$" .
+
+shape:Capa-capaId
+    a sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:maxLength "10"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:name "CAPA ID" ;
+    sh:not [
+        sh:pattern "[\u0000-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:capaId ;
+    sh:pattern "^CAPA-[0-9]{5}$" .
+
+shape:Capa-capaOos
+    a sh:PropertyShape ;
+    sh:class mono:OosInvestigation ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:name "OOS investigation" ;
+    sh:nodeKind sh:IRI ;
+    sh:not [
+        sh:pattern "[\u0000-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:capaOos ;
+    sh:pattern "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$" .
+
+shape:Capa-capaOwner
+    a sh:PropertyShape ;
+    sh:class mono:QmsUser ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:name "owner" ;
+    sh:nodeKind sh:IRI ;
+    sh:not [
+        sh:pattern "[\u0000-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:capaOwner ;
+    sh:pattern "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$" .
+
+shape:Capa-closedBy
+    a sh:PropertyShape ;
+    sh:class mono:QmsUser ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:name "closed by" ;
+    sh:nodeKind sh:IRI ;
+    sh:not [
+        sh:pattern "[\u0000-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:closedBy ;
+    sh:pattern "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$" .
+
+shape:Capa-effectivenessCheck
+    a sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:maxLength "4000"^^xsd:integer ;
+    sh:minLength "1"^^xsd:integer ;
+    sh:name "effectiveness check" ;
+    sh:not [
+        sh:pattern "[\u0000-\u0008\u000B-\u000C\u000E-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:effectivenessCheck .
+
+shape:Capa-itemStatus
+    a sh:PropertyShape ;
+    sh:in ( mono:ItemStatus-OPEN mono:ItemStatus-CLOSED ) ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:name "status" ;
+    sh:path mono:itemStatus .
+
 shape:ClinicalDrug
     a sh:NodeShape ;
     rdfs:label "Clinical drug" ;
@@ -138,6 +491,263 @@ shape:ClinicalDrug-termType
     ] ;
     sh:path mono:termType ;
     sh:pattern "^[A-Z]{2,6}$" .
+
+shape:Comment
+    a sh:NodeShape ;
+    rdfs:label "Comment" ;
+    sh:closed "true"^^xsd:boolean ;
+    sh:ignoredProperties ( rdf:type ) ;
+    sh:property shape:Comment-about, shape:Comment-addressedTo, shape:Comment-author, shape:Comment-batch, shape:Comment-commentId, shape:Comment-commentKind, shape:Comment-commentText, shape:Comment-createdAt ;
+    sh:targetClass mono:Comment .
+
+shape:Comment-about
+    a sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:maxLength "40"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:minLength "1"^^xsd:integer ;
+    sh:name "about" ;
+    sh:not [
+        sh:pattern "[\u0000-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:about .
+
+shape:Comment-addressedTo
+    a sh:PropertyShape ;
+    sh:class mono:QmsUser ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:name "addressed to" ;
+    sh:nodeKind sh:IRI ;
+    sh:not [
+        sh:pattern "[\u0000-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:addressedTo ;
+    sh:pattern "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$" .
+
+shape:Comment-author
+    a sh:PropertyShape ;
+    sh:class mono:QmsUser ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:name "author" ;
+    sh:nodeKind sh:IRI ;
+    sh:not [
+        sh:pattern "[\u0000-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:author ;
+    sh:pattern "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$" .
+
+shape:Comment-batch
+    a sh:PropertyShape ;
+    sh:class mono:Batch ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:name "batch" ;
+    sh:nodeKind sh:IRI ;
+    sh:not [
+        sh:pattern "[\u0000-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:batch ;
+    sh:pattern "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$" .
+
+shape:Comment-commentId
+    a sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:maxLength "10"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:name "comment ID" ;
+    sh:not [
+        sh:pattern "[\u0000-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:commentId ;
+    sh:pattern "^CMT-[0-9]{6}$" .
+
+shape:Comment-commentKind
+    a sh:PropertyShape ;
+    sh:in ( mono:CommentKind-NOTE mono:CommentKind-REVIEW_REQUEST ) ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:name "kind" ;
+    sh:path mono:commentKind .
+
+shape:Comment-commentText
+    a sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:maxLength "4000"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:minLength "1"^^xsd:integer ;
+    sh:name "text" ;
+    sh:not [
+        sh:pattern "[\u0000-\u0008\u000B-\u000C\u000E-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:commentText .
+
+shape:Comment-createdAt
+    a sh:PropertyShape ;
+    sh:datatype xsd:dateTime ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:name "created at" ;
+    sh:path mono:createdAt ;
+    sh:pattern "(Z|[+\\-][0-9]{2}:[0-9]{2})$" .
+
+shape:Deviation
+    a sh:NodeShape ;
+    rdfs:label "Deviation" ;
+    sh:closed "true"^^xsd:boolean ;
+    sh:ignoredProperties ( rdf:type ) ;
+    sh:property shape:Deviation-approvedBy, shape:Deviation-approver, shape:Deviation-batch, shape:Deviation-closedBy, shape:Deviation-description, shape:Deviation-deviationId, shape:Deviation-impactAssessment, shape:Deviation-itemStatus, shape:Deviation-openedBy, shape:Deviation-rootCause, shape:Deviation-rootCauseCategory, shape:Deviation-severity, shape:Deviation-severityRationale ;
+    sh:targetClass mono:Deviation .
+
+shape:Deviation-approvedBy
+    a sh:PropertyShape ;
+    sh:class mono:QmsUser ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:name "approved by" ;
+    sh:nodeKind sh:IRI ;
+    sh:not [
+        sh:pattern "[\u0000-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:approvedBy ;
+    sh:pattern "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$" .
+
+shape:Deviation-approver
+    a sh:PropertyShape ;
+    sh:class mono:QmsUser ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:name "approver" ;
+    sh:nodeKind sh:IRI ;
+    sh:not [
+        sh:pattern "[\u0000-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:approver ;
+    sh:pattern "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$" .
+
+shape:Deviation-batch
+    a sh:PropertyShape ;
+    sh:class mono:Batch ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:name "batch" ;
+    sh:nodeKind sh:IRI ;
+    sh:not [
+        sh:pattern "[\u0000-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:batch ;
+    sh:pattern "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$" .
+
+shape:Deviation-closedBy
+    a sh:PropertyShape ;
+    sh:class mono:QmsUser ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:name "closed by" ;
+    sh:nodeKind sh:IRI ;
+    sh:not [
+        sh:pattern "[\u0000-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:closedBy ;
+    sh:pattern "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$" .
+
+shape:Deviation-description
+    a sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:maxLength "4000"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:minLength "1"^^xsd:integer ;
+    sh:name "description" ;
+    sh:not [
+        sh:pattern "[\u0000-\u0008\u000B-\u000C\u000E-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:description .
+
+shape:Deviation-deviationId
+    a sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:maxLength "9"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:name "deviation ID" ;
+    sh:not [
+        sh:pattern "[\u0000-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:deviationId ;
+    sh:pattern "^DEV-[0-9]{5}$" .
+
+shape:Deviation-impactAssessment
+    a sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:maxLength "4000"^^xsd:integer ;
+    sh:minLength "1"^^xsd:integer ;
+    sh:name "impact assessment" ;
+    sh:not [
+        sh:pattern "[\u0000-\u0008\u000B-\u000C\u000E-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:impactAssessment .
+
+shape:Deviation-itemStatus
+    a sh:PropertyShape ;
+    sh:in ( mono:ItemStatus-OPEN mono:ItemStatus-CLOSED ) ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:name "status" ;
+    sh:path mono:itemStatus .
+
+shape:Deviation-openedBy
+    a sh:PropertyShape ;
+    sh:class mono:QmsUser ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:name "opened by" ;
+    sh:nodeKind sh:IRI ;
+    sh:not [
+        sh:pattern "[\u0000-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:openedBy ;
+    sh:pattern "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$" .
+
+shape:Deviation-rootCause
+    a sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:maxLength "4000"^^xsd:integer ;
+    sh:minLength "1"^^xsd:integer ;
+    sh:name "root cause" ;
+    sh:not [
+        sh:pattern "[\u0000-\u0008\u000B-\u000C\u000E-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:rootCause .
+
+shape:Deviation-rootCauseCategory
+    a sh:PropertyShape ;
+    sh:in ( mono:RootCauseCategory-HUMAN_ERROR mono:RootCauseCategory-EQUIPMENT mono:RootCauseCategory-MATERIAL mono:RootCauseCategory-METHOD mono:RootCauseCategory-ENVIRONMENT mono:RootCauseCategory-UNDETERMINED ) ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:name "root cause category" ;
+    sh:path mono:rootCauseCategory .
+
+shape:Deviation-severity
+    a sh:PropertyShape ;
+    sh:in ( mono:DeviationSeverity-MINOR mono:DeviationSeverity-MAJOR mono:DeviationSeverity-CRITICAL ) ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:name "severity" ;
+    sh:path mono:severity .
+
+shape:Deviation-severityRationale
+    a sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:maxLength "4000"^^xsd:integer ;
+    sh:minLength "1"^^xsd:integer ;
+    sh:name "severity rationale" ;
+    sh:not [
+        sh:pattern "[\u0000-\u0008\u000B-\u000C\u000E-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:severityRationale .
 
 shape:DrugInvolvement
     a sh:NodeShape ;
@@ -658,6 +1268,167 @@ shape:MoietyLink-moiety
     sh:path mono:moiety ;
     sh:pattern "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$" .
 
+shape:OosInvestigation
+    a sh:NodeShape ;
+    rdfs:label "OOS investigation" ;
+    sh:closed "true"^^xsd:boolean ;
+    sh:ignoredProperties ( rdf:type ) ;
+    sh:property shape:OosInvestigation-approvedBy, shape:OosInvestigation-approver, shape:OosInvestigation-batch, shape:OosInvestigation-closedBy, shape:OosInvestigation-impactAssessment, shape:OosInvestigation-itemStatus, shape:OosInvestigation-oosId, shape:OosInvestigation-openedBy, shape:OosInvestigation-rootCause, shape:OosInvestigation-rootCauseCategory, shape:OosInvestigation-specification, shape:OosInvestigation-testName, shape:OosInvestigation-testResult ;
+    sh:targetClass mono:OosInvestigation .
+
+shape:OosInvestigation-approvedBy
+    a sh:PropertyShape ;
+    sh:class mono:QmsUser ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:name "approved by" ;
+    sh:nodeKind sh:IRI ;
+    sh:not [
+        sh:pattern "[\u0000-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:approvedBy ;
+    sh:pattern "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$" .
+
+shape:OosInvestigation-approver
+    a sh:PropertyShape ;
+    sh:class mono:QmsUser ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:name "approver" ;
+    sh:nodeKind sh:IRI ;
+    sh:not [
+        sh:pattern "[\u0000-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:approver ;
+    sh:pattern "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$" .
+
+shape:OosInvestigation-batch
+    a sh:PropertyShape ;
+    sh:class mono:Batch ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:name "batch" ;
+    sh:nodeKind sh:IRI ;
+    sh:not [
+        sh:pattern "[\u0000-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:batch ;
+    sh:pattern "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$" .
+
+shape:OosInvestigation-closedBy
+    a sh:PropertyShape ;
+    sh:class mono:QmsUser ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:name "closed by" ;
+    sh:nodeKind sh:IRI ;
+    sh:not [
+        sh:pattern "[\u0000-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:closedBy ;
+    sh:pattern "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$" .
+
+shape:OosInvestigation-impactAssessment
+    a sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:maxLength "4000"^^xsd:integer ;
+    sh:minLength "1"^^xsd:integer ;
+    sh:name "impact assessment" ;
+    sh:not [
+        sh:pattern "[\u0000-\u0008\u000B-\u000C\u000E-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:impactAssessment .
+
+shape:OosInvestigation-itemStatus
+    a sh:PropertyShape ;
+    sh:in ( mono:ItemStatus-OPEN mono:ItemStatus-CLOSED ) ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:name "status" ;
+    sh:path mono:itemStatus .
+
+shape:OosInvestigation-oosId
+    a sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:maxLength "9"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:name "OOS ID" ;
+    sh:not [
+        sh:pattern "[\u0000-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:oosId ;
+    sh:pattern "^OOS-[0-9]{5}$" .
+
+shape:OosInvestigation-openedBy
+    a sh:PropertyShape ;
+    sh:class mono:QmsUser ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:name "opened by" ;
+    sh:nodeKind sh:IRI ;
+    sh:not [
+        sh:pattern "[\u0000-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:openedBy ;
+    sh:pattern "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$" .
+
+shape:OosInvestigation-rootCause
+    a sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:maxLength "4000"^^xsd:integer ;
+    sh:minLength "1"^^xsd:integer ;
+    sh:name "root cause" ;
+    sh:not [
+        sh:pattern "[\u0000-\u0008\u000B-\u000C\u000E-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:rootCause .
+
+shape:OosInvestigation-rootCauseCategory
+    a sh:PropertyShape ;
+    sh:in ( mono:RootCauseCategory-HUMAN_ERROR mono:RootCauseCategory-EQUIPMENT mono:RootCauseCategory-MATERIAL mono:RootCauseCategory-METHOD mono:RootCauseCategory-ENVIRONMENT mono:RootCauseCategory-UNDETERMINED ) ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:name "root cause category" ;
+    sh:path mono:rootCauseCategory .
+
+shape:OosInvestigation-specification
+    a sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:maxLength "500"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:minLength "1"^^xsd:integer ;
+    sh:name "specification" ;
+    sh:not [
+        sh:pattern "[\u0000-\u0008\u000B-\u000C\u000E-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:specification .
+
+shape:OosInvestigation-testName
+    a sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:maxLength "200"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:minLength "1"^^xsd:integer ;
+    sh:name "test" ;
+    sh:not [
+        sh:pattern "[\u0000-\u0008\u000B-\u000C\u000E-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:testName .
+
+shape:OosInvestigation-testResult
+    a sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:maxLength "2000"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:minLength "1"^^xsd:integer ;
+    sh:name "result" ;
+    sh:not [
+        sh:pattern "[\u0000-\u0008\u000B-\u000C\u000E-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:testResult .
+
 shape:Organization
     a sh:NodeShape ;
     rdfs:label "Organization" ;
@@ -910,6 +1681,47 @@ shape:Product-route
     sh:name "route" ;
     sh:path mono:route .
 
+shape:QmsUser
+    a sh:NodeShape ;
+    rdfs:label "QMS user" ;
+    sh:closed "true"^^xsd:boolean ;
+    sh:ignoredProperties ( rdf:type ) ;
+    sh:property shape:QmsUser-name, shape:QmsUser-qmsRole, shape:QmsUser-userId ;
+    sh:targetClass mono:QmsUser .
+
+shape:QmsUser-name
+    a sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:maxLength "200"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:minLength "1"^^xsd:integer ;
+    sh:name "name" ;
+    sh:not [
+        sh:pattern "[\u0000-\u0008\u000B-\u000C\u000E-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:name .
+
+shape:QmsUser-qmsRole
+    a sh:PropertyShape ;
+    sh:in ( mono:QmsRole-OPERATOR mono:QmsRole-QA_REVIEWER mono:QmsRole-QA_APPROVER mono:QmsRole-QUALIFIED_PERSON mono:QmsRole-ADMIN ) ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:name "role" ;
+    sh:path mono:qmsRole .
+
+shape:QmsUser-userId
+    a sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:maxLength "5"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:name "user ID" ;
+    sh:not [
+        sh:pattern "[\u0000-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:userId ;
+    sh:pattern "^U-[0-9]{3}$" .
+
 shape:Reaction
     a sh:NodeShape ;
     rdfs:label "Reaction" ;
@@ -1003,6 +1815,70 @@ shape:Recall-reportDate
     sh:minCount "1"^^xsd:integer ;
     sh:name "report date" ;
     sh:path mono:reportDate .
+
+shape:Signature
+    a sh:NodeShape ;
+    rdfs:label "Signature" ;
+    sh:closed "true"^^xsd:boolean ;
+    sh:ignoredProperties ( rdf:type ) ;
+    sh:property shape:Signature-batch, shape:Signature-signatureId, shape:Signature-signatureMeaning, shape:Signature-signedAt, shape:Signature-signer ;
+    sh:targetClass mono:Signature .
+
+shape:Signature-batch
+    a sh:PropertyShape ;
+    sh:class mono:Batch ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:name "batch" ;
+    sh:nodeKind sh:IRI ;
+    sh:not [
+        sh:pattern "[\u0000-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:batch ;
+    sh:pattern "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$" .
+
+shape:Signature-signatureId
+    a sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:maxLength "10"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:name "signature ID" ;
+    sh:not [
+        sh:pattern "[\u0000-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:signatureId ;
+    sh:pattern "^SIG-[0-9]{6}$" .
+
+shape:Signature-signatureMeaning
+    a sh:PropertyShape ;
+    sh:in ( mono:SignatureMeaning-REVIEWED mono:SignatureMeaning-APPROVED_FOR_RELEASE mono:SignatureMeaning-QP_CERTIFIED ) ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:name "meaning" ;
+    sh:path mono:signatureMeaning .
+
+shape:Signature-signedAt
+    a sh:PropertyShape ;
+    sh:datatype xsd:dateTime ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:name "signed at" ;
+    sh:path mono:signedAt ;
+    sh:pattern "(Z|[+\\-][0-9]{2}:[0-9]{2})$" .
+
+shape:Signature-signer
+    a sh:PropertyShape ;
+    sh:class mono:QmsUser ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:name "signer" ;
+    sh:nodeKind sh:IRI ;
+    sh:not [
+        sh:pattern "[\u0000-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:signer ;
+    sh:pattern "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$" .
 
 shape:Substance
     a sh:NodeShape ;

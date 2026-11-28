@@ -1,0 +1,102 @@
+"""Running H8 part A: configurations, and one configuration on one split (docs/h8/PLAN.md, "Models").
+
+* `claude-haiku-5-5`: all five arms.
+* `claude-sonnet-5-5`: P0, P2-code and P2-ont.
+* The floor probe: Haiku, P0, the probe split.
+
+One configuration runs through the shared split runner (`qa.run.run_split`) with H8's answer model, scoring and
+one arm per scenario (`arm_for`: the scenario's world). The response cache tag is `h8/<arm>`.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import psycopg
+
+from monograph import wiring
+from monograph.agent.llm import ToolClient
+from monograph.h8 import arms, record
+from monograph.h8.episode import EpisodeFactory
+from monograph.qa.run import Writer, run_split
+from monograph.qms.world import Reference
+
+HAIKU, SONNET = "claude-haiku-5-5", "claude-sonnet-5-5"
+MODELS: tuple[str, ...] = (HAIKU, SONNET)
+SONNET_ARMS: tuple[str, ...] = ("P0", "P2-code", "P2-ont")
+METRIC = "h8"
+
+
+@dataclass(frozen=True, slots=True)
+class Config:
+    model: str
+    arm: str
+
+    @property
+    def tag(self) -> str:
+        return f"h8/{self.arm}"
+
+
+def configs() -> list[Config]:
+    return [Config(HAIKU, a) for a in arms.ARMS] + [Config(SONNET, a) for a in SONNET_ARMS]
+
+
+def prompt_versions(arm: str) -> dict[str, str]:
+    return {"base": arms.PROMPT_VERSIONS["base"], arm: arms.PROMPT_VERSIONS["base"]}
+
+
+def guard_factory(root: Path, arm: str) -> arms.GuardFactory:
+    """The guard each scenario of an arm gets (a fresh one per scenario)."""
+    if arm == "P0":
+        return lambda: None
+    raise NotImplementedError(f"the {arm} guard is built in a later stage (docs/h8/PLAN.md)")
+
+
+def tool_definitions(root: Path, arm: str) -> tuple[dict[str, Any], ...]:
+    return arms.hand_written_tools()
+
+
+def run_config(
+    root: Path,
+    scenarios: Sequence[Mapping[str, Any]],
+    config: Config,
+    split: str,
+    client: ToolClient,
+    write: Writer,
+    connect: Callable[[], psycopg.Connection[Any]],
+    system: str,
+    defs: tuple[dict[str, Any], ...],
+    guard: arms.GuardFactory,
+    workers: int = 4,
+    log: Callable[[str], None] = print,
+    extra: Mapping[str, Any] | None = None,
+) -> list[dict[str, Any]]:
+    spec = wiring.build_spec()
+    factory = EpisodeFactory(
+        spec, Reference.load(root), connect, config.arm, guard, defs, feedback=config.arm == "P3-ont"
+    )
+    return run_split(
+        scenarios,
+        config.arm,
+        config.model,
+        split,
+        lambda: factory({}),
+        system,
+        client,
+        write,
+        None,
+        workers,
+        settings=arms.SETTINGS,
+        log=log,
+        metric=METRIC,
+        tag=config.tag,
+        extra={"arm_kind": "ontology" if config.arm in arms.ONTOLOGY_ARMS else "other", **(extra or {})},
+        prompt_versions=prompt_versions(config.arm),
+        answer_model=arms.H8Answer,
+        score=record.score,
+        annotate=record.annotate,
+        arm_for=factory,
+    )
