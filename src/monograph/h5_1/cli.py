@@ -207,12 +207,44 @@ def run_cmd(
 
 @h5_1_app.command("score")
 def score_cmd(split: Annotated[str, typer.Option(help="dev or test")] = "dev", root: Root = Path()) -> None:
-    """Accuracy per type and the cost per arm, length and model, from results/h5_1 alone."""
+    """Accuracy per type and the cost per arm, length and model, from results/h5_1 alone; then appends what the
+    report needs beyond the run lines: C3's extraction precision and recall per session, and the worked examples'
+    telling turns."""
+    from monograph.h5 import data
+    from monograph.h5_1 import score
     from monograph.h5_1.analysis import score_lines
+    from monograph.h5_1.cost import METRIC
     from monograph.harness.results import read_results
 
-    for line in score_lines(read_results(root / "results" / "h5_1"), split):
-        typer.echo(line)
+    records = list(read_results(root / "results" / "h5_1"))
+    for text in score_lines(records, split):
+        typer.echo(text)
+    scripts = {s.id: s for s in data.scripts(root) if s.split == split}
+    qs = [q for q in data.questions(root) if q["split"] == split]
+    rendered: dict[str, Any] = {}
+
+    def sessions(length: str) -> Any:
+        if length not in rendered:
+            rendered[length] = data.sessions(list(scripts.values()), qs, data.filler(root), length, data.manifest(root))
+        return rendered[length]
+
+    writer = wiring.results_writer(root, EXPERIMENT)
+    for (model, arm, length, _), by_script in sorted(score.c3_sessions(records, split).items()):
+        for sid, prepare in sorted(by_script.items()):
+            s = score.extraction_scores(prepare, scripts[sid], sessions(length)[sid])
+            writer.write(
+                f"{METRIC}.extraction",
+                s["recall"],
+                {"model": model, "arm": arm, "length": length, "split": split, "script": sid, **s},
+            )
+            typer.echo(
+                f"{model} {arm} {length} {sid}: extraction precision {s['precision']}, recall {s['recall']}"
+                f" ({s['true_positives']} of {s['gold_events']} events; {s['false_positives']} not in the stream)"
+            )
+    for q in score.example_questions(qs, split):
+        example = score.example_line(q, scripts[q["script"]], sessions("L2")[q["script"]])
+        writer.write(f"{METRIC}.example", q["id"], example)
+    typer.echo(f"wrote the extraction scores and {len(score.example_questions(qs, split))} worked examples")
 
 
 SONNET_DEV_SCRIPTS = ("s01",)  # Sonnet's dev runs: one script at L2 (docs/h5_1/PLAN.md, "Models and budget")
