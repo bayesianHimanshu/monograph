@@ -9,6 +9,9 @@ meeting minutes, mixed with unrelated work. Read one turn and list the facts it 
   rejected);
 - deviation (DEV-12345) and oos (OOS-12345): status (open, closed), batch (the batch number it concerns).
 
+Give entity_name whenever the turn shows what the entity is called (a batch's product, a label's product, a
+recall's product or firm, a firm's name), so that later references by name can be resolved to the key.
+
 For each fact give the date it became true in the world (valid_from), which can be earlier than the turn, and who
 stated it (told_by): an email's sender, a note's author, the speaker in meeting minutes, the person who shared a
 document, or the system whose output it is (QMS export, DailyMed lookup, openFDA lookup).

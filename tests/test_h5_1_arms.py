@@ -266,3 +266,17 @@ def test_the_run_path_writes_prepare_and_run_lines_under_h5_1() -> None:
 def test_no_cache_cost_prices_cached_tokens_as_input() -> None:
     assert cost.no_cache_cost(HAIKU, {"cache_read_tokens": 1_000_000}) == Decimal("0.50")
     assert cost.no_cache_cost(HAIKU, {"input_tokens": 50_000}) == Decimal("0.005")
+
+
+def test_c1_asks_again_when_a_summary_is_too_long_and_cuts_it_after_three_rounds() -> None:
+    from monograph.memory.c1 import MAX_WORDS
+
+    _, session, qs = _probe()
+    long = json.dumps({"summary": "word " * (MAX_WORDS + 50)})
+    short = json.dumps({"summary": "fine"})
+    first = RollingSummary(session, qs, FakeClient(scripted([long, short] + [short] * 100)), HAIKU, SETTINGS)
+    steps = first.prepare()
+    assert (steps[0]["calls"], steps[0]["truncated"], steps[0]["summary_words"]) == (2, False, 1)
+    cut = RollingSummary(session, qs, FakeClient(lambda r: (long, "end_turn")), HAIKU, SETTINGS)
+    steps = cut.prepare()
+    assert (steps[0]["calls"], steps[0]["truncated"], steps[0]["summary_words"]) == (4, True, MAX_WORDS)

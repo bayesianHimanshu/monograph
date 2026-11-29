@@ -51,7 +51,7 @@ answer schema (`submit_answer`), current-date anchor and step budget (`AGENT_SET
 | Arm | Memory |
 |---|---|
 | C0 | H5's C0: every turn before the question in the first message, with a cache breakpoint on the history prefix. |
-| C1 | Rolling summary over every turn: when the unsummarized turns reach N + K, the oldest N are folded into the summary by the same model (the previous summary and those N turns in, a new summary of at most 800 words out). **N = 20, K = 10**: a question sees the summary and the last 10 to 29 turns verbatim. Summaries are built once per session, model and length, and shared by that session's questions. |
+| C1 | Rolling summary over every turn: when the unsummarized turns reach N + K, the oldest N are folded into the summary by the same model (the previous summary and those N turns in, a new summary of at most 800 words out). **N = 20, K = 10**: a question sees the summary and the last 10 to 29 turns verbatim. Summaries are built once per session, model and length, and shared by that session's questions. A summary over 800 words gets up to 3 rounds of length feedback, then is cut to its first 800 words (recorded as truncated): a smoke run on one dev script showed Haiku writing 1,100 to 2,300 words when asked for 800. |
 | C3 | The bi-temporal log below, populated by extraction from **every turn**, with the tools `current`, `as_of`, `history`, `changes_since` and `provenance`, plus the **last 10 turns verbatim** for conversational context. |
 | C3-oracle | The same log, tools and last 10 turns, populated from the gold event stream through the same write path. An upper bound that separates extraction errors from the value of the structure. |
 
@@ -123,6 +123,13 @@ extractor would. Then:
    against the log as known at the turn (the attribute belongs to the entity type, the value is in the vocabulary,
    a retraction names an assertion that exists, with candidates in the feedback), up to 3 rounds;
 4. what remains valid is written to the log; what is invalid is dropped and counted.
+
+**What keyed extraction cannot do.** The log is keyed by entity key. In the H5 v2 sessions, 37 of the 2,334 dev
+and test events (1.6%, all batch statuses of 25 batches) are told by product name ("the Enoxaparin Sodium batch")
+before the batch's number has appeared in any turn. C3's extractor is told never to invent a key, so it cannot
+record those facts; C3-oracle, populated from the stream, has them. This is part of the C3 minus C3-oracle gap
+(P4), not hidden from it. The extractor is asked for each entity's name whenever a turn shows it, so later
+references by name resolve once the key is known.
 
 Extraction precision and recall are measured against the stream's events, matching entity, attribute, canonical
 value, `valid_from` and kind.
