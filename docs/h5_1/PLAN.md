@@ -95,13 +95,15 @@ with its gold, and an integration test checks that Postgres and memory give the 
 
 ### Mutations the gates must catch (added to the suite)
 
-* **M25**: a retraction that fails to set `valid_to` (the invalidation row is not written, so the retracted value
-  stays valid);
-* **M26**: `as_of` ignores `recorded_at` (a query sees assertions recorded after its knowledge time);
-* **M27**: a correction of a correction applied out of order (invalidations applied by `valid_from` instead of
-  recording order, so the first correction's value comes back).
+* **M25**: a retraction that fails to set `valid_to`: the retraction is recorded, but the interval its target had
+  closed is not reopened, so the earlier value stops holding when it should hold again;
+* **M26**: `as_of` ignores `recorded_at`: it sees assertions recorded after the question;
+* **M27**: a correction of a correction applied out of order: an invalidation is matched by fact (entity,
+  attribute, value, `valid_from`) instead of by assertion, so the first correction's retraction also takes back
+  the later re-assertion of the same value.
 
-Each is expected to fail the `tests` gate (the log-against-gold test).
+Each is expected to fail the `tests` gate: the log-against-gold test, and small cases for each mechanism (a
+retraction is masked when its correction shares its `valid_from`, so the stream alone does not reach all three).
 
 ## C3 extraction
 

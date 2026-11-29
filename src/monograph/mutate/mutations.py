@@ -17,6 +17,9 @@ MAPPING = Path("src/monograph/rdf/mapping.py")
 SHAPES = Path("generated/monograph.shapes.ttl")
 OWL = Path("generated/monograph.owl.ttl")
 TEST_DDL = Path("generated/monograph.test.ddl.sql")
+H5_1_LOG = Path("src/monograph/temporal/log.py")
+H5_1_QUERY = Path("src/monograph/temporal/query.py")
+H5_1_TOOLS = Path("src/monograph/temporal/tools.py")
 
 Cli = Callable[..., None]  # runs `monograph <args>` inside the mutant copy
 
@@ -240,6 +243,39 @@ def _m18(root: Path, cli: Cli) -> None:
     (root / "notes-from-a-debugging-session.txt").write_text("try a lower threshold\n", encoding="utf-8")
 
 
+def _m25(root: Path, cli: Cli) -> None:
+    # H5.1: a retraction that fails to set valid_to (the interval its target had closed is not reopened).
+    replace_once(
+        root,
+        H5_1_LOG,
+        "        self._append([row], [InvalidationRow(target.id, row.id, told.at)])\n"
+        "        self._reclose(f.entity, f.attribute, told.at)\n",
+        "        self._append([row], [InvalidationRow(target.id, row.id, told.at)])\n",
+    )
+
+
+def _m26(root: Path, cli: Cli) -> None:
+    # H5.1: as_of ignores recorded_at (it sees assertions recorded after the question).
+    replace_once(
+        root,
+        H5_1_TOOLS,
+        "v = self._view(self.at)  # as known when asked: nothing recorded later",
+        "v = self._view(datetime.max)",
+    )
+
+
+def _m27(root: Path, cli: Cli) -> None:
+    # H5.1: a correction of a correction applied out of order: an invalidation is matched by fact instead of by
+    # assertion, so an earlier retraction also takes back the later re-assertion of the same value.
+    replace_once(
+        root,
+        H5_1_QUERY,
+        "self._gone = {i.assertion: i for i in invs}  # an invalidation takes back one assertion, by its ID",
+        "taken = {a.fact(): i for a in self.known() for i in invs if i.assertion == a.id}\n"
+        "            self._gone = {a.id: taken[a.fact()] for a in self.known() if a.fact() in taken}",
+    )
+
+
 def _drill(change: str) -> Callable[[Path, Cli], None]:
     """Apply one H8 drill change to the action ontology alone (its committed patch, plus the world edit C3 needs)
     and regenerate, leaving POLICY.md as it is: enforcement no longer matches the policy as written."""
@@ -306,6 +342,16 @@ MUTATIONS: tuple[Mutation, ...] = (
     ),
     Mutation(
         "M24", "Apply H8 drill change C5 (human error needs a linked CAPA) to the ontology only", "tests", _drill("C5")
+    ),
+    Mutation(
+        "M25", "H5.1 log: a retraction fails to set valid_to (the closed interval is not reopened)", "tests", _m25
+    ),
+    Mutation("M26", "H5.1 log: as_of ignores recorded_at (sees assertions recorded after the question)", "tests", _m26),
+    Mutation(
+        "M27",
+        "H5.1 log: a correction of a correction applied out of order (invalidations matched by fact, not assertion)",
+        "tests",
+        _m27,
     ),
 )
 
