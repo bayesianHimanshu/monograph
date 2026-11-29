@@ -372,3 +372,51 @@ What the probes do not settle:
 * **Lengths beyond these.** L2 (about 800K tokens) was built and calibrated but never probed; the agreed rule
   ends H5 at the L1 probe.
 * **24 questions.** 24 of 24 puts the 95% lower bound on C0's accuracy at about 0.86.
+
+## Exploratory L2 probe (outside the H5 verdict)
+
+Added after the rule above ended H5, and logged first in docs/h5/DEVIATIONS.md (2026-11-29). It cannot reopen H5
+or count toward P1 to P4. Run on 2026-11-29 from a clean tree at commit 52a367f (`monograph h5 probe-l2`;
+results/h5/2026-11-29.jsonl, run 70117f2c5795) under the exploratory cap of USD 5: C0 with `claude-haiku-5-5` on
+the same 24 probe questions, with the probe script rendered at L2. The history at the last question was 789,817
+tokens by the token-counting endpoint (inside the 785K to 796K band of the other L2 sessions); the first question's
+was 319,377. The update turns are the same as at the probe length; only the filler grows.
+
+| Type | Correct |
+|---|---|
+| M1 current | 4/4 |
+| M2 as-of | 4/4 |
+| M3 change | 3/4 |
+| M4 corrected | 3/4 |
+| M5 act on current state | 4/4 |
+| M6 provenance | 4/4 |
+| **All** | **22/24 (0.92)** |
+
+| | Second probe (about 150K) | L2 probe (about 790K) |
+|---|---|---|
+| Cost | USD 0.19 | USD 1.23 |
+| Cost per question | USD 0.0078 | USD 0.0513 |
+| Cache read tokens | 2.56M | 14.08M |
+| Cache write tokens | 153K | 794K |
+| Model calls | 24 | 25 (one question took two) |
+| Latency p50 / p95 | 3.0 s / 6.1 s | 5.9 s / 12.9 s |
+
+Every call was billed at Haiku's long-context rate. The estimate made before the run (`monograph h5 estimate-l2`,
+the same cache model that reproduces the second probe's USD 0.19) expected USD 1.20; with no cache hits it would
+have been USD 7.07.
+
+The two misses, both questions the second probe answered correctly at about 150K tokens:
+
+* **probe-q20 (M3).** "Which values has the disposition status of batch B-49129 changed to since 2026-12-19?" Gold:
+  on_hold, qa_review, quarantined, qa_review. The answer left out the first change: qa_review, quarantined,
+  qa_review. A real miss: one status change was lost from about 700K tokens of history.
+* **probe-q24 (M4, as of a corrected value).** The contraindication count of the Mesalamine label on 2023-04-04.
+  Gold: 2, after a correction of 1. The answer put the right number, 2, in `values` instead of `value`, which the
+  scorer counts as wrong. It is recorded as scored, not rescored; the content was right and the field was wrong.
+
+**Finding.** At about 790K tokens, full history still answers most questions (22 of 24; the 95% lower bound is
+about 0.73), but it is no longer clean: one change in a sequence was dropped and one answer was malformed, where
+the same questions at about 150K tokens were all correct. Cost per question grew about 6.6 times for about 5.3
+times the history, and p95 latency doubled. This is one script and 24 questions, so it is a pointer, not a
+measurement: it suggests that the regime where a temporal store could pay off on accuracy, and clearly on cost
+(P2), starts around L2, which H5 as agreed never tested.
