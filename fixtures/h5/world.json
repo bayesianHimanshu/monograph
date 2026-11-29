@@ -1,0 +1,2627 @@
+{
+ "labels": [
+  {
+   "name": "Phenytoin Suspension",
+   "set_id": "093fd736-5971-47af-b4ef-08c1696cebe8",
+   "versions": [
+    {
+     "boxed_warning": false,
+     "contraindications": 6,
+     "published": "2019-08-29",
+     "version": 12
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 6,
+     "published": "2021-07-21",
+     "version": 13
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 6,
+     "published": "2022-04-29",
+     "version": 14
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 6,
+     "published": "2025-07-25",
+     "version": 15
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 6,
+     "published": "2025-08-04",
+     "version": 16
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 6,
+     "published": "2025-08-21",
+     "version": 17
+    }
+   ]
+  },
+  {
+   "name": "Anastrozole Tablet",
+   "set_id": "ca16f8de-d9a5-4c6c-957b-ae28497b67ac",
+   "versions": [
+    {
+     "boxed_warning": false,
+     "contraindications": 2,
+     "published": "2017-08-21",
+     "version": 10
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 2,
+     "published": "2018-10-16",
+     "version": 11
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2019-03-05",
+     "version": 12
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2022-11-10",
+     "version": 13
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2023-09-01",
+     "version": 14
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2025-01-08",
+     "version": 15
+    }
+   ]
+  },
+  {
+   "name": "Estradiol Tablet",
+   "set_id": "c4936878-1643-4e7f-9b0d-e4957935aef2",
+   "versions": [
+    {
+     "boxed_warning": true,
+     "contraindications": 8,
+     "published": "2020-05-01",
+     "version": 10
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 8,
+     "published": "2021-06-17",
+     "version": 11
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 8,
+     "published": "2021-11-19",
+     "version": 12
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 8,
+     "published": "2023-11-21",
+     "version": 14
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 8,
+     "published": "2024-03-08",
+     "version": 15
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 8,
+     "published": "2026-03-16",
+     "version": 16
+    }
+   ]
+  },
+  {
+   "name": "Budesonide Tablet",
+   "set_id": "41d4fd39-81ee-41be-b34d-efb12b3a359d",
+   "versions": [
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2022-04-12",
+     "version": 17
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2024-08-07",
+     "version": 18
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2024-08-23",
+     "version": 19
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2025-06-26",
+     "version": 20
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2025-12-12",
+     "version": 21
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2026-10-12",
+     "version": 22
+    }
+   ]
+  },
+  {
+   "name": "Clobetasol Propionate Gel",
+   "set_id": "4a761afb-a48a-4a5a-8700-ad93601a260f",
+   "versions": [
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2019-11-12",
+     "version": 6
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2023-02-20",
+     "version": 7
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2023-05-19",
+     "version": 8
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2025-07-03",
+     "version": 9
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2025-08-15",
+     "version": 10
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2026-03-25",
+     "version": 11
+    }
+   ]
+  },
+  {
+   "name": "Technetium Tc 99M Sestamibi Injection",
+   "set_id": "07c893fc-cfba-1d98-0232-6448463afb87",
+   "versions": [
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2013-11-27",
+     "version": 6
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2018-01-23",
+     "version": 9
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2019-02-25",
+     "version": 11
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2020-06-15",
+     "version": 12
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2020-08-26",
+     "version": 13
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2021-10-25",
+     "version": 14
+    }
+   ]
+  },
+  {
+   "name": "Lubiprostone Capsule",
+   "set_id": "3014dd6d-9c05-479d-b79d-7a49f78a1ce5",
+   "versions": [
+    {
+     "boxed_warning": false,
+     "contraindications": 2,
+     "published": "2025-11-17",
+     "version": 1
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 2,
+     "published": "2025-12-02",
+     "version": 2
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 2,
+     "published": "2026-01-16",
+     "version": 3
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 2,
+     "published": "2026-03-26",
+     "version": 4
+    }
+   ]
+  },
+  {
+   "name": "Metoclopramide Injection",
+   "set_id": "5645a752-8868-4b51-8b59-48bb4276d763",
+   "versions": [
+    {
+     "boxed_warning": true,
+     "contraindications": 4,
+     "published": "2016-07-29",
+     "version": 2
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 4,
+     "published": "2018-09-05",
+     "version": 3
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 4,
+     "published": "2018-11-21",
+     "version": 4
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 4,
+     "published": "2019-07-10",
+     "version": 5
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 4,
+     "published": "2024-09-06",
+     "version": 7
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 5,
+     "published": "2026-05-29",
+     "version": 8
+    }
+   ]
+  },
+  {
+   "name": "Diclofenac Potassium Capsule",
+   "set_id": "2184805c-b9b3-4be8-8726-4ce1b1197477",
+   "versions": [
+    {
+     "boxed_warning": true,
+     "contraindications": 8,
+     "published": "2022-09-20",
+     "version": 4
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 8,
+     "published": "2022-12-29",
+     "version": 5
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 8,
+     "published": "2023-10-12",
+     "version": 6
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 8,
+     "published": "2025-01-29",
+     "version": 8
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 8,
+     "published": "2025-03-11",
+     "version": 9
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 8,
+     "published": "2026-06-30",
+     "version": 10
+    }
+   ]
+  },
+  {
+   "name": "Cefoxitin And Dextrose Injection",
+   "set_id": "6c7e9485-1ede-411c-8c46-911439332864",
+   "versions": [
+    {
+     "boxed_warning": false,
+     "contraindications": 2,
+     "published": "2011-09-19",
+     "version": 10
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 2,
+     "published": "2011-10-14",
+     "version": 11
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 2,
+     "published": "2013-06-24",
+     "version": 15
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 2,
+     "published": "2013-07-05",
+     "version": 16
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 2,
+     "published": "2019-08-13",
+     "version": 22
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 2,
+     "published": "2022-10-27",
+     "version": 23
+    }
+   ]
+  },
+  {
+   "name": "Tramadol Hydrochloride Tablet",
+   "set_id": "8ec4e4e5-a56e-4198-8428-6b770b9bf27d",
+   "versions": [
+    {
+     "boxed_warning": true,
+     "contraindications": 14,
+     "published": "2023-02-14",
+     "version": 1
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 14,
+     "published": "2024-11-27",
+     "version": 2
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 14,
+     "published": "2025-09-01",
+     "version": 3
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 14,
+     "published": "2026-05-21",
+     "version": 4
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 14,
+     "published": "2026-09-18",
+     "version": 5
+    }
+   ]
+  },
+  {
+   "name": "Naloxone Hydrochloride Injection",
+   "set_id": "21d20dff-6efe-481e-a5a0-9c80ded73ca9",
+   "versions": [
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2019-11-12",
+     "version": 2
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2024-12-23",
+     "version": 3
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2025-12-19",
+     "version": 4
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2026-07-01",
+     "version": 5
+    }
+   ]
+  },
+  {
+   "name": "Voriconazole Tablet",
+   "set_id": "4cbac6ad-0faa-4181-a830-27a9f1536b7a",
+   "versions": [
+    {
+     "boxed_warning": false,
+     "contraindications": 17,
+     "published": "2022-02-25",
+     "version": 12
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 17,
+     "published": "2022-10-11",
+     "version": 13
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 17,
+     "published": "2022-11-25",
+     "version": 14
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 17,
+     "published": "2024-01-04",
+     "version": 15
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 18,
+     "published": "2025-04-18",
+     "version": 16
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 18,
+     "published": "2025-08-22",
+     "version": 17
+    }
+   ]
+  },
+  {
+   "name": "Propranolol Injection",
+   "set_id": "f14ea537-dd5c-4c78-9037-9a85e9e610ef",
+   "versions": [
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2012-08-31",
+     "version": 1
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2018-12-21",
+     "version": 2
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2020-01-24",
+     "version": 3
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2023-01-19",
+     "version": 4
+    }
+   ]
+  },
+  {
+   "name": "Trihexyphenidyl Hydrochloride Tablet",
+   "set_id": "a44d7803-164d-4a67-9356-581c45de8596",
+   "versions": [
+    {
+     "boxed_warning": false,
+     "contraindications": 0,
+     "published": "2011-05-02",
+     "version": 5
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 0,
+     "published": "2016-02-01",
+     "version": 6
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 0,
+     "published": "2017-12-26",
+     "version": 7
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 0,
+     "published": "2018-12-06",
+     "version": 8
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 0,
+     "published": "2024-05-27",
+     "version": 9
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 0,
+     "published": "2025-01-16",
+     "version": 10
+    }
+   ]
+  },
+  {
+   "name": "Jentadueto Xr Tablet",
+   "set_id": "3d02a4d4-d312-80b4-05c4-691b8f0aa7aa",
+   "versions": [
+    {
+     "boxed_warning": true,
+     "contraindications": 6,
+     "published": "2019-07-17",
+     "version": 5
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 6,
+     "published": "2020-04-09",
+     "version": 6
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 6,
+     "published": "2021-10-14",
+     "version": 7
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 6,
+     "published": "2023-06-30",
+     "version": 8
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 6,
+     "published": "2024-06-06",
+     "version": 9
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 6,
+     "published": "2026-08-27",
+     "version": 10
+    }
+   ]
+  },
+  {
+   "name": "Lamotrigine Tablet",
+   "set_id": "b829f9b2-f0ac-408a-a6f4-18b72150227d",
+   "versions": [
+    {
+     "boxed_warning": true,
+     "contraindications": 2,
+     "published": "2022-11-14",
+     "version": 14
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 2,
+     "published": "2023-05-17",
+     "version": 15
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 2,
+     "published": "2025-11-17",
+     "version": 19
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 2,
+     "published": "2025-11-20",
+     "version": 20
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 2,
+     "published": "2025-12-10",
+     "version": 21
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 2,
+     "published": "2026-06-04",
+     "version": 22
+    }
+   ]
+  },
+  {
+   "name": "Cabergoline Tablet",
+   "set_id": "e497366b-a124-4d7f-bd45-a883c392d4bb",
+   "versions": [
+    {
+     "boxed_warning": false,
+     "contraindications": 3,
+     "published": "2019-12-04",
+     "version": 7
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 3,
+     "published": "2022-11-30",
+     "version": 8
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 3,
+     "published": "2025-05-28",
+     "version": 9
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 8,
+     "published": "2025-07-14",
+     "version": 10
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 8,
+     "published": "2025-10-06",
+     "version": 11
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 8,
+     "published": "2026-07-01",
+     "version": 12
+    }
+   ]
+  },
+  {
+   "name": "Glimepiride Tablet",
+   "set_id": "07ad4366-4b21-f633-49f3-c2b35f88168d",
+   "versions": [
+    {
+     "boxed_warning": false,
+     "contraindications": 3,
+     "published": "2013-12-04",
+     "version": 7
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 3,
+     "published": "2015-12-04",
+     "version": 8
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 3,
+     "published": "2016-02-16",
+     "version": 9
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 3,
+     "published": "2016-12-01",
+     "version": 10
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 3,
+     "published": "2018-01-19",
+     "version": 11
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 4,
+     "published": "2019-01-30",
+     "version": 12
+    }
+   ]
+  },
+  {
+   "name": "Hydroxyzine Hydrochloride Tablet",
+   "set_id": "adc4cb73-77c6-48ff-aaf2-b3568d53de1f",
+   "versions": [
+    {
+     "boxed_warning": false,
+     "contraindications": 6,
+     "published": "2016-04-15",
+     "version": 5
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 6,
+     "published": "2016-11-15",
+     "version": 7
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 6,
+     "published": "2017-05-05",
+     "version": 8
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 4,
+     "published": "2018-12-21",
+     "version": 10
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 4,
+     "published": "2020-07-17",
+     "version": 11
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 4,
+     "published": "2023-01-26",
+     "version": 12
+    }
+   ]
+  },
+  {
+   "name": "Cleviprex Emulsion",
+   "set_id": "f9290625-b723-4eda-bab8-a97bef6041f6",
+   "versions": [
+    {
+     "boxed_warning": false,
+     "contraindications": 3,
+     "published": "2019-09-27",
+     "version": 17
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 3,
+     "published": "2020-09-30",
+     "version": 18
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 3,
+     "published": "2021-04-27",
+     "version": 20
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 3,
+     "published": "2022-04-13",
+     "version": 22
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 3,
+     "published": "2022-09-28",
+     "version": 23
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 3,
+     "published": "2025-11-17",
+     "version": 26
+    }
+   ]
+  },
+  {
+   "name": "Prednisolone Sodium Phosphate Solution",
+   "set_id": "93cd0ddd-1cf5-4064-9a4c-015819c0065a",
+   "versions": [
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2017-02-03",
+     "version": 2
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2019-07-10",
+     "version": 3
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2021-10-04",
+     "version": 4
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2024-08-20",
+     "version": 5
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2025-02-12",
+     "version": 6
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2025-04-25",
+     "version": 7
+    }
+   ]
+  },
+  {
+   "name": "Duloxetine Capsule",
+   "set_id": "31362045-201f-45f3-99f2-a5e322a0c30b",
+   "versions": [
+    {
+     "boxed_warning": true,
+     "contraindications": 3,
+     "published": "2022-11-24",
+     "version": 1
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 3,
+     "published": "2022-12-19",
+     "version": 2
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 3,
+     "published": "2023-02-06",
+     "version": 3
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 3,
+     "published": "2025-03-10",
+     "version": 4
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 3,
+     "published": "2025-11-17",
+     "version": 5
+    }
+   ]
+  },
+  {
+   "name": "Losartan Potassium25 Mg Tablet",
+   "set_id": "372ba4ad-26ca-4675-8475-4b664fbecba9",
+   "versions": [
+    {
+     "boxed_warning": true,
+     "contraindications": 4,
+     "published": "2021-02-11",
+     "version": 3
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 4,
+     "published": "2022-01-18",
+     "version": 4
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 4,
+     "published": "2023-01-23",
+     "version": 5
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 4,
+     "published": "2024-07-19",
+     "version": 6
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 4,
+     "published": "2025-11-17",
+     "version": 7
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 4,
+     "published": "2026-02-18",
+     "version": 8
+    }
+   ]
+  },
+  {
+   "name": "Triamcinolone Acetonide Ointment",
+   "set_id": "838ba2fa-5133-4975-bd99-791891a144c5",
+   "versions": [
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2016-05-17",
+     "version": 8
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2016-11-29",
+     "version": 9
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2018-11-02",
+     "version": 10
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2019-06-28",
+     "version": 11
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2021-09-30",
+     "version": 12
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2023-11-03",
+     "version": 13
+    }
+   ]
+  },
+  {
+   "name": "Promethazine Hydrochloride Tablet",
+   "set_id": "804e2525-d61f-7bed-e053-2991aa0a5daa",
+   "versions": [
+    {
+     "boxed_warning": false,
+     "contraindications": 3,
+     "published": "2019-01-28",
+     "version": 1
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 3,
+     "published": "2021-02-18",
+     "version": 2
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 3,
+     "published": "2024-06-14",
+     "version": 3
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 3,
+     "published": "2026-04-27",
+     "version": 4
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 3,
+     "published": "2026-07-02",
+     "version": 5
+    }
+   ]
+  },
+  {
+   "name": "Delflex Solution",
+   "set_id": "a98facd6-9daa-4d37-8209-63a0599dbfaa",
+   "versions": [
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2024-12-16",
+     "version": 7
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2025-03-26",
+     "version": 8
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2025-07-04",
+     "version": 9
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2025-11-25",
+     "version": 10
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2026-07-28",
+     "version": 11
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2026-11-02",
+     "version": 12
+    }
+   ]
+  },
+  {
+   "name": "Metoprolol Injection",
+   "set_id": "09566368-f91d-43a3-b683-30c844fb125a",
+   "versions": [
+    {
+     "boxed_warning": false,
+     "contraindications": 3,
+     "published": "2020-05-12",
+     "version": 17
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 3,
+     "published": "2021-12-17",
+     "version": 18
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 3,
+     "published": "2022-12-26",
+     "version": 19
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 3,
+     "published": "2023-04-19",
+     "version": 20
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 3,
+     "published": "2024-06-10",
+     "version": 21
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 3,
+     "published": "2025-11-17",
+     "version": 22
+    }
+   ]
+  },
+  {
+   "name": "Vecuronium Bromide Injection",
+   "set_id": "a14da3ee-a731-4282-be9d-407473517470",
+   "versions": [
+    {
+     "boxed_warning": true,
+     "contraindications": 1,
+     "published": "2018-04-04",
+     "version": 2
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 1,
+     "published": "2018-06-14",
+     "version": 3
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 1,
+     "published": "2018-07-06",
+     "version": 4
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 1,
+     "published": "2018-10-25",
+     "version": 5
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 1,
+     "published": "2026-06-10",
+     "version": 6
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 1,
+     "published": "2026-07-27",
+     "version": 7
+    }
+   ]
+  },
+  {
+   "name": "Vaseretic Tablet",
+   "set_id": "bf3007e2-8fcc-48de-8fd5-55e95033d62f",
+   "versions": [
+    {
+     "boxed_warning": true,
+     "contraindications": 3,
+     "published": "2019-11-01",
+     "version": 16
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 3,
+     "published": "2019-11-18",
+     "version": 17
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 3,
+     "published": "2020-08-28",
+     "version": 18
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 3,
+     "published": "2020-10-07",
+     "version": 19
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 3,
+     "published": "2020-10-09",
+     "version": 20
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 3,
+     "published": "2023-04-27",
+     "version": 21
+    }
+   ]
+  },
+  {
+   "name": "Dextroamphetamine Saccharate, Amphetamine Aspartate, Dextroamphetamine Sulfate And Amphetamine Sulfate Tablet",
+   "set_id": "cffbbb15-d776-41ae-a8a6-687f2c07bfa4",
+   "versions": [
+    {
+     "boxed_warning": true,
+     "contraindications": 6,
+     "published": "2022-01-07",
+     "version": 22
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 6,
+     "published": "2022-03-17",
+     "version": 23
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 6,
+     "published": "2022-07-25",
+     "version": 24
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 6,
+     "published": "2022-11-17",
+     "version": 25
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 2,
+     "published": "2023-10-17",
+     "version": 27
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 2,
+     "published": "2024-06-18",
+     "version": 29
+    }
+   ]
+  },
+  {
+   "name": "Paroxetine Tablet",
+   "set_id": "08320ea3-8f93-6f04-5d1c-f69af3eb5a81",
+   "versions": [
+    {
+     "boxed_warning": true,
+     "contraindications": 7,
+     "published": "2024-09-30",
+     "version": 22
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 7,
+     "published": "2025-01-06",
+     "version": 23
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 7,
+     "published": "2025-04-11",
+     "version": 24
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 7,
+     "published": "2025-07-28",
+     "version": 25
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 7,
+     "published": "2026-09-23",
+     "version": 26
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 6,
+     "published": "2026-11-18",
+     "version": 27
+    }
+   ]
+  },
+  {
+   "name": "Lisdexamfetamine Dimesylate Capsule",
+   "set_id": "281842ea-d165-4b6d-a366-791239be8c2e",
+   "versions": [
+    {
+     "boxed_warning": true,
+     "contraindications": 4,
+     "published": "2025-01-29",
+     "version": 100
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 4,
+     "published": "2025-09-12",
+     "version": 101
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 4,
+     "published": "2026-03-18",
+     "version": 102
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 4,
+     "published": "2026-07-01",
+     "version": 103
+    }
+   ]
+  },
+  {
+   "name": "Potassium Chloride Injection",
+   "set_id": "092ddee4-572d-4771-8d95-880cea01097e",
+   "versions": [
+    {
+     "boxed_warning": false,
+     "contraindications": 2,
+     "published": "2021-12-09",
+     "version": 10
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 2,
+     "published": "2022-06-28",
+     "version": 11
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 2,
+     "published": "2023-08-18",
+     "version": 12
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 2,
+     "published": "2024-06-27",
+     "version": 13
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 2,
+     "published": "2025-03-17",
+     "version": 14
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 2,
+     "published": "2026-01-12",
+     "version": 15
+    }
+   ]
+  },
+  {
+   "name": "Acetaminophen And Codeine Phosphate Tablet",
+   "set_id": "0332c7ca-7522-4fb5-96ea-2abe47322119",
+   "versions": [
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2009-10-20",
+     "version": 1
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2009-11-12",
+     "version": 2
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 1,
+     "published": "2012-01-18",
+     "version": 3
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 1,
+     "published": "2012-09-27",
+     "version": 4
+    }
+   ]
+  },
+  {
+   "name": "Clindamycin Phosphate Injection",
+   "set_id": "78832ac6-04c5-45e0-ae4d-f56d7920dda9",
+   "versions": [
+    {
+     "boxed_warning": true,
+     "contraindications": 1,
+     "published": "2022-11-02",
+     "version": 10
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 1,
+     "published": "2023-04-20",
+     "version": 11
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 1,
+     "published": "2024-03-19",
+     "version": 12
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 1,
+     "published": "2025-03-24",
+     "version": 13
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 1,
+     "published": "2026-04-13",
+     "version": 14
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 1,
+     "published": "2026-05-06",
+     "version": 15
+    }
+   ]
+  },
+  {
+   "name": "Acyclovir Tablet",
+   "set_id": "edb0cd28-ee57-4b60-be94-62c797fbf5e6",
+   "versions": [
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2014-09-10",
+     "version": 1
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2019-09-11",
+     "version": 2
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2022-11-17",
+     "version": 3
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2023-10-25",
+     "version": 4
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2025-11-28",
+     "version": 5
+    }
+   ]
+  },
+  {
+   "name": "Anagrelide Capsule",
+   "set_id": "875cc32a-219c-4b6b-802a-98a47cbc9a78",
+   "versions": [
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2022-04-06",
+     "version": 6
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2022-04-12",
+     "version": 7
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2022-10-24",
+     "version": 8
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2024-06-12",
+     "version": 9
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2024-10-04",
+     "version": 10
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 1,
+     "published": "2026-08-19",
+     "version": 11
+    }
+   ]
+  },
+  {
+   "name": "Aripiprazole Tablet",
+   "set_id": "2d8d574b-fbf4-4d2c-a37c-25556ecbf1aa",
+   "versions": [
+    {
+     "boxed_warning": true,
+     "contraindications": 2,
+     "published": "2019-12-06",
+     "version": 11
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 2,
+     "published": "2019-12-17",
+     "version": 12
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 2,
+     "published": "2021-06-18",
+     "version": 14
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 1,
+     "published": "2023-04-26",
+     "version": 15
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 1,
+     "published": "2023-05-18",
+     "version": 16
+    },
+    {
+     "boxed_warning": true,
+     "contraindications": 1,
+     "published": "2024-02-05",
+     "version": 17
+    }
+   ]
+  },
+  {
+   "name": "Mesalamine Tablet",
+   "set_id": "fd8b02de-7dfa-444d-a1f8-1436b578e0cb",
+   "versions": [
+    {
+     "boxed_warning": false,
+     "contraindications": 2,
+     "published": "2021-06-15",
+     "version": 10
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 2,
+     "published": "2021-11-23",
+     "version": 11
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 2,
+     "published": "2022-10-14",
+     "version": 12
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 2,
+     "published": "2022-12-20",
+     "version": 13
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 2,
+     "published": "2023-12-04",
+     "version": 16
+    },
+    {
+     "boxed_warning": false,
+     "contraindications": 2,
+     "published": "2026-11-25",
+     "version": 17
+    }
+   ]
+  }
+ ],
+ "organizations": [
+  {
+   "labeler_code": "0037",
+   "new_name": "Viatris Specialty LLC",
+   "old_name": "Meda Pharmaceuticals"
+  },
+  {
+   "labeler_code": "0121",
+   "new_name": "PAI Holdings, LLC dba PAI Pharma",
+   "old_name": "Pharmaceutical Associates, Inc."
+  },
+  {
+   "labeler_code": "68210",
+   "new_name": "Prodose, Inc.",
+   "old_name": "Spirit Pharmaceuticals, LLC"
+  },
+  {
+   "labeler_code": "54828",
+   "new_name": "Lantheus Biosciences Ltd., a Lantheus company",
+   "old_name": "Life Molecular Imaging, Ltd"
+  },
+  {
+   "labeler_code": "51672",
+   "new_name": "Sun Pharmaceutical Industries, Inc.",
+   "old_name": "Taro Pharmaceuticals U.S.A., Inc."
+  },
+  {
+   "labeler_code": "45541",
+   "new_name": "Richter Gedeon Nyrt.",
+   "old_name": "Gedeon Richter Plc."
+  },
+  {
+   "labeler_code": "16571",
+   "new_name": "Rising Pharma Holdings, Inc.",
+   "old_name": "Rising Pharmaceuticals, Inc."
+  },
+  {
+   "labeler_code": "0615",
+   "new_name": "NCS HealthCare of KY, LLC dba Vangard Labs",
+   "old_name": "Vangard Labs"
+  },
+  {
+   "labeler_code": "21130",
+   "new_name": "Safeway",
+   "old_name": "Better Living Brands, LLC"
+  },
+  {
+   "labeler_code": "0169",
+   "new_name": "Novo Nordisk",
+   "old_name": "Novo Nordisk Pharmaceutical Industries, LP"
+  },
+  {
+   "labeler_code": "49035",
+   "new_name": "Wal-Mart Stores Inc",
+   "old_name": "Walmart Inc."
+  },
+  {
+   "labeler_code": "51862",
+   "new_name": "Mayne Pharma",
+   "old_name": "Mayne Pharma Commercial LLC"
+  },
+  {
+   "labeler_code": "49452",
+   "new_name": "Spectrum Laboratory Products, Inc.",
+   "old_name": "Spectrum Laboratory Products Inc dba SPECTRUM CHEMICAL MFG. CORP."
+  }
+ ],
+ "products": [
+  {
+   "dosage_form": "INJECTION, SOLUTION",
+   "name": "RETACRIT",
+   "product_ndc": "0069-1307"
+  },
+  {
+   "dosage_form": "TABLET, FILM COATED",
+   "name": "Tramadol Hydrochloride",
+   "product_ndc": "0093-3301"
+  },
+  {
+   "dosage_form": "CAPSULE, COATED, EXTENDED RELEASE",
+   "name": "Cardizem CD",
+   "product_ndc": "0187-0797"
+  },
+  {
+   "dosage_form": "INJECTION",
+   "name": "Heparin Sodium in Dextrose",
+   "product_ndc": "0264-9567"
+  },
+  {
+   "dosage_form": "INJECTION, SOLUTION",
+   "name": "NOREPINEPHRINE BITARTRATE",
+   "product_ndc": "0338-0042"
+  },
+  {
+   "dosage_form": "INJECTION, SOLUTION",
+   "name": "Potassium Chloride",
+   "product_ndc": "0338-0709"
+  },
+  {
+   "dosage_form": "INJECTION, SOLUTION",
+   "name": "Clindamycin phosphate",
+   "product_ndc": "0338-3612"
+  },
+  {
+   "dosage_form": "SOLUTION",
+   "name": "ANTICOAGULANT SODIUM CITRATE",
+   "product_ndc": "0338-9669"
+  },
+  {
+   "dosage_form": "INJECTION, SOLUTION",
+   "name": "Sodium Chloride",
+   "product_ndc": "0338-9806"
+  },
+  {
+   "dosage_form": "TABLET, CHEWABLE",
+   "name": "Lisdexamfetamine Dimesylate",
+   "product_ndc": "0406-5128"
+  },
+  {
+   "dosage_form": "INJECTION, SOLUTION",
+   "name": "Atracurium Besylate",
+   "product_ndc": "0409-1105"
+  },
+  {
+   "dosage_form": "INJECTION, SOLUTION, CONCENTRATE",
+   "name": "Sodium Acetate",
+   "product_ndc": "0409-7299"
+  },
+  {
+   "dosage_form": "TABLET",
+   "name": "Levothyroxine Sodium",
+   "product_ndc": "0527-3282"
+  },
+  {
+   "dosage_form": "TABLET",
+   "name": "Trazodone Hydrochloride",
+   "product_ndc": "0555-0711"
+  },
+  {
+   "dosage_form": "INJECTION, SOLUTION",
+   "name": "Clindamycin in 5 Percent Dextrose",
+   "product_ndc": "0781-3288"
+  },
+  {
+   "dosage_form": "INJECTION, SOLUTION, CONCENTRATE",
+   "name": "Cyclophosphamide",
+   "product_ndc": "0781-3528"
+  },
+  {
+   "dosage_form": "INJECTION, POWDER, LYOPHILIZED, FOR SUSPENSION",
+   "name": "Paclitaxel",
+   "product_ndc": "0781-3531"
+  },
+  {
+   "dosage_form": "TABLET, CHEWABLE",
+   "name": "CARBAMAZEPINE",
+   "product_ndc": "0904-3854"
+  },
+  {
+   "dosage_form": "CAPSULE",
+   "name": "Fluoxetine",
+   "product_ndc": "0904-7346"
+  },
+  {
+   "dosage_form": "INJECTION, SOLUTION",
+   "name": "DIANEAL PD-2 with Dextrose",
+   "product_ndc": "0941-0411"
+  },
+  {
+   "dosage_form": "TABLET",
+   "name": "BACLOFEN",
+   "product_ndc": "16571-172"
+  },
+  {
+   "dosage_form": "INJECTION, SOLUTION",
+   "name": "Dextrose",
+   "product_ndc": "17271-720"
+  },
+  {
+   "dosage_form": "INJECTION, SOLUTION",
+   "name": "Ketorolac Tromethamine",
+   "product_ndc": "25021-700"
+  },
+  {
+   "dosage_form": "CAPSULE",
+   "name": "Atomoxetine",
+   "product_ndc": "31722-714"
+  },
+  {
+   "dosage_form": "INJECTION, POWDER, LYOPHILIZED, FOR SOLUTION",
+   "name": "Mycophenolate Mofetil",
+   "product_ndc": "42023-172"
+  },
+  {
+   "dosage_form": "TABLET",
+   "name": "Lisinopril",
+   "product_ndc": "42708-154"
+  },
+  {
+   "dosage_form": "TABLET",
+   "name": "LISINOPRIL",
+   "product_ndc": "43547-354"
+  },
+  {
+   "dosage_form": "INJECTION",
+   "name": "CHLORPROMAZINE HCI",
+   "product_ndc": "43598-141"
+  },
+  {
+   "dosage_form": "INJECTION",
+   "name": "Sodium Chloride",
+   "product_ndc": "46163-300"
+  },
+  {
+   "dosage_form": "CAPSULE",
+   "name": "DOFETILIDE",
+   "product_ndc": "47335-063"
+  },
+  {
+   "dosage_form": "TABLET, EXTENDED RELEASE",
+   "name": "Hydrocodone Bitartrate",
+   "product_ndc": "47781-393"
+  },
+  {
+   "dosage_form": "TABLET",
+   "name": "levothyroxine sodium",
+   "product_ndc": "47781-640"
+  },
+  {
+   "dosage_form": "TABLET, EXTENDED RELEASE",
+   "name": "METFORMIN HYDROCHLORIDE EXTENDED RELEASE",
+   "product_ndc": "49483-623"
+  },
+  {
+   "dosage_form": "TABLET, FILM COATED",
+   "name": "CHLORPROMAZINE HYDROCHLORIDE",
+   "product_ndc": "50268-162"
+  },
+  {
+   "dosage_form": "TABLET, FILM COATED",
+   "name": "CHLORPROMAZINE HYDROCHLORIDE",
+   "product_ndc": "50268-165"
+  },
+  {
+   "dosage_form": "TABLET, EXTENDED RELEASE",
+   "name": "Etodolac",
+   "product_ndc": "51672-4052"
+  },
+  {
+   "dosage_form": "TABLET",
+   "name": "Lamotrigine",
+   "product_ndc": "51672-4130"
+  },
+  {
+   "dosage_form": "INJECTION, SOLUTION",
+   "name": "Levetiracetam",
+   "product_ndc": "55150-177"
+  },
+  {
+   "dosage_form": "INJECTION, POWDER, LYOPHILIZED, FOR SOLUTION",
+   "name": "Esomeprazole Sodium",
+   "product_ndc": "55150-185"
+  },
+  {
+   "dosage_form": "INJECTION, SOLUTION",
+   "name": "Tranexamic Acid",
+   "product_ndc": "55150-188"
+  },
+  {
+   "dosage_form": "INJECTION, POWDER, LYOPHILIZED, FOR SOLUTION",
+   "name": "Vancomycin Hydrochloride",
+   "product_ndc": "55150-206"
+  },
+  {
+   "dosage_form": "INJECTION, POWDER, LYOPHILIZED, FOR SOLUTION",
+   "name": "BIVALIRUDIN",
+   "product_ndc": "55150-210"
+  },
+  {
+   "dosage_form": "INJECTION",
+   "name": "PARICALCITOL",
+   "product_ndc": "55150-212"
+  },
+  {
+   "dosage_form": "INJECTION, SOLUTION",
+   "name": "ETOMIDATE",
+   "product_ndc": "55150-222"
+  },
+  {
+   "dosage_form": "INJECTION, SOLUTION",
+   "name": "FONDAPARINUX SODIUM",
+   "product_ndc": "55150-231"
+  },
+  {
+   "dosage_form": "INJECTION, SOLUTION",
+   "name": "DEXAMETHASONE SODIUM PHOSPHATE",
+   "product_ndc": "55150-238"
+  },
+  {
+   "dosage_form": "INJECTION, SOLUTION",
+   "name": "Levetiracetam",
+   "product_ndc": "55150-246"
+  },
+  {
+   "dosage_form": "INJECTION",
+   "name": "CHLORPROMAZINE HYDROCHLORIDE",
+   "product_ndc": "55150-318"
+  },
+  {
+   "dosage_form": "INJECTION, SOLUTION",
+   "name": "METHOTREXATE",
+   "product_ndc": "55150-511"
+  },
+  {
+   "dosage_form": "INJECTION, SOLUTION",
+   "name": "Sodium Chloride",
+   "product_ndc": "55154-0126"
+  },
+  {
+   "dosage_form": "INJECTION",
+   "name": "Enoxaparin Sodium",
+   "product_ndc": "55154-3541"
+  },
+  {
+   "dosage_form": "TABLET",
+   "name": "Metformin Hydrochloride",
+   "product_ndc": "55154-4172"
+  },
+  {
+   "dosage_form": "INJECTION",
+   "name": "Hydralazine Hydrochloride",
+   "product_ndc": "55154-9587"
+  },
+  {
+   "dosage_form": "CAPSULE",
+   "name": "Lisdexamfetamine Dimesylate",
+   "product_ndc": "60505-4745"
+  },
+  {
+   "dosage_form": "TABLET, EXTENDED RELEASE",
+   "name": "Bupropion Hydrochloride XL",
+   "product_ndc": "60687-793"
+  },
+  {
+   "dosage_form": "TABLET, SUGAR COATED",
+   "name": "chlorpromazine hydrochloride",
+   "product_ndc": "62135-420"
+  },
+  {
+   "dosage_form": "INJECTION, POWDER, LYOPHILIZED, FOR SOLUTION",
+   "name": "Rifampin",
+   "product_ndc": "63323-351"
+  },
+  {
+   "dosage_form": "INJECTION, SOLUTION",
+   "name": "Flumazenil",
+   "product_ndc": "63323-424"
+  },
+  {
+   "dosage_form": "INJECTION, SOLUTION",
+   "name": "Hydromorphone Hydrochloride",
+   "product_ndc": "63323-854"
+  },
+  {
+   "dosage_form": "INJECTION",
+   "name": "Zoledronic Acid",
+   "product_ndc": "63323-961"
+  },
+  {
+   "dosage_form": "INJECTION, SOLUTION",
+   "name": "Plegridy",
+   "product_ndc": "64406-015"
+  },
+  {
+   "dosage_form": "CAPSULE",
+   "name": "Lisdexamfetamine Dimesylate",
+   "product_ndc": "64850-551"
+  },
+  {
+   "dosage_form": "INJECTION, SOLUTION",
+   "name": "Dextrose",
+   "product_ndc": "65219-460"
+  },
+  {
+   "dosage_form": "INJECTION, SOLUTION",
+   "name": "Dextrose",
+   "product_ndc": "65219-462"
+  },
+  {
+   "dosage_form": "TABLET",
+   "name": "Armodafinil",
+   "product_ndc": "65862-805"
+  },
+  {
+   "dosage_form": "TABLET",
+   "name": "Lisinopril",
+   "product_ndc": "68001-486"
+  },
+  {
+   "dosage_form": "INJECTION",
+   "name": "Enoxaparin Sodium",
+   "product_ndc": "68001-635"
+  },
+  {
+   "dosage_form": "TABLET",
+   "name": "levothyroxine sodium",
+   "product_ndc": "68071-5227"
+  },
+  {
+   "dosage_form": "TABLET, FILM COATED",
+   "name": "Nabumetone",
+   "product_ndc": "68180-141"
+  },
+  {
+   "dosage_form": "TABLET",
+   "name": "Quinapril",
+   "product_ndc": "68180-558"
+  },
+  {
+   "dosage_form": "CAPSULE",
+   "name": "Oseltamivir phosphate",
+   "product_ndc": "68180-675"
+  },
+  {
+   "dosage_form": "TABLET, EXTENDED RELEASE",
+   "name": "ZOLPIDEM TARTRATE",
+   "product_ndc": "68180-780"
+  },
+  {
+   "dosage_form": "TABLET",
+   "name": "Promethazine Hydrochloride",
+   "product_ndc": "68382-040"
+  },
+  {
+   "dosage_form": "CAPSULE, EXTENDED RELEASE",
+   "name": "diltiazem hydrochloride",
+   "product_ndc": "68382-596"
+  },
+  {
+   "dosage_form": "CAPSULE",
+   "name": "atomoxetine",
+   "product_ndc": "68462-269"
+  },
+  {
+   "dosage_form": "CAPSULE",
+   "name": "atomoxetine",
+   "product_ndc": "68462-270"
+  },
+  {
+   "dosage_form": "GEL",
+   "name": "Estradiol",
+   "product_ndc": "69238-2448"
+  },
+  {
+   "dosage_form": "TABLET, FILM COATED",
+   "name": "Ibuprofen",
+   "product_ndc": "70518-0761"
+  },
+  {
+   "dosage_form": "TABLET, EXTENDED RELEASE",
+   "name": "Metformin hydrochloride ER",
+   "product_ndc": "71610-666"
+  },
+  {
+   "dosage_form": "TABLET, EXTENDED RELEASE",
+   "name": "Metformin hydrochloride",
+   "product_ndc": "72789-105"
+  }
+ ],
+ "recalls": [
+  {
+   "classification": "II",
+   "classified": "2015-07-14",
+   "firm": "Fresenius Kabi USA, LLC",
+   "initiated": "2015-06-04",
+   "product": "Rifampin for Injection, USP 600mg/vial in a 20mL vial, Rx only, Manufactured for Fresenius Kabi LLC 3 Corporate Drive, Lake Zurich, IL, 60047, by Fresenius Kabi",
+   "reason": "Failed Impurities/Degradation Specifications; out-of-specification for color, impurity, and degradation",
+   "recall_number": "D-1234-2015",
+   "terminated": "2016-05-19"
+  },
+  {
+   "classification": "II",
+   "classified": "2014-05-21",
+   "firm": "Zydus Pharmaceuticals USA Inc",
+   "initiated": "2014-05-08",
+   "product": "PROMETHAZINE HYDROCHLORIDE Tablets, USP, 25 mg, 100 Tablet Bottles, Rx Only. Manufactured by: Cadila Healthcared Ltd., India. Distributed by: Zydus Pharmaceutic",
+   "reason": "Presence of Foreign Tablets: Presence of atenolol 25 mg tablet mixed into promethazine 25 mg tablet bottles.",
+   "recall_number": "D-1342-2014",
+   "terminated": "2016-02-26"
+  },
+  {
+   "classification": "II",
+   "classified": "2017-03-28",
+   "firm": "Mylan Pharmaceuticals Inc.",
+   "initiated": "2017-03-20",
+   "product": "Atorvastatin Calcium Tablets, 10 mg*, packaged in a) 90-count bottles (NDC 0378-3950-77); b) 90-count bottles (NDC 0378-3950-09); c) 500-count bottles (NDC 0378",
+   "reason": "Microbial Contamination of Non-Sterile Products: potential of an elevated bioburden with identification of objectionable organisms.",
+   "recall_number": "D-0618-2017",
+   "terminated": "2018-01-26"
+  },
+  {
+   "classification": "II",
+   "classified": "2022-06-09",
+   "firm": "Mckesson Medical-Surgical Inc. Corporate Office",
+   "initiated": "2022-04-13",
+   "product": "Ofloxacin Otic Solution 0.3%, 5 mL bottle, Rx only, MFG: Amneal/Akyma Pharmaceuticals, NDC 69238-1615-3",
+   "reason": "cGMP deviations: Temperature abuse",
+   "recall_number": "D-1114-2022",
+   "terminated": "2023-11-30"
+  },
+  {
+   "classification": "II",
+   "classified": "2021-07-02",
+   "firm": "Alvogen, Inc",
+   "initiated": "2021-02-26",
+   "product": "Buprenorphine and Naloxone Sublingual Film 2mg/0.5mg, 30 pouches each containing 1 sublingual film, Distributed by: Alvogen, Inc. Pine Brook, NJ 07058 USA, NDC ",
+   "reason": "Subpotent drug: Out of specification for assay of naloxone and buprenorphine (low)",
+   "recall_number": "D-0649-2021",
+   "terminated": "2022-02-16"
+  },
+  {
+   "classification": "II",
+   "classified": "2023-09-07",
+   "firm": "AVKARE LLC",
+   "initiated": "2023-08-11",
+   "product": "Sodium Fluoride 1.1%, SODIUM FLUORIDE Prescription Dental Toothpaste, 5000 ppm Fluoride Plus Mild Cleaning System Spearmint NET WT. 1.8 OZ. (51g), Rx only, NDC ",
+   "reason": "Cases of Sodium Fluoride 1.1% Prescription Dental Toothpaste may contain cartons labeled as Capsaicin Cream 0.025% but contain correctly labeled tubes of Sodium Fluoride 1.1% Prescription Dental Toothpaste",
+   "recall_number": "D-1146-2023",
+   "terminated": "2024-04-29"
+  },
+  {
+   "classification": "II",
+   "classified": "2023-12-26",
+   "firm": "CARDINAL HEALTHCARE",
+   "initiated": "2022-01-26",
+   "product": "Doxycycline Capsules, USP 100 mg, 50 Capsules, Rx Only, Manufactured for: Lupin Pharmaceuticals, Inc., Baltimore, Maryland 21202 Unite States; Manufactured by: ",
+   "reason": "CGMP Deviations: Products were exposed to temperatures outside of the products labeled storage conditions.",
+   "recall_number": "D-0178-2024",
+   "terminated": "2024-09-29"
+  },
+  {
+   "classification": "II",
+   "classified": "2022-12-13",
+   "firm": "Atlantic Management Resources Ltd.",
+   "initiated": "2022-12-12",
+   "product": "ProSirona, A Homeopathic Formula, Calendula Oil packaged in 1/8 Fl. oz. (3.5 g) bottles, Dist. by: Endometriosis Assoc. Inc. (International), Mfg. by Claire Ell",
+   "reason": "cGMP Deviations",
+   "recall_number": "D-0083-2023",
+   "terminated": "2023-09-20"
+  },
+  {
+   "classification": "III",
+   "classified": "2019-04-25",
+   "firm": "LUPIN SOMERSET",
+   "initiated": "2019-04-10",
+   "product": "Morphine Sulfate Extended-Release Tablets, 60 mg, 100-count bottles, Rx Only, Manufactured by: Novel Laboratories, Inc. Somerset, NJ 08873 Manufactured for: Lup",
+   "reason": "Failed Impurities/Degradation Specifications",
+   "recall_number": "D-1245-2019",
+   "terminated": "2022-10-14"
+  },
+  {
+   "classification": "III",
+   "classified": "2019-09-11",
+   "firm": "Macleods Pharma Usa Inc",
+   "initiated": "2019-08-21",
+   "product": "Pramipexole Dihydrochloride Tablets 0.125 mg,90-count bottle, Rx Only, Manufactured for: Macleods Pharma USA, Inc. Plainsboro, NJ 08536, Manufactured by: Macleo",
+   "reason": "Subpotent Drug: Out of specification result during stability study in Pramipexole Dihydrochloride Tablets 0.125 mg",
+   "recall_number": "D-1851-2019",
+   "terminated": "2021-01-28"
+  },
+  {
+   "classification": "II",
+   "classified": "2014-02-28",
+   "firm": "Teva Pharmaceuticals USA",
+   "initiated": "2014-01-24",
+   "product": "Teva Dextroamphetamine Saccharate, Amphetamine Asparate, Dextroamphetamine Sulfate and Amphetamine Sulfate Tablets, CII, 10 mg (mixed salts) , 100 count-bottle,",
+   "reason": "CGMP Deviations: Dextroamphetamine Saccharate, Amphetamine Asparate, Dextroamphetamine Sulfate and Amphetamine Sulfate Tablets, CII, 10 mg were manufactured using unapproved material: the finished product was not properly quarantined as rejected due to inadequate cleaning of equipment.",
+   "recall_number": "D-1094-2014",
+   "terminated": "2014-10-08"
+  },
+  {
+   "classification": "II",
+   "classified": "2020-07-28",
+   "firm": "Lupin Pharmaceuticals Inc.",
+   "initiated": "2020-07-17",
+   "product": "Lisinopril Tablets USP, 10 mg, 1000 count bottles, Manufactured by: Lupin Limited, Nagpur INDIA, For BluePoint Laboratories NDC 68001-334-08",
+   "reason": "Presence of Foreign Tablets/Capsules: Lisinopril Tablets USP, 20mg found in a 1000 count bottle of Lisinopril Tablets USP, 10mg",
+   "recall_number": "D-1413-2020",
+   "terminated": "2021-08-26"
+  },
+  {
+   "classification": "III",
+   "classified": "2014-08-05",
+   "firm": "Wockhardt Usa Inc.",
+   "initiated": "2014-07-14",
+   "product": "buPROPion HCl Extended-Release Tablets, USP (SR), 100 mg, 500-count bottle, Rx Only, Manufactured by: Wockhardt Limited, Mumbai, India; Distributed by: Wockhard",
+   "reason": "Failed Impurities/Degradation Products: Out of specification levels of the impurity m-chlorobenzoic acid were observed.",
+   "recall_number": "D-1513-2014",
+   "terminated": "2015-01-12"
+  },
+  {
+   "classification": "II",
+   "classified": "2014-02-03",
+   "firm": "Actavis Inc",
+   "initiated": "2013-03-22",
+   "product": "Diclofenac Sodium and Misoprostol Delayed-Release Tablets, 75mg/0.2mg, Rx only, Manufactured by Watson Laboratories, Inc., Corona, CA 92880, NDC 0591-0398-60 (6",
+   "reason": "Failed Tablet/Capsule Specifications: Broken tablets",
+   "recall_number": "D-1060-2014",
+   "terminated": "2015-02-26"
+  },
+  {
+   "classification": "I",
+   "classified": "2013-07-19",
+   "firm": "Mobius Therapeutics LLC",
+   "initiated": "2013-01-03",
+   "product": "Mitosol (mitomycin for solution), 0.2 mg/vial, Kit for Ophthalmic Use (NDC 49771-002-01), 3 kits per box (NDC 49771-002-03), Rx only, Manufactured for: Mobius T",
+   "reason": "Non-Sterility: one or more components of the kit have been found to be contaminated with yeast.",
+   "recall_number": "D-809-2013",
+   "terminated": "2013-07-29"
+  },
+  {
+   "classification": "III",
+   "classified": "2018-03-14",
+   "firm": "Novel Laboratories, Inc.",
+   "initiated": "2018-03-05",
+   "product": "Lupin Hydrocodone Bitartrate and Homatropine Methylbromide Tablets, USP 5/1.5 mg Rx Only 30 Tablets Manufactured by: Novel Laboratories, Inc. Somerset, NJ 08873",
+   "reason": "Failed Impurities/Degradation Specifications",
+   "recall_number": "D-0599-2018",
+   "terminated": "2020-06-08"
+  },
+  {
+   "classification": "II",
+   "classified": "2013-08-06",
+   "firm": "Novartis Consumer Health",
+   "initiated": "2013-06-06",
+   "product": "Excedrin Migraine (Acetaminophen 250 mg, Aspirin (NSAID) 250 mg and Caffeine 65 mg), a) 2-count tablets packaged in pouches, Distributed by Novartis Consumer He",
+   "reason": "Defective container: products are packaged in pouches which may not have been fully sealed",
+   "recall_number": "D-844-2013",
+   "terminated": "2014-11-04"
+  },
+  {
+   "classification": "II",
+   "classified": "2012-08-10",
+   "firm": "Franck's Lab Inc., d.b.a. Franck's Compounding Lab",
+   "initiated": "2012-05-21",
+   "product": "TOBRAMYCIN 1.4% (14MG/ML) OPHTHALMIC 15 ML 3 ML 7 ML; TOBRAMYCIN SOLUTION** 0.3% OPHTHALMIC 30 MLS 5 MLS; TOBRAMYCIN SULFATE** (25X2ML) 80MG/2ML INJECTABLE 100 ",
+   "reason": "Lack of Assurance of Sterility: Franck's Lab Inc. initiated a recall of all Sterile Human Drugs distributed between 11/21/2011 and 05/21/2012. FDA environmental sampling revealed the presence of microorganisms and fungal growth in the clean room where sterile products were prepared.",
+   "recall_number": "D-1627-2012",
+   "terminated": "2014-08-15"
+  },
+  {
+   "classification": "I",
+   "classified": "2014-03-14",
+   "firm": "Baxter Healthcare Corp.",
+   "initiated": "2013-11-21",
+   "product": "5% Dextrose Injection, USP, 100 mL Single dose VIAFLEX plastic containers, Rx only, Baxter Healthcare Corporation, Deerfield, IL 60015 USA, Product code 2B0089,",
+   "reason": "Presence of Paticulate Matter; Baxter is issuing a voluntary recall for these IV solutions due to particulate matter found in the solution identified as polyester and cotton fibers, adhesive-like mixture, polyacetal particles, thermally degraded PVC, black polypropylene and human hair embedded in th",
+   "recall_number": "D-1162-2014",
+   "terminated": "2016-09-21"
+  },
+  {
+   "classification": "III",
+   "classified": "2019-10-01",
+   "firm": "Pfizer Inc.",
+   "initiated": "2019-09-12",
+   "product": "Zarontin (ethosuximide capsules, USP) 250 mg, 100-count bottle, Rx Onl,y Made in Netherlands Distributed by Parke-Davis Division of Pfizer In NY, NY 10017, NDC ",
+   "reason": "Labeling: Incorrect or Missing Lot and/or Exp Date. The expiry date on the product label is incorrect. The label states an expiry date of 09/2021 when it should be 09/2020.",
+   "recall_number": "D-0002-2020",
+   "terminated": "2023-04-10"
+  },
+  {
+   "classification": "II",
+   "classified": "2020-06-30",
+   "firm": "Aurobindo Pharma USA Inc.",
+   "initiated": "2020-06-12",
+   "product": "Clozapine Tablets USP tablet, 100mg, 500-count bottle, Rx only, Distributed by: Aurobindo Pharma USA, Inc. 279 Princeton-Hightstown Road East Windsor, NJ 08520,",
+   "reason": "Presence of foreign tablet: Consumer complaint of Clozapine Tablets 50mg being present in 500 count bottles of Clozapine Tablets USP 100mg.",
+   "recall_number": "D-1370-2020",
+   "terminated": "2022-12-21"
+  },
+  {
+   "classification": "II",
+   "classified": "2021-11-09",
+   "firm": "Golden State Medical Supply Inc.",
+   "initiated": "2021-10-14",
+   "product": "Ezetimibe and Simvastatin Tablets, 10 mg/40mg, a) 90 Tablets, b) 500 tablets, Rx only, Manufactured by Dr. Reddy's Laboratories LA LLC Shreveport, LA 71106 USA,",
+   "reason": "Failed Excipient Specifications and Presence of Foreign Tablets/Capsules; product manufactured using an excipient found to be OOS for conductivity and some Ezetimibe and Simvastatin Tablets, 10 mg/10 mg were found in the bottle",
+   "recall_number": "D-0227-2022",
+   "terminated": "2022-11-10"
+  },
+  {
+   "classification": "I",
+   "classified": "2014-10-10",
+   "firm": "Hospira Inc.",
+   "initiated": "2014-07-29",
+   "product": "Lidocaine HCl Injection, USP, 2%, 20 mg per mL, Preservative-Free, 5 mL Single-Dose Vial, Rx only, For Infiltration and Nerve Block including Epidural and Cauda",
+   "reason": "Presence of Particulate Matter: The product was discolored and contained visible particulates (iron oxide) in the solution and embedded in the glass vial.",
+   "recall_number": "D-0020-2015",
+   "terminated": "2017-03-17"
+  },
+  {
+   "classification": "II",
+   "classified": "2018-09-25",
+   "firm": "Noven Pharmaceuticals, Inc.",
+   "initiated": "2018-09-07",
+   "product": "Minivelle (estradiol transdermal system) Patches Delivers 0.1 mg/day, a) 2 count and b) 8 count boxes, Rx only, , Mfd. by: Noven Pharmaceuticals, Inc. Miami, Fl",
+   "reason": "Defective Delivery System: out of specification results for shear, an attribute related to the adhesive properties of the transdermal patches.",
+   "recall_number": "D-1207-2018",
+   "terminated": "2020-09-09"
+  },
+  {
+   "classification": "II",
+   "classified": "2023-08-29",
+   "firm": "Baxter Healthcare Corporation",
+   "initiated": "2023-08-11",
+   "product": "Dianeal PD-2 Peritonial Dialysis Solution with 1.5% Dextrose, 5000 mL AMBU-FLEX ll Container with yellow pull ring, Rx Only, Baxter Healthcare Corporation, Deer",
+   "reason": "Lack of Assurance of Sterility: Potential presence of leaks originating from the Luer component.",
+   "recall_number": "D-1141-2023",
+   "terminated": "2024-07-16"
+  },
+  {
+   "classification": "II",
+   "classified": "2015-09-15",
+   "firm": "The Compounding Pharmacy of America",
+   "initiated": "2015-06-02",
+   "product": "HCG 1,100 IU/ml Injection, Multi-Dose Vial, Sterile, Refrigerate The Compounding Pharmacy of America, Knoxville, TN",
+   "reason": "Lack of Assurance of Sterility; FDA inspection identified GMP violations potentially impacting product quality and sterility",
+   "recall_number": "D-1519-2015",
+   "terminated": "2016-02-10"
+  },
+  {
+   "classification": "II",
+   "classified": "2018-05-03",
+   "firm": "AuroMedics Pharma LLC",
+   "initiated": "2018-03-27",
+   "product": "Levofloxacin in 5% Dextrose Injection, 750 mg Levofloxacin (5 mg/mL) in 150 mL of 5% Dextrose, For Intravenous Infusion, Rx only, Manufactured By: Aurobindo Pha",
+   "reason": "Lack of Assurance of Sterility; confirmed customer report of a leaking bags and mold found between the outer bag and the overwrap",
+   "recall_number": "D-0709-2018",
+   "terminated": "2022-02-18"
+  },
+  {
+   "classification": "III",
+   "classified": "2017-05-18",
+   "firm": "Taro Pharmaceuticals U.S.A., Inc.",
+   "initiated": "2017-03-17",
+   "product": "Fluocinonide Cream UPS, 0.05% (Emulsified Base), packaged in 60 g tube, Rx only, Mfd. by: Taro Pharmaceuticals Inc., Brampton, Ontario, Canada, Dist. by Taro Ph",
+   "reason": "Cross contamination with other products: Certain lots of Fluocinonide Cream were found to be contaminated with a small quantity of hydrocortisone-17-valerate.",
+   "recall_number": "D-0790-2017",
+   "terminated": "2021-08-24"
+  },
+  {
+   "classification": "II",
+   "classified": "2018-05-14",
+   "firm": "Sanofi-Aventis U.S. LLC",
+   "initiated": "2018-04-27",
+   "product": "Docetaxel injection concentrate, 20 mg/mL, 1 mL vial, Rx only, Winthrop U.S. a business of Sanofi-Aventis U.S. LLC., NDC 0955-1020-01",
+   "reason": "Superpotent drug: over-concentrated vials of Docetaxel injection concentrate 20 mg/mL may have been distributed.",
+   "recall_number": "D-0804-2018",
+   "terminated": "2021-01-20"
+  },
+  {
+   "classification": "I",
+   "classified": "2022-02-23",
+   "firm": "Je Dois Lavoir LLC",
+   "initiated": "2021-08-02",
+   "product": "365 SKINNY High Intensity Capsules, 600 mg, 30-count bottle, BODY BALANCE INTERNACIONAL",
+   "reason": "Marketed Without an Approved NDA/ANDA: FDA analysis found the product to be tainted with undeclared sibutramine, a previously approved drug that was withdrawn from the US market due to safety concerns.",
+   "recall_number": "D-0631-2022",
+   "terminated": "2023-05-02"
+  },
+  {
+   "classification": "II",
+   "classified": "2021-05-24",
+   "firm": "Cardinal Health Inc.",
+   "initiated": "2021-03-15",
+   "product": "NURTEC ODT (RIMEGEPANT) 75MG 8 BPK; NDC/UPC 72618-3000-2; RX; TABLETS FOR RAPID DISSOLUTION (NOT SUBLINGUAL)",
+   "reason": "CGMP Deviations: Intermittent exposure to temperature excursion during storage.",
+   "recall_number": "D-0451-2021",
+   "terminated": "2024-06-17"
+  },
+  {
+   "classification": "II",
+   "classified": "2022-06-08",
+   "firm": "Grato Holdings, Inc.",
+   "initiated": "2022-05-24",
+   "product": "Homeopathic EarAche Drops, 0.33 FL OZ (10 mL) bottles, Distributed by: RITE AID, 30 Hunter Lane, Camp Hill, PA 17011. NDC 11822-3644-3",
+   "reason": "Microbial contamination of non-sterile product.",
+   "recall_number": "D-0989-2022",
+   "terminated": "2023-06-08"
+  },
+  {
+   "classification": "II",
+   "classified": "2020-06-25",
+   "firm": "Marksans Pharma Limited",
+   "initiated": "2020-06-05",
+   "product": "Time-Cap Labs, Inc. Metformin Hydrochloride Extended-Release Tablets, USP 500 mg Rx Only 100 Tablets bottles, Manufactured for: Time-Cap Labs, Inc. 7 Michael Av",
+   "reason": "CGMP Deviations: FDA analysis detected N-Nitrosodimethylamine (NDMA) impurity above the acceptable intake level",
+   "recall_number": "D-1356-2020",
+   "terminated": "2023-09-07"
+  },
+  {
+   "classification": "III",
+   "classified": "2017-04-07",
+   "firm": "Citron Pharma Llc",
+   "initiated": "2017-02-24",
+   "product": "Penicillin V Potassium Tablets, USP 500 mg (800,000 units) 1000 count bottles, Rx Only, Distributed by: Citron Pharma LLC, East Brunswick, NJ --- NDC 57237-041-",
+   "reason": "Presence of Foreign Tablet/Capsule; Amoxicillin 500 mg was found in bottles of Penicillin V potassium 500 mg",
+   "recall_number": "D-0652-2017",
+   "terminated": "2019-09-09"
+  },
+  {
+   "classification": "II",
+   "classified": "2016-07-08",
+   "firm": "Medaus, Inc.",
+   "initiated": "2016-05-13",
+   "product": "M.I.C 25/50/50 W/PRES. (BENZYL ETOH 2%) METHIONINE 25MG;INOSITOL 50MG;CHOLINE CHL 50/MG/ML, In a) 5ML Vials and b) 10ML Vials, MEDAUS PHARMACY",
+   "reason": "Lack of Assurance of Sterility",
+   "recall_number": "D-1224-2016",
+   "terminated": "2017-06-16"
+  },
+  {
+   "classification": "II",
+   "classified": "2018-05-14",
+   "firm": "Prescript Pharmaceuticals, Inc.",
+   "initiated": "2018-04-24",
+   "product": "Acetaminophen 300 mg with Codeine Phosphate 30 mg tablets, USP, 20-count M-Pak containers, Rx Only. Mnfct for: Aurobindo Pharma USA, Inc., Dayton, NJ 08810. Mnf",
+   "reason": "Labeling: Not Elsewhere Classified: due to a labeled declaration of; Store at 15Â¿C to 30Â¿C (59Â¿F to 86Â¿F) which differs from the original manufacturer declaration of; Store at 20Â¿C to 25Â¿C (68Â¿F to 77Â¿F).",
+   "recall_number": "D-0806-2018",
+   "terminated": "2019-01-23"
+  },
+  {
+   "classification": "II",
+   "classified": "2017-08-03",
+   "firm": "Time-Cap Laboratories, Inc.",
+   "initiated": "2017-06-16",
+   "product": "Ibuprofen Tablets, USP 600 mg, 500-count bottle (Capsule Shaped), Rx only, Manufactured for: Time Cap Labs, Inc., 7 Michael Avenue Farmingdale, NJ 11735, USA, M",
+   "reason": "Presence of foreign tablets/capsules: Ibuprofen Tablets USP, 600 mg bottles were found to contain some Ibuprofen Tablets USP 800 mg.",
+   "recall_number": "D-1055-2017",
+   "terminated": "2020-05-29"
+  },
+  {
+   "classification": "III",
+   "classified": "2018-10-11",
+   "firm": "InvaGen Pharmaceuticals, Inc.",
+   "initiated": "2018-10-03",
+   "product": "Amlodipine Besylate USP 10 mg Tablets, 1000-count bottles, Rx Only, Manufactured by: Cipla Ltd., Verna Goa, India, Manufactured for: Cipla USA, Inc. 1560 Sawgra",
+   "reason": "Subpotent Drug: One lot of product does not meet the product specification for Assay test at 3 month long term stability condition.",
+   "recall_number": "D-0012-2019",
+   "terminated": "2021-07-13"
+  },
+  {
+   "classification": "III",
+   "classified": "2016-12-08",
+   "firm": "West-Ward Pharmaceuticals Corp.",
+   "initiated": "2016-11-17",
+   "product": "SODIUM FERRIC GLUCONATE COMPLEX IN SUCROSE INJECTION, 62.5mg elemental iron/5mL, 10 (5mL vials) per shelf pack, Rx only, Mfd: Hikma Farmaceutica (Portugal,) SA ",
+   "reason": "Subpotent Drug: Product has an an out of specification in iron assay analysis found during 18 month stability testing.",
+   "recall_number": "D-0172-2017",
+   "terminated": "2018-04-19"
+  },
+  {
+   "classification": "II",
+   "classified": "2014-01-20",
+   "firm": "Aidapak Services, LLC",
+   "initiated": "2013-07-02",
+   "product": "FLUCONAZOLE, Tablet, 200 mg, Rx only, Distributed by: AidaPak Service, LLC, NDC 00172541360.",
+   "reason": "Labeling: Label Mixup: FLUCONAZOLE, Tablet, 200 mg may have potentially been mislabeled as one of the following drugs: VALSARTAN, Tablet, 80 mg, NDC 00078035834, Pedigree: AD65475_10, EXP: 5/28/2014; FLUCONAZOLE, Tablet, 100 mg, NDC 68462010230, Pedigree: W003064, EXP: 6/12/2014.",
+   "recall_number": "D-871-2014",
+   "terminated": "2014-02-07"
+  },
+  {
+   "classification": "II",
+   "classified": "2023-12-26",
+   "firm": "Legacy Pharmaceutical Packaging LLC",
+   "initiated": "2023-12-11",
+   "product": "Sertraline Tablets, USP 100 mg, 30 tablets per bottle, Distributed by: Wal-Mart, Bentonville, AR 72716, Manufactured for: Cipla USA, Inc., Warren, NJ 07059, Pac",
+   "reason": "CGMP Deviations: Inadequate line clearance which may result in a potential comingling of product.",
+   "recall_number": "D-0205-2024",
+   "terminated": null
+  },
+  {
+   "classification": "II",
+   "classified": "2025-01-07",
+   "firm": "Eugia US LLC",
+   "initiated": "2024-12-27",
+   "product": "Progesterone Injection USP, 500mg per 10 mL (50mg/mL), 10 mL Multiple Dose Vial, Rx Only, Mfd. in India for: Eugia US LLC. E. Windsor NJ 08520 NDC # 55150-306-1",
+   "reason": "Presence of Particulate Matter: A market complaint was received of a glass piece in the vial.",
+   "recall_number": "D-0186-2025",
+   "terminated": null
+  },
+  {
+   "classification": "II",
+   "classified": "2026-09-28",
+   "firm": "Amneal Pharmaceuticals, LLC",
+   "initiated": "2026-09-08",
+   "product": "Estradiol Gel, 0.1%, 0.25 mg, 30-packets per carton, Rx only, Distributed by: Amneal Pharmaceuticals LLC, Bridgewater, NJ 08907, NDC 69238-2452-3.",
+   "reason": "Defective Container; packets were found to be either empty or partially full.",
+   "recall_number": "D-0873-2026",
+   "terminated": null
+  },
+  {
+   "classification": "II",
+   "classified": "2024-01-04",
+   "firm": "Seaway Pharma Inc.",
+   "initiated": "2023-12-28",
+   "product": "Quality Choice No Drip Extra Moisturizing Nasal Pump Mist Oxymetazoline hydrochloride 0.05%, 12 Hour Nasal Decongestant, 1 fl oz (30 mL) bottle, Distributed by ",
+   "reason": "CGMP Deviations: Firm reported possible microbial contamination in the purified water used in the manufacturing of the products. No contamination was found in the final products.",
+   "recall_number": "D-0216-2024",
+   "terminated": null
+  },
+  {
+   "classification": "II",
+   "classified": "2025-03-18",
+   "firm": "Amgen, Inc.",
+   "initiated": "2025-02-27",
+   "product": "Neupogen (filgrastim) For Injection, 300mcg/1 mL, 1 mL Single Dose Vials, Rx Only, For Subcutaneous or Intravenous Use Only, Sterile Solution - No Preservative,",
+   "reason": "Stability data does not support expiry: the products have the potential to be out of specification at the time of expiry of 36-months.",
+   "recall_number": "D-0285-2025",
+   "terminated": null
+  },
+  {
+   "classification": "I",
+   "classified": "2023-11-22",
+   "firm": "Exela Pharma Sciences LLC",
+   "initiated": "2023-10-18",
+   "product": "8.4% Sodium Bicarbonate Injection, USP, 50 mEq/50 mL (1mEq/mL), a) 20x50 mL Single Dose Vials (Vial NDC 51754-5001-1; Carton NDC 51754-5001-5) and b) 25x50 mL S",
+   "reason": "Presence of Particulate Matter: Silicone",
+   "recall_number": "D-0116-2024",
+   "terminated": null
+  },
+  {
+   "classification": "II",
+   "classified": "2024-07-02",
+   "firm": "Little Moon Essentials LLC",
+   "initiated": "2024-06-20",
+   "product": "Little Moon Essentials, Crampy Belly Rub (Camphor 1.1%), Packaged as a) 4 FL OZ (118ML) glass jar, UPC Code 6 73673 88260 2, NDC 70722-260-04; b) 2 FL OZ (59ML)",
+   "reason": "CGMP deviations",
+   "recall_number": "D-0572-2024",
+   "terminated": null
+  },
+  {
+   "classification": "II",
+   "classified": "2025-04-08",
+   "firm": "Glenmark Pharmaceuticals Inc., USA",
+   "initiated": "2025-03-13",
+   "product": "Pravastatin Sodium Tablets, USP, 80mg, a).90-count bottle (16714-570-01), b). 500-count bottle (NDC 16714-570-02), Rx Only, Mfd for: Northstar Rx LLC, Memphis, ",
+   "reason": "CGMP Deviations",
+   "recall_number": "D-0350-2025",
+   "terminated": null
+  },
+  {
+   "classification": "II",
+   "classified": "2026-07-23",
+   "firm": "Rohto-Mentholatum (Vietnam) Co., Ltd.",
+   "initiated": "2026-07-14",
+   "product": "Rohto Cooling Eye Drops Cool Relief (naphazoline hydrochloride 0.012%, polysorbate 80 0.2%), Sterile, 0.4 FL OZ (13 mL) each, Distributed by: The Mentholatum Co",
+   "reason": "Lack of Assurance of Sterility",
+   "recall_number": "D-0722-2026",
+   "terminated": null
+  },
+  {
+   "classification": "III",
+   "classified": "2024-05-21",
+   "firm": "Dr. Reddy's Laboratories, Inc.",
+   "initiated": "2024-05-01",
+   "product": "Sirolimus Tablets 1mg Tablets 100-count bottle, Rx Only, Distributed by: Dr. Reddy's Laboratories Inc., Princeton, NJ 08540, Made in India, NDC 55111-653-01",
+   "reason": "Failed Impurities/Degradation Specifications",
+   "recall_number": "D-0504-2024",
+   "terminated": null
+  },
+  {
+   "classification": "II",
+   "classified": "2018-12-14",
+   "firm": "Mylan Laboratories Limited, (Nashik FDF)",
+   "initiated": "2018-12-04",
+   "product": "Valsartan Tablets, USP 320 mg, 90-count bottles, Rx Only, Made in India, Manufactured for: Mylan Pharmaceuticals, Inc., Morgantown, WV 26505 U.S.A. NDC 0378-581",
+   "reason": "GCMP Deviations: FDA analysis confirmed presence of trace amounts of an impurity, N-nitrosodiethylamine (NDEA) found in the API used to manufacture the product.",
+   "recall_number": "D-0327-2019",
+   "terminated": null
+  },
+  {
+   "classification": "II",
+   "classified": "2026-03-02",
+   "firm": "ACME UNITED CORPORATION",
+   "initiated": "2026-01-20",
+   "product": "First Aid Only BZK Antiseptic Towelette (Benzalkonium Chloride 0.13%), 5x7, bulk, Acme United Corporation, 2280 Tanner Road, Rocky Mount, NC, 27801 Made in USA,",
+   "reason": "CGMP Deviations",
+   "recall_number": "D-0361-2026",
+   "terminated": null
+  },
+  {
+   "classification": "II",
+   "classified": "2026-04-10",
+   "firm": "Xiamen Kang Zhongyuan Biotechnology Co., Ltd.",
+   "initiated": "2026-03-20",
+   "product": "Discount Drug Mart Food Market, Cough Drops, Menthol -Cough Suppressant Anesthetic, 30-count bag, Distributed By: Drug Mart-Food Fair, Medina, Ohio 44256, Made ",
+   "reason": "This recall is being initiated following FDA's recommendation based on certain observations noted during an August 15, 2025, inspection of the manufacturing facility that may bear on product quality.",
+   "recall_number": "D-0460-2026",
+   "terminated": null
+  },
+  {
+   "classification": "II",
+   "classified": "2026-09-08",
+   "firm": "Teva Pharmaceuticals USA, Inc",
+   "initiated": "2026-08-24",
+   "product": "traZODone Hydrochloride Tablets, USP, 50 mg, Rx only, 100 Tablets, Manufactured in Croatia By: Pliva Hrvatska d.o.o, Zagreb, Croatia, Manufactured For: Teva Pha",
+   "reason": "Presence of Foreign Tablets/Capsules",
+   "recall_number": "D-0834-2026",
+   "terminated": null
+  },
+  {
+   "classification": "II",
+   "classified": "2026-09-21",
+   "firm": "Sterling Pharmaceutical Services LLC",
+   "initiated": "2026-08-20",
+   "product": "TRP The Relief Products* Gentle Eyes Lubricant Eye Drops, Carboxymethylcellulose sodium 0.5%, Sterile Eye Drops, 0.5 FL OZ (15 mL) bottles, Manufactured exclusi",
+   "reason": "Lack of Assurance of Sterility",
+   "recall_number": "D-0860-2026",
+   "terminated": null
+  }
+ ],
+ "sources": {
+  "labels": "DailyMed spls/{SETID}/history.json and getFile.cfm?type=zip&setid=&version=",
+  "organizations": "H2 alias data (names real, order and dates synthetic)",
+  "products": "fixtures/h8/reference.json",
+  "recalls": "openFDA drug enforcement (cached by the H6 ingest)"
+ }
+}

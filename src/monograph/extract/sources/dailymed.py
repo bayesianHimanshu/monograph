@@ -114,6 +114,11 @@ class DailyMedClient:
         data: dict[str, Any] = response.json()
         return data
 
+    def get_bytes(self, url: str, params: dict[str, str] | None = None) -> tuple[int, bytes]:
+        """One rate-limited GET (with the client's retries): the status code and the body."""
+        response = self._get(url, params)
+        return response.status_code, response.content
+
     def spl(self, set_id: str) -> bytes | None:
         """The SPL XML for a set ID, or None if DailyMed has no such document."""
         cached = self._cache.read(set_id)
