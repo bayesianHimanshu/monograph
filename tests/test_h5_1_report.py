@@ -13,7 +13,9 @@ H = "claude-haiku-5-5"
 TYPES = ("M1", "M2", "M3", "M4", "M5", "M6")
 
 
-def _run(arm: str, length: str, split: str, correct: dict[str, list[bool]], usd: str, run_id: str) -> list[dict]:
+def _run(
+    arm: str, length: str, split: str, correct: dict[str, list[bool]], usd: str, run_id: str
+) -> list[dict[str, Any]]:
     """One configuration's run lines: per type, one question per entry in `correct`."""
     out = []
     for t, hits in correct.items():
@@ -48,7 +50,7 @@ def _all(n_right: int, n: int = 10) -> dict[str, list[bool]]:
     return {t: [i < n_right for i in range(n)] for t in TYPES}
 
 
-def _records(c3_right: int = 10, c3_ingest: str = "0.10", c0_usd: str = "0.10") -> list[dict]:
+def _records(c3_right: int = 10, c3_ingest: str = "0.10", c0_usd: str = "0.10") -> list[dict[str, Any]]:
     """C0 at 10/10 per type on dev (all types at the ceiling except M3, at 9/10), and a test split."""
     dev_c0 = _all(10)
     dev_c0["M3"] = [*[True] * 9, False]
@@ -124,7 +126,7 @@ def test_render_has_every_section() -> None:
         "## Worked examples", "## What this means for the PoV",
     ):  # fmt: skip
         assert heading in text
-    assert "—" not in text
+    assert chr(0x2014) not in text
 
 
 def _script_and_session() -> tuple[Any, Any]:
