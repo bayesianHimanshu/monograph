@@ -78,6 +78,9 @@ point ("Today is Tuesday 2026-03-17, 10:05"). The history a question sees is eve
 Earlier questions and answers are not part of it, so one question's answer can never change another's context,
 and every arm answers every question from the same turns.
 
+> The world, sessions and lengths in this section are the first design (v1). The floor probe stopped it, and
+> "Redesign (v2)" below replaces them; v1 is kept as the record of what the first probe ran on.
+
 **Session scripts and lengths.** 12 session scripts (3 dev, 9 test, with a fixed seed and a committed split), each
 rendered at two lengths with the **same update turns at the same times** and different amounts of filler:
 
@@ -240,6 +243,9 @@ questions of the probe script.
 **C0 scored 1.00, above the 0.95 stop line, so H5 stopped here**, before the other arms were built. Long chat history
 alone answered every question type, corrections and late arrivals included.
 
+**Finding (first probe):** full history with prompt caching answered 24 of 24 questions at about 132K real tokens
+of history, in a world where every fact was stated explicitly, with its entity and its date, in its own turn.
+
 A second finding changes the lengths: the estimate of characters / 4 undercounts this text by about 1.8 times. The
 probe's last question was estimated at 73,119 tokens of history and actually used 131,980 input tokens (cache
 reads, cache writes and input together); across the probe the ratio is 1.79 to 1.84. Chemical names, identifiers
@@ -248,3 +254,81 @@ as rendered would be about 54K and 270K tokens. Any redesign has to measure leng
 
 Cost: USD 0.11 for 24 questions, one model call each; the prompt cache worked (2.10M cache-read tokens, 134K
 written, 96 uncached).
+
+## Redesign (v2), agreed 2026-11-29
+
+After the first probe, the redesign takes options 1 and 2 together and keeps M1 to M6, the arms, the metrics,
+the predictions and the verdict rules unchanged. It is written here before anything is generated. Every element
+is chosen to match how facts reach a long-running QA agent in real work, never because it trips a model.
+
+### The world: more entities, more change
+
+| | v1 | v2 | Why it is realistic |
+|---|---|---|---|
+| Session span | 40 working days | 60 working days (12 weeks) | A QA lead's open items span a quarter: batches go from manufacture to disposition over weeks. |
+| Labels, recalls, organizations | 2, 2, 1 | 3, 3, 2 | Regulatory affairs tracks several labels and the recalls touching the site's products at once. |
+| Batches | 3 | 8, each with 1 or 2 quality items (deviations, OOS investigations) | A site has several batches in review at a time, each with its own records. |
+| Status changes per batch | 2 to 5 | 5 to 12 | Real dispositions cycle: QA review, a hold while a deviation is investigated, back to review, a quarantine after an OOS result, release or rejection. |
+| Quality items | opened once, closed once | can be reopened after closure | QA rejects closure reports that lack a root cause; the item reopens. |
+
+### Corrections, including corrections of corrections
+
+Each script has at least 8 corrections:
+
+* retracted closures ("the note saying OOS-10234 was closed was wrong");
+* corrected statuses ("it was quarantined, not put on hold");
+* at least 2 **chained corrections**: a correction that is itself corrected later ("I was wrong again about B-40112:
+  it was on hold after all; the quarantine was B-40115"). In real work, corrections are written in a hurry and are
+  sometimes wrong themselves;
+* a corrected label contraindication count or recall classification, alternating across scripts.
+
+### Late-arriving facts
+
+Each script has at least 4 facts learned days after they became valid: a deviation found during batch record
+review, a status change made while the QMS export was not running, a recall classification reported weeks after
+FDA classified it, a reopened item noticed in the next weekly meeting.
+
+### Indirect references
+
+People refer back instead of restating ("the batch Tom mentioned Tuesday", "yesterday", "that recall"). Where an
+update turn has a unique antecedent, the renderer uses an indirect reference for about 40% of such turns:
+
+* **by who and when**: "the batch Tom mentioned on Tuesday", used only when exactly one entity of that type
+  appeared in that person's update turns that day, within the last 6 days (so the weekday is unambiguous);
+* **by recency**: "that recall", "the same batch", used only when the entity is the only one of its type in the
+  previous update turn, and that turn is one of the last 2 update turns;
+* **relative dates**: "today", "yesterday", "on Monday", "last Thursday" for valid dates within the 7 days before
+  the turn;
+* **corrections point back** by who and when ("what Lena wrote on Monday about the Lamotrigine batch was wrong").
+
+Every indirect reference resolves to exactly one entity and one date by construction. The gold is still the event
+stream, which holds the resolved facts, so the gold stays certain. Update turns read the same at both lengths.
+
+C3's extractor reads one turn at a time, and a real extractor resolving "the batch Tom mentioned Tuesday" would
+consult what it already knows. So C3's extraction prompt includes context from **its own log**: the entities
+recorded in the 7 days before the turn, with who told us and when (never the gold stream). C3-oracle needs none.
+
+### Lengths in real tokens
+
+All lengths are measured with the token-counting endpoint (`messages.count_tokens`, Haiku 5.5's tokenizer), never
+characters / 4:
+
+| Length | History at the last question (real tokens) |
+|---|---|
+| L1 | about 150K |
+| L2 | about 800K (within 700K to 900K) |
+| probe | at L1, about 150K |
+
+The renderer is calibrated per session and length: render with a filler budget, count the history at the last
+question with the endpoint, rescale the budget, and repeat until the count is within 3% of the target. The chosen
+filler budget and the measured count are written to the session manifest (`fixtures/h5/sessions.json`), so runs
+and tests render exactly that session without calling the API. Haiku 5.5's context window is 1M tokens. The filler
+pool is enlarged (more label sections and adverse event reports from the caches) so an L2 session repeats no filler.
+
+### The second probe, and what ends H5
+
+The probe is re-run once, on a new probe script built with this recipe, at L1, with C0 on Haiku (24 questions, 4
+per type). **If C0 scores 0.95 or more, H5 ends at the probe**, recorded as: long-context history handles this
+world. There is no second redesign. Under 0.95, the remaining arms are built as planned. P2 (cost per correct
+answer) stays prominent in the report: even where accuracy ties, C0's cost grows with the history and C3's should
+not.
