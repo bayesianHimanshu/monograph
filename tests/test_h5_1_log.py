@@ -20,7 +20,7 @@ from monograph.temporal.events import Script
 from monograph.temporal.ingest import header, populate_oracle
 from monograph.temporal.log import Fact, MemoryStore, Rows, TemporalLog, Told
 from monograph.temporal.query import View
-from monograph.temporal.tools import LogTools
+from monograph.temporal.tools import LogTools, reference_answer
 from monograph.tools.registry import ToolError
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -46,30 +46,6 @@ def _reader(log: TemporalLog) -> Callable[[], Rows]:
     return lambda: log.rows
 
 
-def _answer(tools: LogTools, q: dict[str, Any], script: Script) -> Any:
-    """What the tools say, in the question's form, asked the way an agent would."""
-    entity, attribute = str(q["entity"]), q["attribute"]
-    if q["form"] == "decision":
-        status = tools.current(entity, "status")["values"]
-        ok = bool(status) and status[0]["value"] == "qa_review"
-        for etype in ("deviation", "oos"):
-            for item in tools.current(entity_type=etype, attribute="batch", value=entity)["entities"]:
-                s = tools.current(item, "status")["values"]
-                ok = ok and not (s and s[0]["value"] == "open")
-        return "yes" if ok else "no"
-    if q["form"] == "values":
-        return [r["value"] for r in tools.changes_since(entity, attribute, str(q["asked"]))["changes"]]
-    if q["form"] == "provenance":
-        value = script.event(q["gold"]["event"]).value
-        told = tools.provenance(entity, attribute, value)["told"]
-        return [(r["told_by"], r["learned_on"]) for r in told]
-    if q.get("asked") and (q["type"] == "M2" or q.get("variant") == "as_of"):
-        row = tools.as_of(entity, attribute, str(q["asked"]))["value"]
-        return row["value"] if row else None
-    rows = tools.current(entity, attribute)["values"]
-    return rows[0]["value"] if rows else None
-
-
 def test_the_oracle_log_answers_every_question_with_its_gold() -> None:
     from monograph.temporal.events import canonical
 
@@ -79,7 +55,7 @@ def test_the_oracle_log_answers_every_question_with_its_gold() -> None:
         s = scripts[q["script"]]
         log = _oracle(s.id)
         tools = LogTools(_reader(log), datetime.fromisoformat(q["at"]))
-        got = _answer(tools, q, s)
+        got = reference_answer(tools, q, s)
         gold = q["gold"]
         if q["form"] == "decision":
             ok = got == gold["decision"]

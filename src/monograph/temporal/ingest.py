@@ -53,7 +53,15 @@ def populate_oracle(log: TemporalLog, script: Script, session: Session) -> int:
             continue
         ut = script.turns[t.update]
         facts = [
-            Fact(e.entity_type, e.entity, e.attribute, e.value, date.fromisoformat(e.valid_from), e.kind)
+            Fact(
+                e.entity_type,
+                e.entity,
+                e.attribute,
+                e.value,
+                date.fromisoformat(e.valid_from),
+                e.kind,
+                str(script.entities.get(e.entity, {}).get("name", "")),
+            )
             for e in (events[i] for i in ut.events)
         ]
         n += len(log.write(facts, Told(t.number, t.at, ut.source.name, ut.channel)))

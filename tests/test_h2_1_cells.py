@@ -24,7 +24,7 @@ from monograph.gen.artifacts import AGE_FILE, DDL_FILE
 from monograph.gen.ddl import child_table, column_name, table_name
 from monograph.graph.dataset import RECALLING_FIRM_PREFIX, Dataset, DatasetBuilder, _Orgs, recalling_firm_slug
 from monograph.tools.freeform import graph_schema_text, sql_schema_text
-from monograph.wiring import artifact_builder, build_spec, h2_excluded, h8_classes
+from monograph.wiring import artifact_builder, build_spec, cells_dropped, h2_excluded
 
 from .conftest import ROOT
 
@@ -33,7 +33,7 @@ from .conftest import ROOT
 def files() -> dict[str, str]:
     return {
         name: render()
-        for name, render in cell_renderers(build_spec(), check_pattern, h2_excluded(), h8_classes()).items()
+        for name, render in cell_renderers(build_spec(), check_pattern, h2_excluded(), cells_dropped()).items()
     }
 
 
@@ -90,7 +90,7 @@ def test_the_baseline_cell_is_h2(files: dict[str, str]) -> None:
     from monograph.gen.ddl import DdlGenerator, DdlProfile
 
     spec = build_spec()
-    h2 = replace(spec, classes=tuple(c for c in spec.classes if c.cls not in h8_classes()), _by_cls={})
+    h2 = replace(spec, classes=tuple(c for c in spec.classes if c.cls not in cells_dropped()), _by_cls={})
     assert _ddl(files, BASELINE) == DdlGenerator(h2, check_pattern, DdlProfile.DEFAULT).render()
     generated = ROOT / "generated"
     assert files[BASELINE.artifact(AGE_FILE)] == (generated / AGE_FILE).read_text(encoding="utf-8")

@@ -1510,6 +1510,122 @@ class AuditEvent(Entity):
     at: Annotated[AwareDatetime, OntProp("at", "at"), Field(description="When.")]
 
 
+# ---------------------------------------------------------------------------------------------------
+# H5.1: what C3's extractor reads from one session turn (docs/h5_1/PLAN.md, "C3 extraction"). Each assertion is
+# a fact about one entity's attribute, valid from a date, or a retraction of a fact stated earlier. Which
+# attributes an entity type has, and their vocabularies, are checked against the log (temporal/extract.py).
+# ---------------------------------------------------------------------------------------------------
+
+
+class TemporalEntityType(StrEnum):
+    """The kinds of entity whose facts change over an H5 session."""
+
+    __ont__ = OntEnum(name="TemporalEntityType", label="Temporal entity type")
+
+    LABEL = "label"
+    RECALL = "recall"
+    ORGANIZATION = "organization"
+    BATCH = "batch"
+    DEVIATION = "deviation"
+    OOS = "oos"
+
+
+class TemporalAttribute(StrEnum):
+    """The attributes an H5 assertion can state."""
+
+    __ont__ = OntEnum(name="TemporalAttribute", label="Temporal attribute")
+
+    VERSION = "version"
+    BOXED_WARNING = "boxed_warning"
+    CONTRAINDICATIONS = "contraindications"
+    STATUS = "status"
+    CLASSIFICATION = "classification"
+    NAME = "name"
+    BATCH = "batch"
+
+
+class AssertionKind(StrEnum):
+    """A statement of a fact, or the retraction of one stated earlier."""
+
+    __ont__ = OntEnum(name="AssertionKind", label="Assertion kind")
+
+    ASSERT = "assert"
+    RETRACT = "retract"
+
+
+_TEMPORAL_KEY = (
+    r"^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|D-[0-9]{3,4}-[0-9]{4}|[0-9]{4,5}"
+    r"|B-[0-9]{5}|DEV-[0-9]{5}|OOS-[0-9]{5})$"
+)
+
+
+class ExtractedAssertion(EmbeddedValue):
+    """One fact a turn states (or takes back): an entity's attribute has a value from a date."""
+
+    __ont__: ClassVar[OntClass] = OntClass(name="ExtractedAssertion", label="Extracted assertion")
+
+    kind: Annotated[
+        AssertionKind,
+        OntProp("assertionKind", "assertion kind"),
+        Field(description="assert: the turn states the fact; retract: the turn says an earlier statement was wrong."),
+    ]
+    entity_type: Annotated[
+        TemporalEntityType, OntProp("temporalEntityType", "entity type"), Field(description="The entity's type.")
+    ]
+    entity: Annotated[
+        SafeIdentifier,
+        OntProp("temporalEntity", "entity key"),
+        Field(
+            pattern=safe(_TEMPORAL_KEY),
+            description="The entity's key: a label's set ID, a recall number (D-1234-2021), a labeler code, a "
+            "batch number (B-12345), a deviation (DEV-12345) or an OOS investigation (OOS-12345).",
+        ),
+    ]
+    entity_name: Annotated[
+        SafeText | None,
+        OntProp("temporalEntityName", "entity name"),
+        Field(min_length=1, max_length=300, description="How the turn names the entity (a product, a firm)."),
+    ] = None
+    attribute: Annotated[
+        TemporalAttribute, OntProp("temporalAttribute", "attribute"), Field(description="The attribute stated.")
+    ]
+    value: Annotated[
+        SafeText,
+        OntProp("temporalValue", "value"),
+        Field(min_length=1, max_length=300, description="The value (for a retraction: the value taken back)."),
+    ]
+    valid_from: Annotated[
+        date,
+        OntProp("validFrom", "valid from"),
+        Field(description="The date the value became true in the world (for a retraction: the retracted fact's)."),
+    ]
+    told_by: Annotated[
+        SafeText,
+        OntProp("toldBy", "told by"),
+        Field(min_length=1, max_length=200, description="The person or system that stated it."),
+    ]
+
+
+class AssertionExtraction(Entity):
+    """What an extractor read from one session turn: possibly nothing."""
+
+    __ont__: ClassVar[OntClass] = OntClass(
+        name="AssertionExtraction", label="Assertion extraction", path="assertion-extraction", key=("turn",)
+    )
+
+    turn: Annotated[
+        int,
+        OntProp("extractedTurn", "turn"),
+        Derived(by="the session turn read"),
+        Field(ge=1, lt=1_000_000, description="The session turn read."),
+    ]
+    assertions: Annotated[
+        list[ExtractedAssertion],
+        OntProp("extractedAssertion", "extracted assertion"),
+        Field(max_length=50, description="The facts the turn states or takes back; empty if none."),
+    ] = []
+
+
 # Every class that is part of the ontology, bases first. Generators walk this tuple.
 MODELS: tuple[type[ModelBase], ...] = (
     Entity,
@@ -1542,4 +1658,6 @@ MODELS: tuple[type[ModelBase], ...] = (
     Signature,
     Comment,
     AuditEvent,
+    ExtractedAssertion,
+    AssertionExtraction,
 )

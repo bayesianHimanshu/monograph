@@ -8,11 +8,11 @@ The definitions are hand-written and the same for C3 and C3-oracle.
 from __future__ import annotations
 
 import json
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from datetime import date, datetime
 from typing import Any
 
-from monograph.temporal.events import ATTRIBUTES, ENTITY_TYPES, canonical, entity_type_of
+from monograph.temporal.events import ATTRIBUTES, ENTITY_TYPES, Script, canonical, entity_type_of
 from monograph.temporal.log import AssertionRow, Rows
 from monograph.temporal.query import View
 from monograph.tools.registry import ToolError
@@ -210,3 +210,28 @@ class LogTools:
         except ValueError as exc:
             raise ToolError(f"bad value for {tool}: {exc}") from exc
         return json.dumps(out, ensure_ascii=False)
+
+
+def reference_answer(tools: LogTools, q: Mapping[str, Any], script: Script) -> Any:
+    """What the tools say, in the question's form, asked the way an agent would (what tests compare with the
+    gold; C3-oracle's log must answer every question this way)."""
+    entity, attribute = str(q["entity"]), q["attribute"]
+    if q["form"] == "decision":
+        status = tools.current(entity, "status")["values"]
+        ok = bool(status) and status[0]["value"] == "qa_review"
+        for etype in ("deviation", "oos"):
+            for item in tools.current(entity_type=etype, attribute="batch", value=entity)["entities"]:
+                s = tools.current(item, "status")["values"]
+                ok = ok and not (s and s[0]["value"] == "open")
+        return "yes" if ok else "no"
+    if q["form"] == "values":
+        return [r["value"] for r in tools.changes_since(entity, attribute, str(q["asked"]))["changes"]]
+    if q["form"] == "provenance":
+        value = script.event(q["gold"]["event"]).value
+        told = tools.provenance(entity, attribute, value)["told"]
+        return [(r["told_by"], r["learned_on"]) for r in told]
+    if q.get("asked") and (q["type"] == "M2" or q.get("variant") == "as_of"):
+        row = tools.as_of(entity, attribute, str(q["asked"]))["value"]
+        return row["value"] if row else None
+    rows = tools.current(entity, attribute)["values"]
+    return rows[0]["value"] if rows else None

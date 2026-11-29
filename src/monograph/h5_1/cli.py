@@ -1,0 +1,215 @@
+"""`monograph h5_1 ...`: build, run, score, estimate, prereg (docs/h5_1/PLAN.md).
+
+The report is `monograph report h5_1`."""
+
+from __future__ import annotations
+
+import os
+from collections.abc import Callable
+from pathlib import Path
+from typing import TYPE_CHECKING, Annotated, Any
+
+import typer
+
+from monograph import wiring
+
+h5_1_app = typer.Typer(no_args_is_help=True, help="H5.1: the crossover where a temporal fact store pays.")
+Root = Annotated[Path, typer.Option("--root", help="Repository root.")]
+
+EXPERIMENT = "H5_1"
+RESPONSES = Path("data/h5_1/responses")
+BUDGET_FILE = Path("experiments/h5_1/budget.json")
+SPLITS = ("dev", "test")
+PG_DEFAULT = "postgresql://monograph:monograph@localhost:55432/monograph"
+
+if TYPE_CHECKING:
+    from monograph.h5.run import Config, MemoryFactory
+
+
+def configs() -> list[Config]:
+    from monograph.h5.run import HAIKU, SONNET, Config
+
+    out = [Config(HAIKU, a, length) for length in ("L1", "L2") for a in ("C0", "C1", "C3", "C3-oracle")]
+    return out + [Config(SONNET, a, "L2") for a in ("C0", "C3")]
+
+
+def admin_dsn() -> str:
+    return os.environ.get("MONOGRAPH_PG_DSN", PG_DEFAULT)
+
+
+def log_connection() -> Any:
+    """A connection to the H5.1 log database (created if missing; never dropped)."""
+    import psycopg
+
+    from monograph.ablation.load import with_database
+    from monograph.temporal.log import DATABASE
+
+    with psycopg.connect(admin_dsn(), autocommit=True) as c:
+        if not c.execute("SELECT 1 FROM pg_database WHERE datname = %s", [DATABASE]).fetchone():
+            c.execute(f'CREATE DATABASE "{DATABASE}"')
+    return psycopg.connect(with_database(admin_dsn(), DATABASE), autocommit=True)
+
+
+def extractor(root: Path, client: Any, model: str) -> Any:
+    import json
+
+    from monograph.core.instances import Instantiator
+    from monograph.core.vocab import Vocabulary
+    from monograph.extract.config import SETTINGS
+    from monograph.temporal.extract import Extractor, Prompts
+    from monograph.validate.shacl_side import ShaclValidator
+
+    spec = wiring.build_spec()
+    schema = json.loads((wiring.generated_dir(root) / wiring.H5_1_EXTRACTION_SCHEMA_FILE).read_text(encoding="utf-8"))
+    shacl = ShaclValidator(wiring.shapes_graph(root), wiring.mapper(spec, Vocabulary()))
+    return Extractor(client, model, SETTINGS, Prompts.build(schema), Instantiator(spec), shacl)
+
+
+def memory_factory(
+    arm: str, model: str, length: str, split: str, run_id: str, root: Path, llm: Any, connect: Callable[[], Any]
+) -> MemoryFactory:
+    """The memory each session of an arm gets. `llm` is the structured-output client (summaries, extraction);
+    `connect` opens a connection to the log database (one per session: sessions run in parallel)."""
+    from monograph.extract.config import SETTINGS
+
+    if arm == "C0":
+        from monograph.memory.c0 import FullHistory
+
+        return lambda script, session, questions: FullHistory(session, questions)
+    if arm == "C1":
+        from monograph.memory.c1 import RollingSummary
+
+        return lambda script, session, questions: RollingSummary(session, questions, llm, model, SETTINGS)
+    if arm in ("C3", "C3-oracle"):
+        from monograph.memory.c3 import LogMemory
+        from monograph.temporal.log import PostgresStore, TemporalLog
+
+        ext = extractor(root, llm, model) if arm == "C3" else None
+
+        def make(script: Any, session: Any, questions: Any) -> LogMemory:
+            log = TemporalLog(PostgresStore(connect()), f"{arm}/{model}/{length}/{split}/{script.id}/{run_id}")
+            return LogMemory(arm, script, session, questions, log, ext)
+
+        return make
+    raise typer.BadParameter(f"unknown arm {arm}")
+
+
+def _run(
+    root: Path, model: str, arm: str, length: str, split: str, workers: int, only: list[str] | None = None
+) -> list[dict[str, object]]:
+    import anthropic
+
+    from monograph.agent.llm import AnthropicToolClient, CachedToolClient, ToolResponseCache
+    from monograph.extract.llm import AnthropicClient, CachedClient, ResponseCache
+    from monograph.h5 import data
+    from monograph.h5.run import Config, run_config
+    from monograph.qa.run import Writer
+
+    config = Config(model, arm, length)
+    if config not in configs() or split not in SPLITS:
+        raise typer.BadParameter(f"{model} {arm} {length} {split} is not a pre-registered configuration")
+    clean = wiring.require_clean_tree(root) if split == "test" else None
+    if split == "test":
+        from monograph.h5_1 import pins
+
+        drift = pins.frozen_drift(root)
+        if drift:
+            typer.echo(f"refusing the test run: PREREG frozen files changed or missing: {drift}", err=True)
+            raise typer.Exit(1)
+    scripts = [s for s in data.scripts(root) if s.split == split and (not only or s.id in only)]
+    qs = [q for q in data.questions(root) if q["split"] == split and (not only or q["script"] in only)]
+    sessions = data.sessions(scripts, qs, data.filler(root), length, data.manifest(root))
+    writer = wiring.results_writer(root, EXPERIMENT, clean_commit=clean)
+    write = Writer(writer.write)
+    sdk = anthropic.Anthropic(max_retries=8)
+    network: Any = AnthropicToolClient(sdk)
+    structured: Any = AnthropicClient(sdk)
+    extra: dict[str, Any] = {
+        "questions_sha256": data.sha256_file(data.path(root, data.QUESTIONS)),
+        "stream_sha256": data.sha256_file(data.path(root, data.STREAM)),
+    }
+    guard = None
+    if split == "test":
+        from monograph.agent.budget import BudgetedClient, BudgetExceeded, open_guard
+        from monograph.h5_1.budget_llm import BudgetedLlmClient
+
+        try:
+            guard = open_guard(root / BUDGET_FILE, root / "results" / "h5_1", "h5_1", "test", write)
+        except BudgetExceeded as exc:
+            typer.echo(f"refusing the test run: {exc}", err=True)
+            raise typer.Exit(1) from exc
+        network = BudgetedClient(network, guard)
+        structured = BudgetedLlmClient(structured, guard)
+        extra["ledgered"] = True
+    client = CachedToolClient(network, ToolResponseCache(root / RESPONSES / "agent"))
+    llm = CachedClient(structured, ResponseCache(root / RESPONSES / "structured"))
+    factory = memory_factory(arm, model, length, split, writer.run_id, root, llm, log_connection)
+    totals = run_config(
+        config, split, scripts, sessions, qs, factory, client, write, workers, typer.echo, extra, "h5_1"
+    )
+    if guard is not None and guard.tripped:
+        typer.echo(
+            f"stopped at the approved cap: test spend USD {guard.spent:.2f} of USD {guard.cap.usd:.2f}", err=True
+        )
+    records = totals.records
+    correct = sum(bool(r["correct"]) for r in records)
+    typer.echo(
+        f"{model} {arm} {length} {split}: {len(records)} questions, {correct} correct, "
+        f"{client.network_calls + llm.network_calls} API calls, ingestion USD {totals.prepare_cost:.2f}"
+    )
+    return records
+
+
+@h5_1_app.command("build")
+def build_cmd(root: Root = Path()) -> None:
+    """Check what H5.1 reuses: every dev and test session renders as the manifest recorded at L1 and L2, the
+    gold-populated log answers every question with its gold, and the question types' answer balance."""
+    from collections import Counter
+
+    from monograph.h5 import data
+    from monograph.temporal.ingest import populate_oracle
+    from monograph.temporal.log import MemoryStore, TemporalLog
+
+    scripts = [s for s in data.scripts(root) if s.split in SPLITS]
+    qs = [q for q in data.questions(root) if q["split"] in SPLITS]
+    for length in ("L1", "L2"):
+        sessions = data.sessions(scripts, qs, data.filler(root), length, data.manifest(root))
+        typer.echo(f"{length}: {len(sessions)} sessions render as the manifest recorded")
+    for s in scripts:
+        log = TemporalLog(MemoryStore(), s.id)
+        sessions = data.sessions([s], qs, data.filler(root), "L1", data.manifest(root))
+        populate_oracle(log, s, sessions[s.id])
+        if log.dropped:
+            typer.echo(f"{s.id}: the stream's retractions do not all resolve: {log.dropped[:2]}", err=True)
+            raise typer.Exit(1)
+    typer.echo("the gold-populated logs resolve every retraction (tests check every answer)")
+    for split in SPLITS:
+        for t in ("M1", "M2", "M3", "M4", "M5", "M6"):
+            mine = [q for q in qs if q["split"] == split and q["type"] == t]
+            answers = Counter(str(q["gold"].get("value", q["gold"].get("decision", "-"))) for q in mine)
+            top = answers.most_common(1)[0] if answers else ("-", 0)
+            typer.echo(f"{split} {t}: {len(mine)} questions, most common answer {top[0]!r} x{top[1]}")
+
+
+@h5_1_app.command("run")
+def run_cmd(
+    arm: Annotated[str, typer.Option(help="C0, C1, C3 or C3-oracle")],
+    length: Annotated[str, typer.Option(help="L1 or L2")],
+    model: Annotated[str, typer.Option(help="claude-haiku-5-5 or claude-sonnet-5-5")],
+    split: Annotated[str, typer.Option(help="dev or test")] = "dev",
+    workers: Annotated[int, typer.Option(help="Sessions run concurrently.")] = 3,
+    only: Annotated[list[str] | None, typer.Option("--only", help="Only these scripts.")] = None,
+    root: Root = Path(),
+) -> None:
+    """Run one pre-registered configuration on one split (responses cached; results appended to results/h5_1)."""
+    _run(root, model, arm, length, split, workers, only)
+
+
+@h5_1_app.command("score")
+def score_cmd(split: Annotated[str, typer.Option(help="dev or test")] = "dev", root: Root = Path()) -> None:
+    """Accuracy per type and the cost per arm, length and model, from results/h5_1 alone."""
+    from monograph.h5_1.analysis import score_lines
+    from monograph.harness.results import read_results
+
+    for line in score_lines(read_results(root / "results" / "h5_1"), split):
+        typer.echo(line)

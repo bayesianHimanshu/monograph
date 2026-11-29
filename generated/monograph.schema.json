@@ -155,6 +155,46 @@
       "title": "AliasSource",
       "type": "string"
     },
+    "AssertionExtraction": {
+      "additionalProperties": false,
+      "description": "What an extractor read from one session turn: possibly nothing.",
+      "properties": {
+        "assertions": {
+          "default": [],
+          "description": "The facts the turn states or takes back; empty if none.",
+          "items": {
+            "$ref": "#/$defs/ExtractedAssertion"
+          },
+          "maxItems": 50,
+          "title": "Assertions",
+          "type": "array",
+          "x-rdf-property": "https://example.org/monograph/ontology#extractedAssertion"
+        },
+        "turn": {
+          "description": "The session turn read.",
+          "exclusiveMaximum": 1000000,
+          "minimum": 1,
+          "title": "Turn",
+          "type": "integer",
+          "x-rdf-property": "https://example.org/monograph/ontology#extractedTurn"
+        }
+      },
+      "required": [
+        "turn"
+      ],
+      "title": "AssertionExtraction",
+      "type": "object",
+      "x-rdf-class": "https://example.org/monograph/ontology#AssertionExtraction"
+    },
+    "AssertionKind": {
+      "description": "A statement of a fact, or the retraction of one stated earlier.",
+      "enum": [
+        "assert",
+        "retract"
+      ],
+      "title": "AssertionKind",
+      "type": "string"
+    },
     "AuditEvent": {
       "additionalProperties": false,
       "description": "One entry of the audit trail: who changed what, when, and through which tool (21 CFR 11.10(e)).",
@@ -1157,6 +1197,97 @@
       ],
       "title": "DrugRole",
       "type": "string"
+    },
+    "ExtractedAssertion": {
+      "additionalProperties": false,
+      "description": "One fact a turn states (or takes back): an entity's attribute has a value from a date.",
+      "properties": {
+        "attribute": {
+          "$ref": "#/$defs/TemporalAttribute",
+          "description": "The attribute stated.",
+          "x-rdf-property": "https://example.org/monograph/ontology#temporalAttribute"
+        },
+        "entity": {
+          "description": "The entity's key: a label's set ID, a recall number (D-1234-2021), a labeler code, a batch number (B-12345), a deviation (DEV-12345) or an OOS investigation (OOS-12345).",
+          "not": {
+            "pattern": "[\u0000-\u001f\u007f-\u009f]"
+          },
+          "pattern": "^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|D-[0-9]{3,4}-[0-9]{4}|[0-9]{4,5}|B-[0-9]{5}|DEV-[0-9]{5}|OOS-[0-9]{5})$",
+          "title": "Entity",
+          "type": "string",
+          "x-rdf-property": "https://example.org/monograph/ontology#temporalEntity"
+        },
+        "entity_name": {
+          "anyOf": [
+            {
+              "maxLength": 300,
+              "minLength": 1,
+              "not": {
+                "pattern": "[\u0000-\b\u000b-\f\u000e-\u001f\u007f-\u009f]"
+              },
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "How the turn names the entity (a product, a firm).",
+          "title": "Entity Name",
+          "x-rdf-property": "https://example.org/monograph/ontology#temporalEntityName"
+        },
+        "entity_type": {
+          "$ref": "#/$defs/TemporalEntityType",
+          "description": "The entity's type.",
+          "x-rdf-property": "https://example.org/monograph/ontology#temporalEntityType"
+        },
+        "kind": {
+          "$ref": "#/$defs/AssertionKind",
+          "description": "assert: the turn states the fact; retract: the turn says an earlier statement was wrong.",
+          "x-rdf-property": "https://example.org/monograph/ontology#assertionKind"
+        },
+        "told_by": {
+          "description": "The person or system that stated it.",
+          "maxLength": 200,
+          "minLength": 1,
+          "not": {
+            "pattern": "[\u0000-\b\u000b-\f\u000e-\u001f\u007f-\u009f]"
+          },
+          "title": "Told By",
+          "type": "string",
+          "x-rdf-property": "https://example.org/monograph/ontology#toldBy"
+        },
+        "valid_from": {
+          "description": "The date the value became true in the world (for a retraction: the retracted fact's).",
+          "format": "date",
+          "title": "Valid From",
+          "type": "string",
+          "x-rdf-property": "https://example.org/monograph/ontology#validFrom"
+        },
+        "value": {
+          "description": "The value (for a retraction: the value taken back).",
+          "maxLength": 300,
+          "minLength": 1,
+          "not": {
+            "pattern": "[\u0000-\b\u000b-\f\u000e-\u001f\u007f-\u009f]"
+          },
+          "title": "Value",
+          "type": "string",
+          "x-rdf-property": "https://example.org/monograph/ontology#temporalValue"
+        }
+      },
+      "required": [
+        "kind",
+        "entity_type",
+        "entity",
+        "attribute",
+        "value",
+        "valid_from",
+        "told_by"
+      ],
+      "title": "ExtractedAssertion",
+      "type": "object",
+      "x-rdf-class": "https://example.org/monograph/ontology#ExtractedAssertion"
     },
     "ExtractedIngredient": {
       "additionalProperties": false,
@@ -2572,6 +2703,33 @@
       "type": "object",
       "x-rdf-class": "https://example.org/monograph/ontology#Substance"
     },
+    "TemporalAttribute": {
+      "description": "The attributes an H5 assertion can state.",
+      "enum": [
+        "version",
+        "boxed_warning",
+        "contraindications",
+        "status",
+        "classification",
+        "name",
+        "batch"
+      ],
+      "title": "TemporalAttribute",
+      "type": "string"
+    },
+    "TemporalEntityType": {
+      "description": "The kinds of entity whose facts change over an H5 session.",
+      "enum": [
+        "label",
+        "recall",
+        "organization",
+        "batch",
+        "deviation",
+        "oos"
+      ],
+      "title": "TemporalEntityType",
+      "type": "string"
+    },
     "UcumUnit": {
       "description": "Unit of measure: the UCUM codes FDA accepts in SPL. \"1\" is the unit of presentation (per tablet,\nper capsule, ...).\n\nSource: https://www.fda.gov/industry/structured-product-labeling-resources/units-measure\n(content current as of 10/24/2024). 52 units.",
       "enum": [
@@ -2632,7 +2790,7 @@
       "type": "string"
     }
   },
-  "$id": "https://example.org/monograph/schema/2.3.0",
+  "$id": "https://example.org/monograph/schema/2.4.0",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "anyOf": [
     {
@@ -2685,8 +2843,11 @@
     },
     {
       "$ref": "#/$defs/AuditEvent"
+    },
+    {
+      "$ref": "#/$defs/AssertionExtraction"
     }
   ],
   "title": "MONOGRAPH drug product model",
-  "x-schema-version": "2.3.0"
+  "x-schema-version": "2.4.0"
 }

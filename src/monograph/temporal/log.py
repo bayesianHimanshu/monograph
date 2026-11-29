@@ -41,6 +41,7 @@ class Fact:
     value: str
     valid_from: date
     kind: Kind = "assert"
+    name: str = ""  # how the turn names the entity (a product, a firm), if it does
 
     @property
     def canonical(self) -> str | None:
@@ -73,6 +74,7 @@ class AssertionRow:
     channel: str
     turn: int
     round: int
+    name: str = ""
 
     def fact(self) -> tuple[str, str, str, date]:
         return (self.entity, self.attribute, self.canonical, self.valid_from)
@@ -171,6 +173,7 @@ class TemporalLog:
             channel=told.channel,
             turn=told.turn,
             round=told.round,
+            name=f.name,
         )
 
     def _assert(self, f: Fact, told: Told) -> AssertionRow | None:
@@ -276,6 +279,7 @@ CREATE TABLE IF NOT EXISTS h5_1.assertion (
     round integer NOT NULL,
     PRIMARY KEY (log, id)
 );
+ALTER TABLE h5_1.assertion ADD COLUMN IF NOT EXISTS name text NOT NULL DEFAULT '';
 CREATE TABLE IF NOT EXISTS h5_1.invalidation (
     log text NOT NULL,
     assertion integer NOT NULL,
@@ -339,7 +343,7 @@ class PostgresStore:
             cur = self._conn.cursor()
             if assertions:
                 cur.executemany(
-                    "INSERT INTO h5_1.assertion VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+                    "INSERT INTO h5_1.assertion VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
                     [
                         (
                             log,
@@ -356,6 +360,7 @@ class PostgresStore:
                             a.channel,
                             a.turn,
                             a.round,
+                            a.name,
                         )
                         for a in assertions
                     ],

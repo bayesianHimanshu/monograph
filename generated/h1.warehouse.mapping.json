@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "schema": "wh",
-  "source_schema_version": "2.3.0",
+  "source_schema_version": "2.4.0",
   "classes": [
     {
       "class": "Substance",

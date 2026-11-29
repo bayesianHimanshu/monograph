@@ -98,6 +98,7 @@ def run_config(
     workers: int = 4,
     log: Callable[[str], None] = print,
     extra: Mapping[str, Any] | None = None,
+    metric: str = METRIC,
 ) -> Totals:
     system = system_prompt(config.arm)
     versions = {"base": PROMPT_VERSIONS["base"], config.arm: PROMPT_VERSIONS[config.arm]}
@@ -118,7 +119,7 @@ def run_config(
         try:
             mem = memory(script, session, qs)
             for step in mem.prepare():
-                write(f"{METRIC}.prepare", float(step.get("cost_usd", 0)), {**common, "script": script.id, **step})
+                write(f"{metric}.prepare", float(step.get("cost_usd", 0)), {**common, "script": script.id, **step})
                 with totals.lock:
                     totals.prepare_cost += Decimal(str(step.get("cost_usd", "0")))
             for q in qs:
@@ -157,7 +158,7 @@ def run_config(
                 )
                 mem.annotate(record, q)
                 record.update(score(q, record.get("answer")))
-                write(f"{METRIC}.run", 1.0 if record["correct"] else 0.0, record)
+                write(f"{metric}.run", 1.0 if record["correct"] else 0.0, record)
                 with totals.lock:
                     totals.records.append(record)
                     n = len(totals.records)
@@ -172,11 +173,11 @@ def run_config(
                 first = not totals.stopped
                 totals.stopped = True
             if first:
-                write(f"{METRIC}.budget_stop", 0.0, {**common, "script": script.id, "reason": str(exc)})
+                write(f"{metric}.budget_stop", 0.0, {**common, "script": script.id, "reason": str(exc)})
                 log(f"{config.arm} {config.model} {split}: stopped at the spend cap: {exc}")
         except Exception as exc:  # an API or connection failure: logged, not scored, rerun later
             write(
-                f"{METRIC}.error",
+                f"{metric}.error",
                 0.0,
                 {**common, "script": script.id, "error": f"{type(exc).__name__}: {str(exc)[:500]}"},
             )

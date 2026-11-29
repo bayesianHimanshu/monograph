@@ -15,7 +15,7 @@ from monograph.agent.arms import Arm
 from monograph.tools.registry import ToolError
 
 ARMS: tuple[str, ...] = ("C0", "C1", "C2", "C3", "C3-oracle")
-PROMPT_VERSIONS: dict[str, str] = {"base": "v1", "C0": "v1", "C1": "v1", "C2": "v1", "C3": "v1", "C3-oracle": "v1"}
+PROMPT_VERSIONS: dict[str, str] = {"base": "v1", "C0": "v1", "C1": "v2", "C2": "v1", "C3": "v2", "C3-oracle": "v2"}
 # C3-oracle reads C3's addendum: the two arms differ only in how the log was populated.
 ADDENDUM_FILE: dict[str, str] = {"C0": "C0", "C1": "C1", "C2": "C2", "C3": "C3", "C3-oracle": "C3"}
 
