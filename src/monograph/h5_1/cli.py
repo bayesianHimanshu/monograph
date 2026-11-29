@@ -213,3 +213,63 @@ def score_cmd(split: Annotated[str, typer.Option(help="dev or test")] = "dev", r
 
     for line in score_lines(read_results(root / "results" / "h5_1"), split):
         typer.echo(line)
+
+
+SONNET_DEV_SCRIPTS = ("s01",)  # Sonnet's dev runs: one script at L2 (docs/h5_1/PLAN.md, "Models and budget")
+
+
+@h5_1_app.command("estimate")
+def estimate_cmd(split: Annotated[str, typer.Option(help="dev or test")] = "test", root: Root = Path()) -> None:
+    """The cost of every configuration on a split: measured from dev where dev has run it, else the prior."""
+    from decimal import Decimal
+
+    import anthropic
+
+    from monograph.h5 import data
+    from monograph.h5.run import SONNET
+    from monograph.h5_1 import cost, estimate
+    from monograph.harness.results import read_results
+    from monograph.sessions.length import AnthropicCounter
+
+    counter = AnthropicCounter(anthropic.Anthropic(max_retries=8), root / "data/h5/responses/token_counts")
+    results = root / "results" / "h5_1"
+    dev_runs = cost.sessions(cost.latest_runs(read_results(results), "dev")) if results.exists() else {}
+    all_scripts = data.scripts(root)
+    qs = [q for q in data.questions(root) if q["split"] == split]
+    total = Decimal(0)
+    by_model: dict[str, Decimal] = {}
+    for config in configs():
+        ids = [s.id for s in all_scripts if s.split == split]
+        if split == "dev" and config.model == SONNET:
+            ids = list(SONNET_DEV_SCRIPTS)
+        scripts = [s for s in all_scripts if s.id in ids]
+        mine = [q for q in qs if q["script"] in ids]
+        sessions = data.sessions(scripts, mine, data.filler(root), config.length, data.manifest(root))
+        key = (config.model, config.arm, config.length, "dev")
+        if split == "test" and key in dev_runs:
+            dev = dev_runs[key]
+            dev_scripts = [s for s in all_scripts if s.id in dev]
+            dev_qs = [q for q in data.questions(root) if q["script"] in dev]
+            dev_sessions = data.sessions(dev_scripts, dev_qs, data.filler(root), config.length, data.manifest(root))
+
+            def read(sess: Any, sq: list[dict[str, Any]]) -> int:
+                from datetime import datetime
+
+                last = max(datetime.fromisoformat(q["at"]) for q in sq)
+                return sum(t.at < last for t in sess.turns)
+
+            turns_read = {s: read(dev_sessions[s], [q for q in dev_qs if q["script"] == s]) for s in dev}
+            target = sum(read(sessions[s], [q for q in mine if q["script"] == s]) for s in sessions)
+            line = estimate.measured(config, dev, turns_read, target, len(mine), len(sessions))
+        else:
+            line = estimate.prior(config, sessions, mine, counter)
+        total += line.total
+        by_model[config.model] = by_model.get(config.model, Decimal(0)) + line.total
+        typer.echo(
+            f"{config.model} {config.arm} {config.length}: {line.sessions} sessions, {line.questions} questions,"
+            f" ingestion USD {line.ingestion:.2f} + questions USD {line.question_cost:.2f} = USD {line.total:.2f}"
+            f" ({line.basis})"
+        )
+    for model, usd in by_model.items():
+        typer.echo(f"{model}: USD {usd:.2f}")
+    typer.echo(f"{split} total: USD {total:.2f} ({counter.calls} token-counting calls)")
