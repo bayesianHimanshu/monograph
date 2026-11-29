@@ -74,7 +74,8 @@ def filler(root: Path) -> dict[str, Any]:
 
 
 def lengths_for(split: str) -> tuple[str, ...]:
-    return ("probe",) if split == "probe" else ("L1", "L2")
+    """The probe script's L2 session is for the exploratory L2 probe only (docs/h5/DEVIATIONS.md, 2026-11-29)."""
+    return ("probe", "L2") if split == "probe" else ("L1", "L2")
 
 
 def manifest(root: Path) -> dict[str, Any]:

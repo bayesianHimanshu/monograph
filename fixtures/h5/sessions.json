@@ -1,4 +1,15 @@
 {
+ "probe/L2": {
+  "calibration_rounds": 1,
+  "filler_chars": 1760000,
+  "history_chars_at_last_question": 1749359,
+  "sha256": "ea60e5d6d184dddc153824b83d10988b11298d5af6a9a35f46cb54a08dda75f9",
+  "target_tokens": 800000,
+  "token_count_model": "claude-haiku-5-5",
+  "tokens_at_last_question": 789817,
+  "turns": 1948,
+  "update_turns": 126
+ },
  "probe/probe": {
   "calibration_rounds": 2,
   "filler_chars": 302171,

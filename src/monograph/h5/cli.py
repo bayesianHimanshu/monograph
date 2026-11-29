@@ -107,22 +107,36 @@ def memory_factory(arm: str, model: str, length: str, root: Path, llm: object | 
 
 
 def _run(
-    root: Path, model: str, arm: str, length: str, split: str, workers: int, only: list[str] | None = None
+    root: Path,
+    model: str,
+    arm: str,
+    length: str,
+    split: str,
+    workers: int,
+    only: list[str] | None = None,
+    exploratory: bool = False,
 ) -> list[dict[str, object]]:
+    """One configuration on one split. A test run, and an exploratory run (outside the verdict, docs/h5/DEVIATIONS.md),
+    starts only from a clean tree and runs under its approved cap in experiments/h5/budget.json (phase `test` or
+    `exploratory`)."""
     from typing import Any
 
     import anthropic
 
     from monograph.agent.llm import AnthropicToolClient, CachedToolClient, ToolResponseCache
     from monograph.h5 import data
-    from monograph.h5.run import PROBE, Config, configs, run_config
+    from monograph.h5.run import EXPLORATORY_L2, PROBE, Config, configs, run_config
     from monograph.qa.run import Writer
 
     config = Config(model, arm, length)
-    allowed = [PROBE] if split == "probe" else configs()
+    if exploratory:
+        allowed = [EXPLORATORY_L2] if split == "probe" else []
+    else:
+        allowed = [PROBE] if split == "probe" else configs()
     if config not in allowed or split not in ("probe", "dev", "test"):
         raise typer.BadParameter(f"{model} {arm} {length} {split} is not a pre-registered configuration")
-    clean = wiring.require_clean_tree(root) if split == "test" else None
+    phase = "exploratory" if exploratory else ("test" if split == "test" else None)
+    clean = wiring.require_clean_tree(root) if phase else None
     if split == "test":
         from monograph.h5 import pins
 
@@ -141,14 +155,16 @@ def _run(
         "questions_sha256": data.sha256_file(data.path(root, data.QUESTIONS)),
         "stream_sha256": data.sha256_file(data.path(root, data.STREAM)),
     }
+    if exploratory:
+        extra["exploratory"] = True
     guard = None
-    if split == "test":
+    if phase:
         from monograph.agent.budget import BudgetedClient, BudgetExceeded, open_guard
 
         try:
-            guard = open_guard(root / BUDGET_FILE, root / "results" / "h5", "h5", "test", write)
+            guard = open_guard(root / BUDGET_FILE, root / "results" / "h5", "h5", phase, write)
         except BudgetExceeded as exc:
-            typer.echo(f"refusing the test run: {exc}", err=True)
+            typer.echo(f"refusing the {phase} run: {exc}", err=True)
             raise typer.Exit(1) from exc
         network = BudgetedClient(network, guard)
         extra["ledgered"] = True
@@ -169,7 +185,7 @@ def _run(
     )
     if guard is not None and guard.tripped:
         typer.echo(
-            f"stopped at the approved cap: test spend USD {guard.spent:.2f} of USD {guard.cap.usd:.2f}", err=True
+            f"stopped at the approved cap: {phase} spend USD {guard.spent:.2f} of USD {guard.cap.usd:.2f}", err=True
         )
     records = totals.records
     correct = sum(bool(r["correct"]) for r in records)
@@ -202,6 +218,37 @@ def probe_cmd(root: Root = Path()) -> None:
 
     records = _run(root, HAIKU, "C0", "probe", "probe", 1)
     for line in probe_lines(records):
+        typer.echo(line)
+
+
+@h5_app.command("probe-l2")
+def probe_l2_cmd(root: Root = Path()) -> None:
+    """Exploratory, outside the H5 verdict (docs/h5/DEVIATIONS.md, 2026-11-29): C0 with Haiku on the 24 probe
+    questions at L2, from a clean tree under the approved exploratory cap."""
+    from monograph.h5.run import HAIKU
+
+    records = _run(root, HAIKU, "C0", "L2", "probe", 1, exploratory=True)
+    for line in probe_lines(records)[:-1]:
+        typer.echo(line)
+    n = len(records)
+    typer.echo(f"C0 accuracy at L2 (exploratory): {sum(bool(r['correct']) for r in records)}/{n}")
+
+
+@h5_app.command("estimate-l2")
+def estimate_l2_cmd(root: Root = Path()) -> None:
+    """The exploratory L2 probe's cost, before it runs: each question's history measured with the token-counting
+    endpoint, priced at Haiku's long-context rate with C0's cache layout, and the same with no cache hits at all."""
+    import anthropic
+
+    from monograph.h5 import data
+    from monograph.h5.estimate import estimate
+    from monograph.sessions.length import AnthropicCounter
+
+    counter = AnthropicCounter(anthropic.Anthropic(max_retries=8), root / RESPONSES / "token_counts")
+    scripts = [s for s in data.scripts(root) if s.split == "probe"]
+    qs = [q for q in data.questions(root) if q["split"] == "probe"]
+    sessions = data.sessions(scripts, qs, data.filler(root), "L2", data.manifest(root))
+    for line in estimate(sessions[scripts[0].id], qs, counter):
         typer.echo(line)
 
 

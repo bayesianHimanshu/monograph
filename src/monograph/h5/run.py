@@ -55,6 +55,8 @@ def configs() -> list[Config]:
 
 
 PROBE = Config(HAIKU, "C0", "probe")
+# Outside the H5 verdict: the probe questions at L2, added after the rule ended H5 (docs/h5/DEVIATIONS.md).
+EXPLORATORY_L2 = Config(HAIKU, "C0", "L2")
 
 
 class Memory(Protocol):
