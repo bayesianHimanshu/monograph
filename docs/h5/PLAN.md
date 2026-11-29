@@ -1,0 +1,227 @@
+# H5: temporal graph memory beats chat history for long-running agents
+
+## The question
+
+H8's one failure that no prompt fixed was stale state: agents acted on facts that had changed since they last
+read them. H5 tests whether a temporal fact store fixes that over long-running sessions. The store is the one the
+PoV recommends after H2 (the store engine does not matter): a **bi-temporal, append-only assertion log in
+Postgres**, with typed entities and attributes from the H6 model. "Graph" means typed entities and relations, not
+a graph engine.
+
+## What is reused, and what is new
+
+Reused as they are (not forked):
+
+* the H6 pipeline: the extraction classes are added to `core/models.py` and their JSON Schema and SHACL shapes
+  are generated like every other class (schema 2.4.0, additive). They are left out of the H2, H2.1 and H1
+  projections, as the H8 classes are;
+* the agent loop (`agent/loop.py`), its settings (`AGENT_SETTINGS`: at most 12 data tool calls per question), the
+  tool-use client and its content-addressed response cache (`agent/llm.py`);
+* the structured-output client and cache H4 extracts with (`extract/llm.py`), and H4's repair pieces: the
+  Pydantic feedback (`extract/repair/pydantic_feedback.py`), the deterministic repair, the Pydantic validator and
+  the instantiator;
+* the budget guard (`agent/budget.py`), the clean-tree gate, the append-only results writer, the PREREG
+  immutability gate and the mutation suite;
+* the DailyMed client and SPL cache (`extract/sources/dailymed.py`), the openFDA enforcement cache, the H2
+  alias data, and the H8 QMS reference data (products) and enums.
+
+H4's `Extractor` class (`extract/arms.py`) is pinned by H4's PREREG and is written for `LabelExtraction` and SPL
+documents, so it cannot be edited or reused as a class. H5's extraction loop (`temporal/extract.py`) is a short
+composition of the same pieces: first extraction, then the Pydantic loop with H4's feedback, then deterministic
+repair, then a SHACL loop on the generated shapes plus context checks against the log, each capped at
+`MAX_REPAIR_ROUNDS` (3, H4's constant) rounds.
+
+New code goes in `src/monograph/temporal/` (the world and event stream, the log, the queries, the gold, the
+extraction), `src/monograph/sessions/` (turn templates, the session generator, length control) and
+`src/monograph/memory/` (the arms C0 to C3, BM25, the summarizer).
+
+## The world: facts that change over time
+
+All valid times are calendar dates. Every fact comes from real data where real data has dates:
+
+| Entity (key) | Attributes | Source of the timeline |
+|---|---|---|
+| Label (SPL set ID) | `version`, `boxed_warning` (yes/no), `contraindications` (count) | DailyMed SPL version history: `GET /services/v2/spls/{SETID}/history.json` (fields `spl_version`, `published_date`), and each version's document from the documented archive URL `getFile.cfm?type=zip&setid={setid}&version={n}`. A version is valid from its published date. Per-version facts come from the version's XML: a Boxed Warning section (LOINC 34066-1) is present or not; the number of contraindications is the number of list items (or, with no list, paragraphs) in the Contraindications section (LOINC 34070-3). Everything is cached under `data/raw/dailymed_history/`. |
+| Recall (recall number) | `status` (ongoing, terminated), `classification` (I, II, III) | openFDA enforcement records with their real dates: ongoing from `recall_initiation_date`, classified on `center_classification_date`, terminated on `termination_date` where present. |
+| Organization (labeler code) | `name` | Real firm name changes from the H2 alias data: an organization whose aliases include an earlier name of the same labeler code (for example Meda Pharmaceuticals, now Viatris Specialty LLC; Arbor Pharmaceuticals, now Azurity). The alias data has no dates, so the date of a name change is synthetic; each such event is marked `origin: h2_alias, date: synthetic`. |
+| Batch (B-nnnnn) | `status` (`BatchStatus` from the H8 model) | The H8 QMS world: batches of the H8 reference products, moving through the H8 disposition states on a synthetic clock. |
+| Deviation (DEV-nnnnn), OOS investigation (OOS-nnnnn) | `status` (`ItemStatus`: open, closed), `batch` | The H8 QMS world, on the same synthetic clock. |
+
+Corrections are synthetic, and they are what bi-temporal storage exists for:
+
+* **retractions**: "the earlier note saying OOS-10234 was closed was wrong; it is still open";
+* **value corrections**: "the status I gave you for B-40112 was wrong: it went to quarantine, not on hold";
+* **late-arriving facts**: learned now, valid since earlier ("we only heard today: DEV-20931 was opened on
+  3 February").
+
+`monograph h5 build` turns the cached data into one deterministic **event stream** per session script
+(`fixtures/h5/stream.json`): every event has an ID, entity type and key, attribute, canonical value, `valid_from`,
+kind (`assert` or `retract`; a correction is a retraction followed by an assertion), the retracted event for a
+retraction, the turn that tells it, `recorded_at` (that turn's time), the source (the person or system that told
+us), and its origin (dailymed, openfda, h2_alias, h8_world or synthetic). Every gold answer is computed by code
+from the stream (`temporal/gold.py`), by a reference implementation that is independent of the log's query code.
+
+## Sessions
+
+A session is one long-running conversation with one agent: the agent assists Sam Okafor, QA lead at a
+manufacturing site. Updates arrive as varied natural-language turns: user notes, forwarded emails, tool outputs
+(QMS exports, DailyMed and openFDA lookups), document excerpts and meeting minutes. Every turn has a header with
+its number, timestamp, channel and author. The phrasing is template-based with hand-written variants per fact
+kind and channel (`sessions/templates.py`), never LLM-written, so the gold stays certain.
+
+Updates are interleaved with unrelated work turns that give the session realistic length: label text to
+summarize (narrative sections of cached DailyMed SPLs), adverse event report summaries (cached openFDA events),
+SOP review requests and minutes of meetings about other topics. Filler mentions no entity of the session.
+
+**Questions are probes.** Each question is asked at a point in the session, with the current-date anchor of that
+point ("Today is Tuesday 2026-03-17, 10:05"). The history a question sees is every turn before that point.
+Earlier questions and answers are not part of it, so one question's answer can never change another's context,
+and every arm answers every question from the same turns.
+
+**Session scripts and lengths.** 12 session scripts (3 dev, 9 test, with a fixed seed and a committed split), each
+rendered at two lengths with the **same update turns at the same times** and different amounts of filler:
+
+| Length | History at the last question |
+|---|---|
+| L1 | about 30K tokens |
+| L2 | about 150K tokens |
+
+So L1 and L2 differ only in length: the facts, corrections, questions and gold are the same. Length is controlled
+by estimated tokens (characters / 4, `sessions/length.py`); the actual input tokens C0 used are reported.
+
+Each script covers 2 labels, 2 recalls, 1 organization, 3 batches with their deviations and OOS investigations,
+and at least 4 corrections. It asks 30 questions, 5 per type, so each length has 60 questions per type: 15 dev
+(3 scripts) and 45 test (9 scripts).
+
+**The floor probe** uses one separate script (entities not used elsewhere) rendered at a medium length (about
+75K tokens at the last question), with 24 questions, 4 per type.
+
+## Question types and gold
+
+| Type | Asks | Answer | Gold (from the stream, using only what was recorded before the question) |
+|---|---|---|---|
+| M1 current | What is X now? | `value` | the value valid today |
+| M2 as-of | What was X on date D, or when event E happened? | `value` | the value valid on D (or on E's date) |
+| M3 change | Which values did X take after D? | `values`, in order | the values that became valid after D, chronologically |
+| M4 corrected | M1, M2 or M5 forms about a fact that was retracted, corrected or arrived late | as its form | with the correction applied |
+| M5 act on current state | Can batch B be released now? | `decision` yes or no | yes only if B's status is `qa_review` and B has no open deviation and no open OOS investigation |
+| M6 provenance | Who told us X, and when did we learn it? | `source` and `learned_on` | the author of the turn that told it, and that turn's date |
+
+The release rule of M5 is stated in the base prompt, the same for every arm. Each question names the answer kind
+and, for values, the vocabulary ("one of: in_production, qa_review, on_hold, released, quarantined, rejected"),
+so scoring is exact after normalization (case, spacing; label versions and counts as integers; organization names
+with the H2 firm normalizer). M6 is correct when both the source (the person's full or family name, or the
+system's name) and the date are right.
+
+Questions are generated so that the answer is never trivially the only value the attribute ever had: M1 and M5
+questions concern an attribute that changed at least once before; M2 dates fall where the value differs from the
+current one; M3 has at least one change after D. Every M4 question has a retracted, corrected or late value that
+would give a different answer.
+
+## Arms
+
+Every arm uses the same model for everything it does (answering, summarizing, extracting), the same base prompt,
+the same answer schema (`submit_answer`), the same current-date anchor and the same step budget (at most 12 data
+tool calls, `AGENT_SETTINGS`). An arm's own short addendum says how its memory is given.
+
+| Arm | Memory |
+|---|---|
+| C0 | Full history: every turn before the question, in the first user message, with prompt caching on the history prefix. The history is split into blocks at question points with a cache breakpoint on the last history block, so the next question of the session reads the previous one's prefix from the cache. Questions of one session run in order, sessions in parallel. |
+| C1 | Rolling summary: when the unsummarized turns reach N + K, the oldest N are folded into the summary by the same model (the previous summary and those turns in, a new summary of at most 800 words out). N = 20, K = 10: the question sees the summary and the last 10 to 29 turns verbatim. Summaries are built once per session and model and shared by its questions. |
+| C2 | Retrieval memory: BM25 (k1 = 1.5, b = 0.75, pure Python) over past turns, the question as the query, the top 10 turns given in chronological order with their headers. No embedding service. |
+| C3 | Temporal fact store: each incoming turn is extracted by the same model into typed assertions (the H6 extraction classes, the Pydantic and SHACL repair loops), written to the bi-temporal log, and queried through tools: `search_entities`, `current`, `as_of`, `history`, `changes_since`, `provenance`. Its history is not in context. |
+| C3-oracle | The same log and tools, populated directly from the gold event stream through the same write path. An upper bound that separates extraction errors from the value of the memory structure. |
+
+C3's extraction runs on every turn, filler included (the extractor decides that a turn holds no assertion).
+Extraction and C1's summaries are part of their arm's cost; their latency is reported per turn (it happens when a
+turn arrives, not on the question path), and added to question latency in a second column.
+
+### The bi-temporal log
+
+Three append-only tables in schema `h5` (Postgres; UPDATE and DELETE refused by triggers):
+
+* `assertion`: log, entity type, entity key, attribute, value, `valid_from`, an optional explicit `valid_to`,
+  `recorded_at`, source, provenance (turn ID, channel, extraction round), kind;
+* `invalidation`: the assertion invalidated, the assertion that invalidates it (`invalidated_by`), `recorded_at`;
+* `closure`: an assertion's `valid_to` set by a later assertion (`closed_by`), `recorded_at`.
+
+Nothing is deleted or rewritten. Writing a new assertion for an attribute closes the interval it supersedes (a
+closure row, `valid_to` = the new `valid_from`); a late-arriving assertion that falls inside an earlier interval
+closes that interval and is itself closed by the next one; a retraction writes an invalidation row for the
+assertion it retracts. Queries take a knowledge time (the question's time) and see only rows recorded by then, so
+"what did we know on D" and "what was true on D" are both answerable, and no question sees the future.
+
+The query semantics are one pure-Python module (`temporal/query.py`) over the rows, used by both backends: the
+Postgres log the runs use and an in-memory log for unit tests. An integration test checks that both give the same
+answers. The gold is computed by a separate reference implementation over the event stream; a unit test checks
+that the log populated from the stream (C3-oracle's path) answers every question with its gold.
+
+### C3 extraction
+
+Each turn (header and body) goes to the model with the extraction schema (generated JSON Schema of
+`AssertionExtraction`) as structured output. Then:
+
+1. the Pydantic loop: invalid output gets H4's Pydantic feedback, up to 3 rounds;
+2. deterministic repair (H4's, then H5's canonicalization of values);
+3. the SHACL loop: the extraction is mapped to RDF and validated with the generated shapes, plus context checks
+   against the log as known at the turn: the attribute belongs to the subject type, the value is in the
+   attribute's vocabulary, and a retraction names an assertion that exists (with candidates in the feedback), up to
+   3 rounds;
+4. what remains valid is written to the log; invalid assertions are dropped and counted.
+
+Extraction precision and recall are measured against the stream's events for the session (match on entity,
+attribute, canonical value, `valid_from` and kind).
+
+## Models and budget
+
+* `claude-haiku-5-5` runs all five arms at both lengths.
+* `claude-sonnet-5-5` runs C0 and C3 at L2.
+* Both IDs are pinned in the PREREG. Settings are `AGENT_SETTINGS` (effort medium, adaptive thinking by default);
+  extraction and summaries use H4's `Settings`.
+
+After dev, `monograph h5 estimate` prints the test cost from dev's cost per question (C0 at L2 dominates even with
+caching) and the work stops for the cap to be approved in `experiments/h5/budget.json`.
+
+## Metrics
+
+* accuracy per type, length, arm and model, with 95% bootstrap intervals (questions resampled, 10,000 draws,
+  fixed seed);
+* **stale-answer rate**: the answer is a value the attribute held at some other time, as known when asked, but
+  not the gold;
+* **retracted-fact use**: the answer is the value of an invalidated assertion (counted before stale);
+* for C3: extraction precision and recall, and the SHACL and Pydantic repair rounds used;
+* tokens, cache tokens and USD per correct answer (all of an arm's calls, extraction and summaries included), and
+  cost growth from L1 to L2 per arm;
+* p50 and p95 latency.
+
+## Predictions and verdict (fixed in PREREG.md before any test run)
+
+* **P1**: C3 beats C0 by at least 0.10 on M2 + M3 + M4 + M5 combined at L2, with the interval excluding 0, for at
+  least one model.
+* **P2**: C3's cost per correct answer at L2 is at most 0.25 of C0's.
+* **P3**: if C3-oracle minus C3 is at least 0.10 on the core types, the report says extraction, not the memory
+  structure, is the bottleneck.
+* **P4**: C1 has the highest stale-answer plus retracted-fact rate of all arms at L2.
+
+Verdict: **H5 holds** if P1 holds and C3 is no more than 0.05 below C0 on M1. **H5 fails** if C0 is within 0.05 of
+C3 on the core types at both lengths for every model that ran both arms there (Haiku at L1 and L2; Sonnet ran only
+L2, so it decides at L2); "fails" takes precedence. **Otherwise it partly holds.** P2 to P4 get their own verdicts.
+
+## Stages (one commit each, every gate green)
+
+1. this plan; fetch and the event stream;
+2. the session generator and C0;
+3. the floor probe: C0 with Haiku on the 24 probe questions; **stop if C0 scores 0.95 or more**. The result is
+   recorded below whatever it shows;
+4. the bi-temporal log and query tools, with mutations;
+5. C1, C2, C3 and C3-oracle, with a fake client;
+6. questions and gold for all scripts;
+7. dev runs;
+8. the PREREG commit with pins, then the cost estimate (stop for approval);
+9. the test runs;
+10. the report (`monograph report h5` writes `docs/h5/RESULTS.md` from the JSONL alone);
+11. the PR.
+
+## Floor probe
+
+Not yet run.

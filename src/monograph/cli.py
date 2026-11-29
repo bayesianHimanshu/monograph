@@ -595,5 +595,9 @@ from monograph.h8.cli import h8_app  # noqa: E402
 
 app.add_typer(h8_app, name="h8")
 
+from monograph.h5.cli import h5_app  # noqa: E402
+
+app.add_typer(h5_app, name="h5")
+
 if __name__ == "__main__":  # after every sub-app is registered
     app()
