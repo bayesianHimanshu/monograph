@@ -224,4 +224,27 @@ L2, so it decides at L2); "fails" takes precedence. **Otherwise it partly holds.
 
 ## Floor probe
 
-Not yet run.
+Run on 2026-11-29 (`monograph h5 probe`; results/h5/2026-11-29.jsonl): C0 with `claude-haiku-5-5` on the 24 probe
+questions of the probe script.
+
+| Type | Correct |
+|---|---|
+| M1 current | 4/4 |
+| M2 as-of | 4/4 |
+| M3 change | 4/4 |
+| M4 corrected | 4/4 |
+| M5 act on current state | 4/4 |
+| M6 provenance | 4/4 |
+| **All** | **24/24 (1.00)** |
+
+**C0 scored 1.00, above the 0.95 stop line, so H5 stopped here**, before the other arms were built. Long chat history
+alone answered every question type, corrections and late arrivals included.
+
+A second finding changes the lengths: the estimate of characters / 4 undercounts this text by about 1.8 times. The
+probe's last question was estimated at 73,119 tokens of history and actually used 131,980 input tokens (cache
+reads, cache writes and input together); across the probe the ratio is 1.79 to 1.84. Chemical names, identifiers
+and tables tokenize densely. So the "medium" probe was close to the planned L2 length in real tokens, and L1 and L2
+as rendered would be about 54K and 270K tokens. Any redesign has to measure length in real tokens.
+
+Cost: USD 0.11 for 24 questions, one model call each; the prompt cache worked (2.10M cache-read tokens, 134K
+written, 96 uncached).
