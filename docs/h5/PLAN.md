@@ -332,3 +332,43 @@ per type). **If C0 scores 0.95 or more, H5 ends at the probe**, recorded as: lon
 world. There is no second redesign. Under 0.95, the remaining arms are built as planned. P2 (cost per correct
 answer) stays prominent in the report: even where accuracy ties, C0's cost grows with the history and C3's should
 not.
+
+## Second floor probe (v2), and the end of H5
+
+Run on 2026-11-29 at commit 01a9155 (`monograph h5 probe`; results/h5/2026-11-29.jsonl, run e396d5db1190): C0 with
+`claude-haiku-5-5` on the 24 questions of the v2 probe script, at L1. The history at the last question was 149,712
+tokens by the token-counting endpoint (151,261 prompt tokens in the request, system prompt and tools included).
+
+| Type | Correct |
+|---|---|
+| M1 current | 4/4 |
+| M2 as-of | 4/4 |
+| M3 change | 4/4 |
+| M4 corrected | 4/4 |
+| M5 act on current state | 4/4 |
+| M6 provenance | 4/4 |
+| **All** | **24/24 (1.00)** |
+
+The v2 world is the one the recipe above describes: 30 entities, 126 update turns, 9 corrections (2 of them
+corrections of a correction), 4 late arrivals, and indirect references in the turns. Cost: USD 0.19 for 24
+questions, one model call each, with the prompt cache reading 2.56M tokens and writing 153K; latency p50 3.0 s,
+p95 6.1 s.
+
+**C0 scored 0.95 or more again, so H5 ends at the probe, as agreed before it ran.** There is no second redesign;
+C1, C2, C3, C3-oracle, the log and the PREREG were not built, and no dev or test run was made.
+
+**Finding: long-context history handles this world.** Full chat history with prompt caching, on the smallest
+current model, answered every question type correctly at about 132K tokens when every fact was explicit and dated
+(the first probe), and again at about 150K tokens with many more entities and changes, corrections of
+corrections, late arrivals and indirect references (the second probe). For questions like these, at these lengths,
+a temporal fact store is not needed for accuracy.
+
+What the probes do not settle:
+
+* **Cost (P2).** The case for a fact store does not rest on accuracy alone. C0's cost per question grows with the
+  history: here USD 0.0078 per question at about 150K tokens, all of it on Haiku's long-context rate card, and the
+  prompt cache is what keeps it that low. A store's query cost should stay flat as history grows. The probes did
+  not measure the store, so this stays a hypothesis.
+* **Lengths beyond these.** L2 (about 800K tokens) was built and calibrated but never probed; the agreed rule
+  ends H5 at the L1 probe.
+* **24 questions.** 24 of 24 puts the 95% lower bound on C0's accuracy at about 0.86.
