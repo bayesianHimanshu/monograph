@@ -1,10 +1,12 @@
 """Render a script into a session at one length: its update turns, filler turns between them, and the history each
 question sees.
 
-Lengths (docs/h5/PLAN.md): the history at a script's last question is about `TARGET_TOKENS[length]` tokens,
-estimated as characters / 4 (`length.estimate_tokens`). The update turns are the same at every length, at the same
-times; only the filler differs. Filler is spread evenly over the gaps between update turns up to the last question,
-at times inside each gap, and never mentions an entity of the session.
+Lengths (docs/h5/PLAN.md, "Redesign (v2)"): a rendering takes a filler budget in characters; `sessions/length.py`
+calibrates that budget per script and length until the history at the last question, counted with the
+token-counting endpoint, is within 3% of the target, and the session manifest records the budget and the count.
+The update turns are the same at every length, at the same times; only the filler differs. Filler is spread
+evenly over the gaps between update turns up to the last question, at working-hour times inside each gap, is
+never repeated within a session, and never mentions an entity of the session.
 """
 
 from __future__ import annotations
@@ -18,8 +20,7 @@ from dataclasses import dataclass
 from datetime import datetime, time, timedelta
 from typing import Any
 
-from monograph.sessions.length import TARGET_TOKENS, estimate_tokens
-from monograph.sessions.templates import filler_turn, render_update
+from monograph.sessions.templates import Referrer, filler_turn, render_update
 from monograph.temporal.events import Script
 
 GENERIC_SHARE = 0.15  # filler turns that are work requests or unrelated minutes rather than pooled text
@@ -119,20 +120,20 @@ def render(
     questions: Sequence[Mapping[str, Any]],
     filler: Mapping[str, Sequence[Mapping[str, str]]],
     length: str,
+    filler_chars: int,
 ) -> Session:
+    """`filler_chars`: the filler budget (characters of filler up to the last question), from the manifest."""
     rng = random.Random(f"{script.filler_seed}/{length}")
-    target_chars = TARGET_TOKENS[length] * 4
     last_q = max(datetime.fromisoformat(q["at"]) for q in questions)
-    updates = [(t, render_update(script, t, 0, random.Random(f"{script.id}/{t.index}"))) for t in script.turns]
-    update_chars = sum(len(text) for t, text in updates if t.time < last_q)
-    budget = max(0, target_chars - update_chars)
+    referrer = Referrer(script)
+    budget = max(0, filler_chars)
     pool = list(eligible(script, [*filler["sections"], *filler["events"]]))
     rng.shuffle(pool)
 
     # gaps: before each update turn (from the session's first working morning) and after the last one, up to the
     # last question
     start = datetime.fromisoformat(script.start + "T07:30")
-    bounds = [start, *(t.time for t, _ in updates)]
+    bounds = [start, *(t.time for t in script.turns)]
     gaps = [(bounds[i], bounds[i + 1]) for i in range(len(bounds) - 1)]
     gaps.append((bounds[-1], last_q))
     gaps = [(a, min(b, last_q)) for a, b in gaps if a < last_q]
@@ -144,7 +145,9 @@ def render(
         goal = per_gap * (g + 1)
         while spent < goal:
             item: Mapping[str, str] | None
-            if rng.random() < GENERIC_SHARE or not pool:
+            if not pool:
+                raise ValueError(f"{script.id} {length}: the filler pool ran out (no filler is repeated)")
+            if rng.random() < GENERIC_SHARE:
                 item = None
                 spent += 350
             else:
@@ -155,7 +158,7 @@ def render(
             at = working_time(a, b, (i + 1) / (len(chosen) + 1))
             placed.append((at, g, None, item))
     turns_raw: list[tuple[datetime, str, int | None, Mapping[str, str] | None]] = [
-        (t.time, "update", t.index, None) for t, _ in updates
+        (t.time, "update", t.index, None) for t in script.turns
     ]
     turns_raw += [(at, "filler", None, item) for at, _, _, item in placed]
     turns_raw.sort(key=lambda r: (r[0], 0 if r[1] == "update" else 1))
@@ -171,7 +174,7 @@ def render(
         if kind == "update":
             assert update is not None
             u = script.turns[update]
-            text = render_update(script, u, number, random.Random(f"{script.id}/{u.index}"))
+            text = render_update(script, u, number, random.Random(f"{script.id}/{u.index}"), referrer)
         else:
             text = filler_turn(number, at, dict(item) if item is not None else None, random.Random(f"{rng.random()}"))
         out.append(Turn(number, at, kind, text, update))
@@ -181,5 +184,6 @@ def render(
     return Session(script.id, length, tuple(out))
 
 
-def history_tokens(session: Session, at: datetime) -> int:
-    return estimate_tokens("\n\n".join(t.text for t in session.history(at)))
+def history_text(session: Session, at: datetime) -> str:
+    """The history before `at` as C0 sends it (blocks joined), for counting."""
+    return "\n\n".join(t.text for t in session.history(at))

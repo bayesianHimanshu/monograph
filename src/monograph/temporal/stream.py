@@ -1,7 +1,8 @@
 """The deterministic event stream: one script per session, from fixtures/h5/world.json and a seed.
 
-A script picks its entities without replacement across scripts (2 labels, 2 recalls, 1 organization, 3 batches of
-H8 products with their deviations and OOS investigations) and lays their facts out over 8 working weeks of a
+A script (design v2, docs/h5/PLAN.md "Redesign (v2)") picks its entities without replacement across scripts (3
+labels, 3 recalls; 2 organizations, reused across scripts because real renames are few; 8 batches of distinct H8
+products, each with 2 or 3 deviations or OOS investigations) and lays their facts out over 12 working weeks of a
 synthetic session clock:
 
 * label versions and recall dates are real (DailyMed, openFDA): their valid dates are historical, and the session
@@ -9,14 +10,15 @@ synthetic session clock:
 * the organization's two names are real (H2 alias data); the dates are synthetic;
 * batch, deviation and OOS states follow the H8 disposition states on the session clock.
 
-Every script has at least four corrections: a retracted OOS closure, a corrected batch status, a late-arriving
-deviation (valid days before the session hears of it), and either a corrected label contraindication count or a
-corrected recall classification.
+Every script has 2 retracted closures, 2 corrected statuses, 2 chained corrections (a correction corrected again),
+a corrected label contraindication count or recall classification, and 4 late arrivals (2 deviations, a release
+learned days later, a reopened item noticed at the next weekly meeting).
 """
 
 from __future__ import annotations
 
 import random
+import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
@@ -38,7 +40,7 @@ DAILYMED = Source("DailyMed lookup", "system")
 OPENFDA = Source("openFDA lookup", "system")
 SYSTEMS: tuple[Source, ...] = (QMS, DAILYMED, OPENFDA)
 
-SESSION_DAYS = 40  # working days
+SESSION_DAYS = 60  # working days
 FIRST_START = date(2026, 11, 30)  # a Monday, after every fetched label version (the latest is 2026-11-02)
 SCRIPTS: tuple[tuple[str, str], ...] = (
     ("probe", "probe"),
@@ -266,12 +268,63 @@ class ScriptBuilder:
 
     # ------------------------------------------------------------------------------------- batches
 
-    def batch(self, product: Mapping[str, Any], profile: str) -> None:
-        """One batch's disposition on the session clock. Profiles:
-        hold:       a deviation puts it on hold; the hold is first reported wrongly as on hold when it was
-                    quarantined (a corrected status); the deviation closes; QA review; released or not yet.
-        oos:        an OOS result; the OOS is reported closed, then the closure is retracted; it closes later.
-        late:       a deviation opened days before the session hears of it (late-arriving), then closed.
+    def _status(
+        self,
+        b: str,
+        valid: int,
+        value: str,
+        channel: str,
+        source: Source,
+        note: str = "update",
+        recorded: int | None = None,
+        tag: str | None = None,
+        template: str = "batch_status",
+    ) -> dict[str, Any]:
+        e = self.ev("batch", b, "status", value, self.iso(valid), "h8_world", note, tag=tag)
+        self.turn(valid if recorded is None else recorded, channel, source, template, [e], batch=b)
+        return e
+
+    def _correct(
+        self, b: str, day: int, wrong: dict[str, Any], right: str, template: str, **meta: Any
+    ) -> dict[str, Any]:
+        """Retract `wrong` and assert `right` from the same valid date; the correction is returned (a later
+        correction can retract it in turn)."""
+        retract = self.ev(
+            "batch",
+            b,
+            "status",
+            wrong["value"],
+            wrong["valid_from"],
+            "synthetic",
+            "retraction",
+            "retract",
+            retracts=wrong["tag"],
+        )
+        tag = f"{b}/{wrong['valid_from']}/{right}/{day}"
+        fixed = self.ev("batch", b, "status", right, wrong["valid_from"], "h8_world", "correction", tag=tag)
+        self.turn(
+            day,
+            *self.via(["email", "note"], [LENA, USER, ROSA]),
+            template,
+            [retract, fixed],
+            batch=b,
+            wrong=wrong["value"],
+            **meta,
+        )
+        return fixed
+
+    def batch(self, product: Mapping[str, Any], start: int, mods: set[str]) -> None:
+        """One batch's disposition over the session clock: in production, QA review, then 2 or 3 cycles of a
+        quality item (a deviation puts it on hold, an OOS result quarantines it) that is investigated and closed,
+        sometimes reopened, each time back to QA review; then released, rejected or still in review.
+
+        `mods` places the script's corrections and late arrivals on this batch:
+        retract_close  an item closure reported, then retracted; the item closes later
+        corrected      a hold or quarantine first reported as the other one, then corrected
+        chain          a hold reported correctly, "corrected" wrongly to quarantine, then corrected back
+        late_item      a deviation opened days before the session hears of it
+        late_status    the final release (or a return to QA review) learned days later (the QMS export stopped)
+        reopen_late    a closed item reopened, noticed at the next weekly meeting
         """
         rng = self.rng
         b = f"B-{self.number('batch'):05d}"
@@ -281,112 +334,142 @@ class ScriptBuilder:
             "product": product["name"],
             "product_ndc": product["product_ndc"],
         }
-        day = rng.randint(0, 4)
-
-        def status(
-            d: int,
-            value: str,
-            channel: str,
-            source: Source,
-            note: str = "update",
-            tag: str | None = None,
-            template: str = "batch_status",
-            **meta: Any,
-        ) -> dict[str, Any]:
-            e = self.ev("batch", b, "status", value, self.iso(d), "h8_world", note, tag=tag)
-            self.turn(d, channel, source, template, [e], batch=b, **meta)
-            return e
-
-        status(day, "in_production", *self.via(["email", "tool"], [TOM, QMS]), "initial")
-        day += rng.randint(3, 5)
-        status(day, "qa_review", *self.via(["email", "minutes", "tool"], [TOM, LENA, QMS]))
-        if profile == "hold":
-            dev = f"DEV-{self.number('deviation'):05d}"
-            self.entities[dev] = {"type": "deviation", "name": dev, "batch": b}
+        day = start
+        self._status(b, day, "in_production", *self.via(["email", "tool"], [TOM, QMS]), "initial")
+        day += rng.randint(2, 4)
+        self._status(b, day, "qa_review", *self.via(["email", "minutes", "tool"], [TOM, LENA, QMS]))
+        cycles = 3 if start <= 10 else 2
+        todo = set(mods)
+        ended = False
+        for c in range(cycles):
+            if c > 1 and day > CYCLE_START_LIMIT:
+                break  # no room left in the session for another cycle
+            kind = "oos" if (c % 2 == 1) != (rng.random() < 0.3) else "deviation"
+            if todo & {"late_item", "chain"} and kind == "oos":
+                kind = "deviation"
+            key = f"{'DEV' if kind == 'deviation' else 'OOS'}-{self.number(kind):05d}"
+            self.entities[key] = {"type": kind, "name": key, "batch": b}
             day += rng.randint(2, 4)
+            opened_on = day
+            heard = day
+            note = "initial"
+            if kind == "deviation" and "late_item" in todo:
+                todo.discard("late_item")
+                heard = day + rng.randint(3, 6)
+                note = "late"
             opened = [
-                self.ev("deviation", dev, "batch", b, self.iso(day), "h8_world", "initial"),
-                self.ev("deviation", dev, "status", "open", self.iso(day), "h8_world", "initial"),
+                self.ev(kind, key, "batch", b, self.iso(opened_on), "h8_world", note),
+                self.ev(kind, key, "status", "open", self.iso(opened_on), "h8_world", note),
             ]
-            self.turn(
-                day, *self.via(["email", "minutes"], [TOM, LENA]), "deviation_open", opened, deviation=dev, batch=b
-            )
-            hold_day = day + 1
-            tag = f"{b}/wrong"
-            wrong = status(hold_day, "on_hold", "email", LENA, "wrong", tag=tag)
-            fix = hold_day + rng.randint(1, 3)
-            retract = self.ev(
-                "batch", b, "status", "on_hold", wrong["valid_from"], "synthetic", "retraction", "retract", retracts=tag
-            )
-            right = self.ev("batch", b, "status", "quarantined", wrong["valid_from"], "h8_world", "correction")
-            self.turn(fix, *self.via(["email", "note"], [LENA, USER]), "batch_correction", [retract, right], batch=b)
-            day = fix + rng.randint(4, 7)
-            closed = [self.ev("deviation", dev, "status", "closed", self.iso(day), "h8_world", "update")]
-            self.turn(
-                day,
-                *self.via(["email", "tool", "minutes"], [LENA, QMS, ROSA]),
-                "deviation_close",
-                closed,
-                deviation=dev,
-                batch=b,
-            )
-            day += rng.randint(1, 3)
-            status(day, "qa_review", *self.via(["email", "tool"], [LENA, QMS]))
-            if rng.random() < 0.5:
-                day += rng.randint(3, 6)
-                status(day, "released", *self.via(["email", "tool", "minutes"], [ROSA, QMS, USER]))
-        elif profile == "oos":
-            oos = f"OOS-{self.number('oos'):05d}"
-            self.entities[oos] = {"type": "oos", "name": oos, "batch": b}
-            day += rng.randint(2, 4)
-            opened = [
-                self.ev("oos", oos, "batch", b, self.iso(day), "h8_world", "initial"),
-                self.ev("oos", oos, "status", "open", self.iso(day), "h8_world", "initial"),
-            ]
-            self.turn(day, *self.via(["email", "tool"], [PRIYA, KEN, QMS]), "oos_open", opened, oos=oos, batch=b)
-            day += rng.randint(1, 2)
-            status(day, "on_hold", *self.via(["email", "minutes"], [LENA, PRIYA]))
-            day += rng.randint(3, 6)
-            tag = f"{oos}/wrong"
-            bad = self.ev("oos", oos, "status", "closed", self.iso(day), "synthetic", "wrong", tag=tag)
-            self.turn(day, *self.via(["note", "minutes"], [USER, PRIYA]), "oos_close", [bad], oos=oos, batch=b)
-            day += rng.randint(2, 4)
-            retract = self.ev(
-                "oos", oos, "status", "closed", bad["valid_from"], "synthetic", "retraction", "retract", retracts=tag
-            )
-            self.turn(day, "email", PRIYA, "oos_retraction", [retract], oos=oos, batch=b)
-            day += rng.randint(4, 8)
-            final = self.ev("oos", oos, "status", "closed", self.iso(day), "h8_world", "update")
-            self.turn(day, *self.via(["email", "tool"], [PRIYA, QMS]), "oos_close", [final], oos=oos, batch=b)
-            day += rng.randint(1, 2)
-            if rng.random() < 0.5:
-                status(day, "qa_review", *self.via(["email", "tool"], [LENA, QMS]))
-            else:
-                status(day, "rejected", *self.via(["email", "minutes"], [ROSA, LENA]))
-        else:  # late
-            dev = f"DEV-{self.number('deviation'):05d}"
-            self.entities[dev] = {"type": "deviation", "name": dev, "batch": b}
-            day += rng.randint(2, 5)
-            valid = day
-            heard = day + rng.randint(4, 7)
-            opened = [
-                self.ev("deviation", dev, "batch", b, self.iso(valid), "h8_world", "late"),
-                self.ev("deviation", dev, "status", "open", self.iso(valid), "h8_world", "late"),
-            ]
+            template = f"{kind}_late" if note == "late" else f"{kind}_open"
+            people = [TOM, LENA, ROSA] if kind == "deviation" else [PRIYA, KEN]
             self.turn(
                 heard,
-                *self.via(["email", "minutes", "note"], [ROSA, TOM, USER]),
-                "deviation_late",
+                *self.via(["email", "minutes", "tool", "note"], [*people, QMS, USER]),
+                template,
                 opened,
-                deviation=dev,
+                item=key,
                 batch=b,
             )
-            day = heard + rng.randint(4, 8)
-            closed = [self.ev("deviation", dev, "status", "closed", self.iso(day), "h8_world", "update")]
-            self.turn(day, *self.via(["email", "tool"], [LENA, QMS]), "deviation_close", closed, deviation=dev, batch=b)
-            if rng.random() < 0.6:
-                day += rng.randint(2, 5)
-                status(day, "released", *self.via(["email", "tool", "minutes"], [ROSA, QMS, USER]))
+            hold = "on_hold" if kind == "deviation" else "quarantined"
+            day = heard + 1
+            if "chain" in todo and hold == "on_hold":
+                todo.discard("chain")
+                tag = f"{b}/chain/{day}"
+                first = self._status(b, day, "on_hold", *self.via(["email", "minutes"], [LENA, TOM]), tag=tag)
+                fix = day + rng.randint(1, 2)
+                wrong_fix = self._correct(b, fix, first, "quarantined", "batch_correction")
+                refix = fix + rng.randint(1, 3)
+                self._correct(b, refix, wrong_fix, "on_hold", "batch_recorrection")
+                day = refix
+            elif "corrected" in todo:
+                todo.discard("corrected")
+                other = "quarantined" if hold == "on_hold" else "on_hold"
+                tag = f"{b}/wrong/{day}"
+                bad = self._status(b, day, other, *self.via(["email", "minutes"], [LENA, PRIYA, TOM]), "wrong", tag=tag)
+                fix = day + rng.randint(1, 3)
+                self._correct(b, fix, bad, hold, "batch_correction")
+                day = fix
+            else:
+                self._status(b, day, hold, *self.via(["email", "minutes", "tool"], [LENA, PRIYA, QMS]))
+            close = day + rng.randint(5, 9)
+            if "retract_close" in todo:
+                todo.discard("retract_close")
+                wrong_day = day + rng.randint(1, 2)
+                tag = f"{key}/wrong"
+                bad = self.ev(kind, key, "status", "closed", self.iso(wrong_day), "synthetic", "wrong", tag=tag)
+                self.turn(
+                    wrong_day,
+                    *self.via(["note", "minutes", "email"], [USER, PRIYA, LENA]),
+                    f"{kind}_close",
+                    [bad],
+                    item=key,
+                    batch=b,
+                )
+                back = wrong_day + rng.randint(1, 2)
+                retract = self.ev(
+                    kind, key, "status", "closed", bad["valid_from"], "synthetic", "retraction", "retract", retracts=tag
+                )
+                self.turn(back, *self.via(["email"], [PRIYA, LENA]), "item_retraction", [retract], item=key, batch=b)
+                close = max(close, back + rng.randint(2, 4))
+            closed = self.ev(kind, key, "status", "closed", self.iso(close), "h8_world", "update")
+            self.turn(
+                close,
+                *self.via(["email", "tool", "minutes"], [LENA, ROSA, PRIYA, QMS]),
+                f"{kind}_close",
+                [closed],
+                item=key,
+                batch=b,
+            )
+            day = close
+            if "reopen_late" in todo or rng.random() < 0.15:
+                late = "reopen_late" in todo
+                todo.discard("reopen_late")
+                reopened = day + rng.randint(1, 3)
+                heard = reopened + (rng.randint(2, 4) if late else 0)
+                reopen = self.ev(
+                    kind, key, "status", "open", self.iso(reopened), "h8_world", "late" if late else "update"
+                )
+                self.turn(
+                    heard,
+                    *self.via(["minutes"] if late else ["email", "minutes"], [ROSA, LENA]),
+                    "item_reopen",
+                    [reopen],
+                    item=key,
+                    batch=b,
+                    late=late,
+                )
+                day = heard + rng.randint(3, 6)
+                final = self.ev(kind, key, "status", "closed", self.iso(day), "h8_world", "update")
+                self.turn(day, *self.via(["email", "tool"], [LENA, QMS]), f"{kind}_close", [final], item=key, batch=b)
+            day += rng.randint(1, 2)
+            last = c == cycles - 1
+            if kind == "oos" and last and "late_status" not in todo and rng.random() < 0.35:
+                self._status(b, day, "rejected", *self.via(["email", "minutes"], [ROSA, LENA]))
+                ended = True
+                break
+            self._status(b, day, "qa_review", *self.via(["email", "tool"], [LENA, QMS]))
+            if last and "late_status" not in todo and rng.random() < 0.3:
+                ended = True  # still in QA review at the end of the session
+                break
+        if not ended:
+            day += rng.randint(2, 4)
+            if "late_status" in todo:
+                todo.discard("late_status")
+                heard = day + rng.randint(2, 4)
+                self._status(
+                    b,
+                    day,
+                    "released",
+                    *self.via(["email", "note"], [ROSA, USER]),
+                    "late",
+                    recorded=heard,
+                    template="batch_status_late",
+                )
+            elif rng.random() < 0.6:
+                self._status(b, day, "released", *self.via(["email", "tool", "minutes"], [ROSA, QMS, USER]))
+        if todo:
+            raise ValueError(f"{self.sid} {b}: could not place {sorted(todo)}")
 
     # ------------------------------------------------------------------------------------- build
 
@@ -444,9 +527,25 @@ class ScriptBuilder:
 def _id_pools(rng: random.Random) -> dict[str, list[int]]:
     pools = {}
     for kind, low in (("batch", 40000), ("deviation", 20000), ("oos", 10000)):
-        values = rng.sample(range(low, low + 9999), 200)
+        values = rng.sample(range(low, low + 9999), 600)
         pools[kind] = values
     return pools
+
+
+CYCLE_START_LIMIT = 32  # working day after which a batch starts no third quality-item cycle
+MODS: tuple[str, ...] = (
+    "retract_close",
+    "retract_close",
+    "corrected",
+    "corrected",
+    "chain",
+    "chain",
+    "late_item",
+    "late_item",
+    "late_status",
+    "reopen_late",
+)
+BATCHES = 8
 
 
 def build_scripts(world: Mapping[str, Any], seed: int = SEED) -> list[Script]:
@@ -454,7 +553,8 @@ def build_scripts(world: Mapping[str, Any], seed: int = SEED) -> list[Script]:
     labels = list(world["labels"])
     recalls = list(world["recalls"])
     orgs = list(world["organizations"])
-    products = list(world["products"])
+    # one product per name, ignoring case and punctuation, so "the Lamotrigine batch" names one batch
+    products = list({re.sub(r"[^a-z0-9]+", " ", p["name"].lower()).strip(): p for p in world["products"]}.values())
     for pool in (labels, recalls, orgs):
         rng.shuffle(pool)
     terminated = [r for r in recalls if r["terminated"]]
@@ -466,14 +566,21 @@ def build_scripts(world: Mapping[str, Any], seed: int = SEED) -> list[Script]:
         b = ScriptBuilder(sid, split, index, srng, ids)
         label_correct = index % 2 == 0
         b.label(labels.pop(), srng.randint(0, 3), correct=label_correct)
-        b.label(labels.pop(), srng.randint(5, 12), correct=False)
-        b.recall(terminated.pop(), srng.randint(1, 6), incremental=True, correct=False)
+        b.label(labels.pop(), srng.randint(8, 16), correct=False)
+        b.label(labels.pop(), srng.randint(20, 30), correct=False)
+        b.recall(terminated.pop(), srng.randint(1, 8), incremental=True, correct=False)
         second = ongoing.pop() if srng.random() < 0.4 and ongoing else terminated.pop()
-        b.recall(second, srng.randint(6, 14), incremental=False, correct=not label_correct)
-        b.organization(orgs.pop(), srng.randint(2, 10))
-        chosen = srng.sample(products, 3)
-        for product, profile in zip(chosen, srng.sample(["hold", "oos", "late"], 3), strict=True):
-            b.batch(product, profile)
+        b.recall(second, srng.randint(8, 18), incremental=False, correct=not label_correct)
+        b.recall(terminated.pop(), srng.randint(20, 32), incremental=True, correct=False)
+        for k in range(2):  # renames are few, so scripts reuse them; each script is its own session
+            b.organization(orgs[(2 * index + k) % len(orgs)], srng.randint(2, 30))
+        mods: list[set[str]] = [set() for _ in range(BATCHES)]
+        order = list(range(BATCHES))
+        srng.shuffle(order)
+        for n, mod in enumerate(MODS):
+            mods[order[n % BATCHES]].add(mod)
+        for n, product in enumerate(srng.sample(products, BATCHES)):
+            b.batch(product, srng.randint(0, 12), mods[n])
         scripts.append(b.build(srng.randint(0, 2**31)))
     return scripts
 

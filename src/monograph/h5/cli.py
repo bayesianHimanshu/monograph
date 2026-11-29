@@ -86,16 +86,15 @@ def build_cmd(root: Root = Path()) -> None:
 
 @h5_app.command("sessions")
 def sessions_cmd(root: Root = Path()) -> None:
-    """Render every session at its lengths; write the manifest fixtures/h5/sessions.json."""
-    from monograph.h5 import data
+    """Calibrate every session's length with the token-counting endpoint; write fixtures/h5/sessions.json."""
+    import anthropic
 
-    manifest = data.manifest(root)
-    for key, m in manifest.items():
-        typer.echo(
-            f"{key}: {m['turns']} turns ({m['update_turns']} updates), ~{m['tokens_at_last_question_est']}"
-            " tokens at the last question"
-        )
-    typer.echo(f"wrote {data.write(root / data.SESSIONS, manifest)}")
+    from monograph.h5 import data
+    from monograph.sessions.length import AnthropicCounter
+
+    counter = AnthropicCounter(anthropic.Anthropic(max_retries=8), root / RESPONSES / "token_counts")
+    plan = data.calibrate_sessions(root, counter, typer.echo)
+    typer.echo(f"wrote {data.write(root / data.SESSIONS, plan)} ({counter.calls} token-counting calls)")
 
 
 def memory_factory(arm: str, model: str, length: str, root: Path, llm: object | None = None) -> MemoryFactory:
@@ -133,7 +132,7 @@ def _run(
             raise typer.Exit(1)
     scripts = [s for s in data.scripts(root) if s.split == split and (not only or s.id in only)]
     qs = [q for q in data.questions(root) if q["split"] == split and (not only or q["script"] in only)]
-    sessions = data.sessions(scripts, qs, data.filler(root), length)
+    sessions = data.sessions(scripts, qs, data.filler(root), length, data.manifest(root))
     writer = wiring.results_writer(root, EXPERIMENT, clean_commit=clean)
     write = Writer(writer.write)
     sdk = anthropic.Anthropic(max_retries=8)

@@ -20,7 +20,7 @@ Semantics, shared by both:
 from __future__ import annotations
 
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime
 
 from monograph.temporal.events import Event, Script
@@ -28,32 +28,42 @@ from monograph.temporal.events import Event, Script
 ITEM_TYPES = ("deviation", "oos")
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass
 class Knowledge:
-    """The script's events as known at one time."""
+    """The script's events as known at one time. (Derived lists are cached on the instance; they are a function of
+    the script and the time alone.)"""
 
     script: Script
     at: datetime
+    _known: list[Event] | None = field(default=None, repr=False, compare=False)
+    _gone: set[str] | None = field(default=None, repr=False, compare=False)
+    _by_key: dict[tuple[str, str], list[Event]] | None = field(default=None, repr=False, compare=False)
 
     def known(self) -> list[Event]:
-        return [e for e in self.script.events if self.script.recorded_at(e) < self.at]
+        if self._known is None:
+            self._known = [e for e in self.script.events if self.script.recorded_at(e) < self.at]
+        return self._known
 
     def retracted(self) -> set[str]:
-        return {e.retracts for e in self.known() if e.kind == "retract" and e.retracts}
+        if self._gone is None:
+            self._gone = {e.retracts for e in self.known() if e.kind == "retract" and e.retracts}
+        return self._gone
+
+    def _rows(self, entity: str, attribute: str) -> list[Event]:
+        if self._by_key is None:
+            self._by_key = {}
+            for e in self.known():  # stream order is recording order
+                self._by_key.setdefault((e.entity, e.attribute), []).append(e)
+        return self._by_key.get((entity, attribute), [])
 
     def valid(self, entity: str, attribute: str) -> list[Event]:
         gone = self.retracted()
-        rows = [
-            e
-            for e in self.known()
-            if e.entity == entity and e.attribute == attribute and e.kind == "assert" and e.id not in gone
-        ]
-        order = {e.id: i for i, e in enumerate(self.script.events)}  # stream order is recording order
-        return sorted(rows, key=lambda e: (e.valid_from, order[e.id]))
+        rows = [(i, e) for i, e in enumerate(self._rows(entity, attribute)) if e.kind == "assert" and e.id not in gone]
+        return [e for _, e in sorted(rows, key=lambda r: (r[1].valid_from, r[0]))]
 
     def invalidated(self, entity: str, attribute: str) -> list[Event]:
         gone = self.retracted()
-        return [e for e in self.known() if e.entity == entity and e.attribute == attribute and e.id in gone]
+        return [e for e in self._rows(entity, attribute) if e.id in gone]
 
     def timeline(self, entity: str, attribute: str) -> list[Event]:
         """One assertion per valid_from: the last recorded."""

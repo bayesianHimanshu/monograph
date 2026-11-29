@@ -41,11 +41,11 @@ BOXED_WARNING = "34066-1"
 CONTRAINDICATIONS = "34070-3"
 PRESCRIPTION = "HUMAN PRESCRIPTION DRUG LABEL"
 
-LABELS_WANTED = 30
+LABELS_WANTED = 40
 MIN_VERSIONS = 4
 VERSIONS_KEPT = 6  # the latest versions of each label whose documents are fetched
-RECALLS_TERMINATED = 30
-RECALLS_ONGOING = 10
+RECALLS_TERMINATED = 40
+RECALLS_ONGOING = 15
 
 # Real name pairs from the H2 alias data: (labeler code, earlier name, current name). Both names are in the alias
 # data for that labeler code (checked by `check_renames`); which name is earlier, and when the change happened,
@@ -374,10 +374,10 @@ def h2_aliases(root: Path) -> dict[str, set[str]]:
 # ------------------------------------------------------------------------------------------- filler
 
 
-FILLER_MIN_CHARS, FILLER_MAX_CHARS = 600, 5000
-FILLER_SECTIONS = 1800
-SECTIONS_PER_LABEL = 2
-FILLER_EVENTS = 400
+FILLER_MIN_CHARS, FILLER_MAX_CHARS = 600, 8000
+FILLER_SECTIONS = 6000
+SECTIONS_PER_LABEL = 5
+FILLER_EVENTS = 2000
 
 
 def filler_sections(spl_dir: Path, exclude: set[str], seed: int = SEED) -> list[dict[str, str]]:

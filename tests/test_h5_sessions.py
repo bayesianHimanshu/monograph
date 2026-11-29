@@ -11,7 +11,7 @@ import pytest
 from monograph.h5 import data
 from monograph.h5.score import score, source_matches
 from monograph.memory.c0 import FullHistory, history_blocks
-from monograph.sessions.generate import Session, eligible, history_tokens, render
+from monograph.sessions.generate import Session, eligible, history_text, render
 from monograph.temporal.events import Script
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,7 +32,8 @@ def questions() -> list[dict[str, Any]]:
 
 def _session(scripts: list[Script], questions: list[dict[str, Any]], sid: str, length: str) -> tuple[Script, Session]:
     s = next(x for x in scripts if x.id == sid)
-    return s, render(s, [q for q in questions if q["script"] == sid], data.filler(ROOT), length)
+    plan = data.read(ROOT / data.SESSIONS)[f"{sid}/{length}"]
+    return s, render(s, [q for q in questions if q["script"] == sid], data.filler(ROOT), length, plan["filler_chars"])
 
 
 @pytest.mark.parametrize("length", ["L1", "L2"])
@@ -41,8 +42,11 @@ def test_sessions_reach_their_length_and_keep_update_turns(
 ) -> None:
     s, session = _session(scripts, questions, "s01", length)
     last = max(datetime.fromisoformat(str(q["at"])) for q in questions if q["script"] == "s01")
-    target = {"L1": 30_000, "L2": 150_000}[length]
-    assert 0.9 * target <= history_tokens(session, last) <= 1.1 * target
+    plan = data.read(ROOT / data.SESSIONS)[f"s01/{length}"]
+    target = {"L1": 150_000, "L2": 800_000}[length]
+    assert plan["target_tokens"] == target
+    assert abs(plan["tokens_at_last_question"] - target) <= 0.03 * target  # counted with the endpoint
+    assert plan["history_chars_at_last_question"] == len(history_text(session, last))
     updates = [t for t in session.turns if t.kind == "update"]
     assert [t.at for t in updates] == [u.time for u in s.turns]
     manifest = data.read(ROOT / data.SESSIONS)
@@ -160,7 +164,7 @@ def test_c0_runs_a_session_in_order_through_the_shared_loop(
 
     s = next(x for x in scripts if x.split == "probe")
     qs = [q for q in questions if q["script"] == s.id]
-    session = render(s, qs, data.filler(ROOT), "probe")
+    session = render(s, qs, data.filler(ROOT), "probe", data.read(ROOT / data.SESSIONS)["probe/probe"]["filler_chars"])
     from monograph.memory.answer import question_message
 
     by_text = {question_message(q): q for q in qs}  # the date anchor tells repeated questions apart
@@ -190,6 +194,63 @@ def test_c0_runs_a_session_in_order_through_the_shared_loop(
     assert seen == [q["id"] for q in sorted(qs, key=lambda q: (q["at"], q["id"]))]  # in session order
     assert {m for m, _, _ in lines} == {"h5.run"}
     r = totals.records[-1]
-    assert r["history_tokens_est"] > 50_000
+    assert r["history_chars"] > 100_000
     assert r["tools_sha256"]
     assert r["system_prompt_sha256"]
+
+
+# ------------------------------------------------------------------------------------------- indirect references
+
+
+def test_every_indirect_reference_resolves_to_one_entity(
+    scripts: list[Script], questions: list[dict[str, Any]]
+) -> None:
+    """Read back from the rendered text alone: "the batch Tom mentioned on Tuesday" must name exactly one batch among
+    Tom's update turns that day, "the Lamotrigine batch" exactly one batch, and "that batch" the only batch of the
+    previous update turn."""
+    import re
+    from datetime import date, timedelta
+
+    from monograph.sessions.templates import mentions
+
+    for s in scripts[:4]:
+        _, session = _session(scripts, questions, s.id, "probe" if s.split == "probe" else "L1")
+        updates = [t for t in session.turns if t.kind == "update"]
+        typed = {"batch": "batch", "deviation": "deviation", "OOS investigation": "oos", "recall": "recall"}
+        seen = 0
+        for i, t in enumerate(updates):
+            turn = s.turns[i]
+            today = turn.time.date()
+            for noun, who, when in re.findall(
+                r"the (batch|deviation|OOS investigation|recall) (\w+) mentioned"
+                r" (yesterday|on \w+day|last \w+day)",
+                t.text,
+            ):
+                seen += 1
+                if when == "yesterday":
+                    day = today - timedelta(days=1)
+                else:
+                    name = when.split()[-1]
+                    day = next(
+                        today - timedelta(days=n)
+                        for n in range(1, 7)
+                        if (today - timedelta(days=n)).strftime("%A") == name
+                    )
+                person = turn.source.name if who == "I" else ("Sam Okafor" if who == "you" else who)
+                found = set()
+                for j in range(i):
+                    u = s.turns[j]
+                    if u.time.date() == day and u.source.name.split()[0] == person.split()[0]:
+                        found |= {k for k in mentions(s, u) if s.entities[k]["type"] == typed[noun]}
+                assert len(found) == 1, (s.id, t.text[:200])
+                assert isinstance(day, date)
+            for product in re.findall(r"the ([A-Za-z][\w ,.-]*?) batch\b", t.text):
+                hits = [
+                    k for k, v in s.entities.items() if v["type"] == "batch" and v["product"].lower() == product.lower()
+                ]
+                if hits:
+                    assert len(hits) == 1, (s.id, product)
+            if re.search(r"\b(that|the same) batch\b", t.text):
+                prev = {k for k in mentions(s, s.turns[i - 1]) if s.entities[k]["type"] == "batch"}
+                assert len(prev) == 1, (s.id, t.text[:200])
+        assert seen > 0, s.id

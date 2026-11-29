@@ -15,7 +15,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from monograph.sessions.generate import Session, history_tokens, render
+from monograph.sessions.generate import Session, history_text, render
+from monograph.sessions.length import TARGET_TOKENS, TokenCounter, calibrate
 from monograph.temporal.events import Script
 from monograph.temporal.questions import generate
 from monograph.temporal.stream import build_scripts, load_scripts, scripts_json
@@ -76,26 +77,60 @@ def lengths_for(split: str) -> tuple[str, ...]:
     return ("probe",) if split == "probe" else ("L1", "L2")
 
 
-def sessions(
-    ss: Sequence[Script], qs: Sequence[Mapping[str, Any]], fill: Mapping[str, Any], length: str
-) -> dict[str, Session]:
-    return {s.id: render(s, [q for q in qs if q["script"] == s.id], fill, length) for s in ss}
-
-
 def manifest(root: Path) -> dict[str, Any]:
+    data: dict[str, Any] = read(path(root, SESSIONS))
+    return data
+
+
+def sessions(
+    ss: Sequence[Script],
+    qs: Sequence[Mapping[str, Any]],
+    fill: Mapping[str, Any],
+    length: str,
+    plan: Mapping[str, Any],
+) -> dict[str, Session]:
+    """Each script rendered at `length` with the filler budget the manifest `plan` calibrated for it."""
+    out = {}
+    for s in ss:
+        entry = plan[f"{s.id}/{length}"]
+        session = render(s, [q for q in qs if q["script"] == s.id], fill, length, int(entry["filler_chars"]))
+        if session.sha256() != entry["sha256"]:
+            raise ValueError(f"{s.id}/{length} does not render as the manifest recorded")
+        out[s.id] = session
+    return out
+
+
+def calibrate_sessions(root: Path, counter: TokenCounter, log: Any = print) -> dict[str, Any]:
+    """Calibrate every script at its lengths against the token-counting endpoint; return the manifest."""
     ss, qs, fill = scripts(root), questions(root), filler(root)
     out: dict[str, Any] = {}
     for s in ss:
         mine = [q for q in qs if q["script"] == s.id]
         last = max(datetime.fromisoformat(q["at"]) for q in mine)
         for length in lengths_for(s.split):
-            session = render(s, mine, fill, length)
+
+            def text(
+                chars: int, s: Script = s, mine: list[dict[str, Any]] = mine, length: str = length, last: Any = last
+            ) -> str:
+                return history_text(render(s, mine, fill, length, chars), last)
+
+            cal = calibrate(text, TARGET_TOKENS[length], counter)
+            session = render(s, mine, fill, length, cal.filler_chars)
             out[f"{s.id}/{length}"] = {
+                "filler_chars": cal.filler_chars,
+                "tokens_at_last_question": cal.tokens,
+                "target_tokens": cal.target,
+                "calibration_rounds": cal.rounds,
+                "token_count_model": "claude-haiku-5-5",
                 "turns": len(session.turns),
                 "update_turns": sum(t.kind == "update" for t in session.turns),
-                "tokens_at_last_question_est": history_tokens(session, last),
+                "history_chars_at_last_question": len(history_text(session, last)),
                 "sha256": session.sha256(),
             }
+            log(
+                f"{s.id}/{length}: {cal.tokens} tokens (target {cal.target}, {cal.rounds} rounds),"
+                f" {len(session.turns)} turns"
+            )
     return out
 
 

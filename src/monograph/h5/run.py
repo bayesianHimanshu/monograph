@@ -26,7 +26,7 @@ from monograph.agent.llm import AGENT_SETTINGS, ToolClient
 from monograph.agent.loop import AgentLoop
 from monograph.h5.score import score
 from monograph.memory.answer import PROMPT_VERSIONS, H5Answer, sha256, system_prompt
-from monograph.sessions.generate import Session, history_tokens
+from monograph.sessions.generate import Session, history_text
 from monograph.temporal.events import Script
 
 HAIKU, SONNET = "claude-haiku-5-5", "claude-sonnet-5-5"
@@ -145,7 +145,7 @@ def run_config(
                         "retracted": q.get("retracted", []),
                         "variant": q.get("variant"),
                         "history_turns": len(session.history(at)),
-                        "history_tokens_est": history_tokens(session, at),
+                        "history_chars": len(history_text(session, at)),
                         "session_sha256": session.sha256(),
                         "prompt_versions": versions,
                         "system_prompt_sha256": sha256(system),

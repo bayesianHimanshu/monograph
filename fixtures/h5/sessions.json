@@ -1,152 +1,277 @@
 {
  "probe/probe": {
-  "sha256": "10303585eff0c3f2cd0b1cc935831fa9f8db1e3b512c1188fb002703b3c5bf05",
-  "tokens_at_last_question_est": 73119,
-  "turns": 304,
-  "update_turns": 36
+  "calibration_rounds": 2,
+  "filler_chars": 302171,
+  "history_chars_at_last_question": 330311,
+  "sha256": "61d0a941ec3cf01c9251efe308374139cd588ef4437153364adddc85e96867a2",
+  "target_tokens": 150000,
+  "token_count_model": "claude-haiku-5-5",
+  "tokens_at_last_question": 149712,
+  "turns": 457,
+  "update_turns": 126
  },
  "s01/L1": {
-  "sha256": "6db4901b407a6b6dd0b6f89684cdc947d5aa8e61315b8ddf6f248079e5c6bb49",
-  "tokens_at_last_question_est": 29729,
-  "turns": 134,
-  "update_turns": 34
+  "calibration_rounds": 2,
+  "filler_chars": 300556,
+  "history_chars_at_last_question": 328922,
+  "sha256": "c0288f42bedebe4fa189e729e93c0ba4fc0005b7baf2a703c58303600de9a6a4",
+  "target_tokens": 150000,
+  "token_count_model": "claude-haiku-5-5",
+  "tokens_at_last_question": 150488,
+  "turns": 456,
+  "update_turns": 130
  },
  "s01/L2": {
-  "sha256": "29f221f296504c0d2b326f0ee742e137eb7126f9d7cae27ad90902e81b49f8ea",
-  "tokens_at_last_question_est": 146592,
-  "turns": 575,
-  "update_turns": 34
+  "calibration_rounds": 1,
+  "filler_chars": 1760000,
+  "history_chars_at_last_question": 1748103,
+  "sha256": "62dffc0672669bfb1063a80a1d1147375dd5c702b808747b1035d8f5eec86025",
+  "target_tokens": 800000,
+  "token_count_model": "claude-haiku-5-5",
+  "tokens_at_last_question": 791264,
+  "turns": 1976,
+  "update_turns": 130
  },
  "s02/L1": {
-  "sha256": "68b033367782032028a601903170e320d4669c80ce61eb4ca6d3d5a6050d17fd",
-  "tokens_at_last_question_est": 29601,
-  "turns": 139,
-  "update_turns": 35
+  "calibration_rounds": 2,
+  "filler_chars": 300272,
+  "history_chars_at_last_question": 325484,
+  "sha256": "d566ff9ce089db3352358a8a47bd3bb12b7764b7a8d49515cd1cd0f98d1d0ad8",
+  "target_tokens": 150000,
+  "token_count_model": "claude-haiku-5-5",
+  "tokens_at_last_question": 149868,
+  "turns": 455,
+  "update_turns": 129
  },
  "s02/L2": {
-  "sha256": "85a9d937338db62516e685a7920f0b7960da1d1101262ff0c7ca3d54ea97bdfe",
-  "tokens_at_last_question_est": 145953,
-  "turns": 557,
-  "update_turns": 35
+  "calibration_rounds": 1,
+  "filler_chars": 1760000,
+  "history_chars_at_last_question": 1749787,
+  "sha256": "ac0f85893f80affe02d2afccb5df5deca76718df1177ded3e1fa60aa7cf86a91",
+  "target_tokens": 800000,
+  "token_count_model": "claude-haiku-5-5",
+  "tokens_at_last_question": 788481,
+  "turns": 1932,
+  "update_turns": 129
  },
  "s03/L1": {
-  "sha256": "621770a9409a9f2653e8fb2492ca43b8c045a44379455549058cdffa5e100693",
-  "tokens_at_last_question_est": 29935,
-  "turns": 142,
-  "update_turns": 36
+  "calibration_rounds": 2,
+  "filler_chars": 306938,
+  "history_chars_at_last_question": 331034,
+  "sha256": "7d00ab3014e6ed02ca47df93a1ea4a408c5d0a373d4aceba63ed49f69af2f990",
+  "target_tokens": 150000,
+  "token_count_model": "claude-haiku-5-5",
+  "tokens_at_last_question": 150786,
+  "turns": 451,
+  "update_turns": 120
  },
  "s03/L2": {
-  "sha256": "5ccc117639a82fa4ad8f4dc1ac920f85b5185ec0e46853c919ddec93ea27c606",
-  "tokens_at_last_question_est": 146746,
-  "turns": 591,
-  "update_turns": 36
+  "calibration_rounds": 1,
+  "filler_chars": 1760000,
+  "history_chars_at_last_question": 1743774,
+  "sha256": "6c3059772e105cc3f965c429a473ef5c6b2f927d98e45ef69b3f401154ef4504",
+  "target_tokens": 800000,
+  "token_count_model": "claude-haiku-5-5",
+  "tokens_at_last_question": 784934,
+  "turns": 2005,
+  "update_turns": 120
  },
  "s04/L1": {
-  "sha256": "396b4bf91365a7d6ea0b0fc1e26fb4e4aa24aa33d8a5b1fba5324dab098f0067",
-  "tokens_at_last_question_est": 29663,
-  "turns": 136,
-  "update_turns": 34
+  "calibration_rounds": 2,
+  "filler_chars": 307219,
+  "history_chars_at_last_question": 334437,
+  "sha256": "8a385b319b4439812efadab89285852e41d9fa681132709a3f11118ece57277b",
+  "target_tokens": 150000,
+  "token_count_model": "claude-haiku-5-5",
+  "tokens_at_last_question": 151286,
+  "turns": 435,
+  "update_turns": 127
  },
  "s04/L2": {
-  "sha256": "e4a9f44fbaeaf9c7c26e15056428a9d130cdc7f2a09389d7e0378d9f3df3bcfa",
-  "tokens_at_last_question_est": 145893,
-  "turns": 579,
-  "update_turns": 34
+  "calibration_rounds": 1,
+  "filler_chars": 1760000,
+  "history_chars_at_last_question": 1750775,
+  "sha256": "b1cbb3c304f72d5716355dc4945b98cb20dbe763175a7c708bad1b8cc5779a83",
+  "target_tokens": 800000,
+  "token_count_model": "claude-haiku-5-5",
+  "tokens_at_last_question": 789116,
+  "turns": 1965,
+  "update_turns": 127
  },
  "s05/L1": {
-  "sha256": "19c6b85be613d1d9886199bd282ce84da0b87e414b9b36112f3f3c33ca96e8ae",
-  "tokens_at_last_question_est": 29790,
-  "turns": 142,
-  "update_turns": 34
+  "calibration_rounds": 2,
+  "filler_chars": 310159,
+  "history_chars_at_last_question": 336033,
+  "sha256": "8c1335c616ab48a663e222fe50c60abca1b0b7299b1f81df9b242ca8d6f0ab67",
+  "target_tokens": 150000,
+  "token_count_model": "claude-haiku-5-5",
+  "tokens_at_last_question": 150764,
+  "turns": 451,
+  "update_turns": 127
  },
  "s05/L2": {
-  "sha256": "31c8c5b2e6fee6c223a9dabd22c9aadd180d5df577aaa650b797d886578e9620",
-  "tokens_at_last_question_est": 146387,
-  "turns": 595,
-  "update_turns": 34
+  "calibration_rounds": 1,
+  "filler_chars": 1760000,
+  "history_chars_at_last_question": 1750667,
+  "sha256": "dc0a43c45ba9e2e7193cdeec4c6c91b7e2004319785e9adbc13ad10e72c08a6a",
+  "target_tokens": 800000,
+  "token_count_model": "claude-haiku-5-5",
+  "tokens_at_last_question": 791410,
+  "turns": 1960,
+  "update_turns": 127
  },
  "s06/L1": {
-  "sha256": "40144b2e4fdd9f21745a4269304c238fe0530da5a76051bbe1a09088aa73b136",
-  "tokens_at_last_question_est": 29322,
-  "turns": 135,
-  "update_turns": 35
+  "calibration_rounds": 2,
+  "filler_chars": 301841,
+  "history_chars_at_last_question": 329344,
+  "sha256": "fd9f7bb71aeec13816e98b67a2bbf0df86303a746c1a9c709e5ab20864982d57",
+  "target_tokens": 150000,
+  "token_count_model": "claude-haiku-5-5",
+  "tokens_at_last_question": 150237,
+  "turns": 435,
+  "update_turns": 126
  },
  "s06/L2": {
-  "sha256": "15019131a7ff38e006160d38832b243c3cfa0ea69b3ab7e9fb52d4067575f043",
-  "tokens_at_last_question_est": 146201,
-  "turns": 574,
-  "update_turns": 35
+  "calibration_rounds": 1,
+  "filler_chars": 1760000,
+  "history_chars_at_last_question": 1744255,
+  "sha256": "e184625cfc76df4982cd549099f0bf866322543f206dc5509664d2e37cfafc6c",
+  "target_tokens": 800000,
+  "token_count_model": "claude-haiku-5-5",
+  "tokens_at_last_question": 789210,
+  "turns": 1974,
+  "update_turns": 126
  },
  "s07/L1": {
-  "sha256": "1342dc526526167c706c6a34250094b1ec4fc6f5c6c077d2a9e5fe710db2dfb4",
-  "tokens_at_last_question_est": 29268,
-  "turns": 147,
-  "update_turns": 34
+  "calibration_rounds": 2,
+  "filler_chars": 306147,
+  "history_chars_at_last_question": 332893,
+  "sha256": "a856ab082131b926bf6df53d5b0acdc1c85b5198c3c820ca02512c60c3d31f31",
+  "target_tokens": 150000,
+  "token_count_model": "claude-haiku-5-5",
+  "tokens_at_last_question": 150046,
+  "turns": 454,
+  "update_turns": 135
  },
  "s07/L2": {
-  "sha256": "42e4c3e93b977b574b82a3800fb99f6c1e5015e36e0ac2926acfcce32d72ba24",
-  "tokens_at_last_question_est": 146237,
-  "turns": 578,
-  "update_turns": 34
+  "calibration_rounds": 1,
+  "filler_chars": 1760000,
+  "history_chars_at_last_question": 1743365,
+  "sha256": "2c4a6faedd67c1820618633a2d3f8de8b86c85e0669e18ac9f3b480104ed1baf",
+  "target_tokens": 800000,
+  "token_count_model": "claude-haiku-5-5",
+  "tokens_at_last_question": 789023,
+  "turns": 1988,
+  "update_turns": 135
  },
  "s08/L1": {
-  "sha256": "440b2e10ddf75747cda4b0fcc3c53eb8409718565ef54476130dd30032b07c42",
-  "tokens_at_last_question_est": 29345,
-  "turns": 131,
-  "update_turns": 34
+  "calibration_rounds": 2,
+  "filler_chars": 306642,
+  "history_chars_at_last_question": 332647,
+  "sha256": "db72bff953a63ed0303450e352419046753906a184bd8e16d397306c66237479",
+  "target_tokens": 150000,
+  "token_count_model": "claude-haiku-5-5",
+  "tokens_at_last_question": 150146,
+  "turns": 445,
+  "update_turns": 126
  },
  "s08/L2": {
-  "sha256": "8076162bcffbb9286087164ccf776535640b2476071952fcc89d98c5781f5864",
-  "tokens_at_last_question_est": 145394,
-  "turns": 576,
-  "update_turns": 34
+  "calibration_rounds": 1,
+  "filler_chars": 1760000,
+  "history_chars_at_last_question": 1747191,
+  "sha256": "83ba53ff07f7f844fa48d7179ec7781d1dfe917540b8ee1dd3df951f2d68d08d",
+  "target_tokens": 800000,
+  "token_count_model": "claude-haiku-5-5",
+  "tokens_at_last_question": 789660,
+  "turns": 2002,
+  "update_turns": 126
  },
  "s09/L1": {
-  "sha256": "441d464e25d85f3e2b0162f29a4c8b0ba308007111aa53c4bbfd41d678770428",
-  "tokens_at_last_question_est": 29258,
-  "turns": 149,
-  "update_turns": 32
+  "calibration_rounds": 2,
+  "filler_chars": 301402,
+  "history_chars_at_last_question": 332785,
+  "sha256": "f129e350f724bf1f9ebebcb5a1971df23b1ee8258670e9d94fd93e2e52380a38",
+  "target_tokens": 150000,
+  "token_count_model": "claude-haiku-5-5",
+  "tokens_at_last_question": 150166,
+  "turns": 456,
+  "update_turns": 136
  },
  "s09/L2": {
-  "sha256": "c431119fafe7c9bbeb3f044bef11eb7399e87cbbd21b0aa798bbe2c1fa86b805",
-  "tokens_at_last_question_est": 145911,
-  "turns": 584,
-  "update_turns": 32
+  "calibration_rounds": 1,
+  "filler_chars": 1760000,
+  "history_chars_at_last_question": 1755126,
+  "sha256": "1bee5167551682c90687f5219a163017f3d8b3f28c4d1512cf9449688cd9ab34",
+  "target_tokens": 800000,
+  "token_count_model": "claude-haiku-5-5",
+  "tokens_at_last_question": 794518,
+  "turns": 2005,
+  "update_turns": 136
  },
  "s10/L1": {
-  "sha256": "2e34aa01bd348b48b333b086942d9016d4da7ddbc97bf591cd2818d9afd1a948",
-  "tokens_at_last_question_est": 29099,
-  "turns": 140,
-  "update_turns": 33
+  "calibration_rounds": 2,
+  "filler_chars": 301284,
+  "history_chars_at_last_question": 332400,
+  "sha256": "a88aa4e795fb482201ba8e43606d2820c301bab96826b98be9e19c53d26611b6",
+  "target_tokens": 150000,
+  "token_count_model": "claude-haiku-5-5",
+  "tokens_at_last_question": 150032,
+  "turns": 452,
+  "update_turns": 135
  },
  "s10/L2": {
-  "sha256": "15b0b6999332464b0dc652d145c2f314357225c7ce7d19b26c43696c5dc43563",
-  "tokens_at_last_question_est": 145547,
-  "turns": 591,
-  "update_turns": 33
+  "calibration_rounds": 1,
+  "filler_chars": 1760000,
+  "history_chars_at_last_question": 1752879,
+  "sha256": "33d8c1e6c8236e0bccd28de588406b904deb00fd4ab38881e059316c87137156",
+  "target_tokens": 800000,
+  "token_count_model": "claude-haiku-5-5",
+  "tokens_at_last_question": 793847,
+  "turns": 1989,
+  "update_turns": 135
  },
  "s11/L1": {
-  "sha256": "4128f7f05e193dbdb37e68d7ac16a4e9395ac7ff4ffe1faafd75d75712717577",
-  "tokens_at_last_question_est": 29427,
-  "turns": 132,
-  "update_turns": 34
+  "calibration_rounds": 2,
+  "filler_chars": 304680,
+  "history_chars_at_last_question": 331578,
+  "sha256": "29d9b37a3ee75497cd3a276c92e3b14b8fa25fc7705da9fa31b14764f9a626dc",
+  "target_tokens": 150000,
+  "token_count_model": "claude-haiku-5-5",
+  "tokens_at_last_question": 150473,
+  "turns": 462,
+  "update_turns": 130
  },
  "s11/L2": {
-  "sha256": "46acb4fa411de6a4dd95766b6af60c813dcc88a3409f88384b51e330159f76bf",
-  "tokens_at_last_question_est": 146320,
-  "turns": 576,
-  "update_turns": 34
+  "calibration_rounds": 1,
+  "filler_chars": 1760000,
+  "history_chars_at_last_question": 1744703,
+  "sha256": "5e86546a384f042b4e27fb1020dfa8d541ca6b49ccbaf5085139125e4fa20a2e",
+  "target_tokens": 800000,
+  "token_count_model": "claude-haiku-5-5",
+  "tokens_at_last_question": 787798,
+  "turns": 2022,
+  "update_turns": 130
  },
  "s12/L1": {
-  "sha256": "4a214939992402a1c9e75b945a1986d6bdf1d80f2968adb0e1ceeb7f9e737179",
-  "tokens_at_last_question_est": 29373,
-  "turns": 128,
-  "update_turns": 35
+  "calibration_rounds": 2,
+  "filler_chars": 302708,
+  "history_chars_at_last_question": 329799,
+  "sha256": "e1a78f50502c91101bb9160a6e46b3cc6c690a25ada11f236a19424b9b05cbca",
+  "target_tokens": 150000,
+  "token_count_model": "claude-haiku-5-5",
+  "tokens_at_last_question": 149471,
+  "turns": 479,
+  "update_turns": 138
  },
  "s12/L2": {
-  "sha256": "41d4c9f308de885971bcd0a1130c68cea23f93dc898d0633550600b2106ebb5c",
-  "tokens_at_last_question_est": 146066,
-  "turns": 604,
-  "update_turns": 35
+  "calibration_rounds": 1,
+  "filler_chars": 1760000,
+  "history_chars_at_last_question": 1755180,
+  "sha256": "3d3058b170601cf04e19d33bb8eb72929260d94ec1485a1dff1e5688f700504c",
+  "target_tokens": 800000,
+  "token_count_model": "claude-haiku-5-5",
+  "tokens_at_last_question": 795931,
+  "turns": 1987,
+  "update_turns": 138
  }
 }

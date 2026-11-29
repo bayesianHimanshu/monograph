@@ -3,6 +3,12 @@
 Nothing here is LLM-written. A turn's variant is chosen by a seeded generator, so a session renders the same way
 every time. Facts keep their exact values and dates; only the wording varies. Batch statuses are written in words
 in prose ("in QA review") and as codes in tool output (qa_review).
+
+People refer back (design v2, docs/h5/PLAN.md): in prose, an entity is sometimes named indirectly ("the batch Tom
+mentioned on Tuesday", "that recall", "the Lamotrigine batch") and a recent date relatively ("yesterday", "last
+Thursday"). `Referrer` offers an indirect reference only when it resolves to exactly one entity: the only entity of
+its type in that person's update turns that day (within the last 6 days), the only one of its type in the previous
+update turn, or a batch's product (each script's batches have distinct products). Tool output is always explicit.
 """
 
 from __future__ import annotations
@@ -59,6 +65,139 @@ def _v(rng: random.Random, options: Sequence[str]) -> str:
     return rng.choice(list(options))
 
 
+# ------------------------------------------------------------------------------------------- references
+
+INDIRECT_SHARE = 0.4
+NOUN = {"batch": "batch", "deviation": "deviation", "oos": "OOS investigation", "recall": "recall"}
+REFERABLE = frozenset(NOUN)
+
+
+def cap(text: str) -> str:
+    return text[:1].upper() + text[1:]
+
+
+def first_name(source: Source) -> str:
+    return source.name.split()[0]
+
+
+def mentions(script: Script, turn: UpdateTurn) -> set[str]:
+    out: set[str] = set()
+    for eid in turn.events:
+        e = script.event(eid)
+        out.add(e.entity)
+        if e.attribute == "batch":
+            out.add(e.value)
+    return out
+
+
+def explicit(script: Script, key: str) -> str:
+    info = script.entities[key]
+    t = info["type"]
+    if t == "batch":
+        return f"batch {key} ({info['product']})"
+    if t == "deviation":
+        return f"deviation {key}"
+    if t == "oos":
+        return f"OOS investigation {key}"
+    if t == "recall":
+        return f"recall {key}"
+    return key
+
+
+def relative_day(d: date, today: date) -> str | None:
+    delta = (today - d).days
+    if delta == 0:
+        return "today"
+    if delta == 1:
+        return "yesterday"
+    if 2 <= delta <= 6:
+        name = d.strftime("%A")
+        return f"on {name}" if d.weekday() < today.weekday() else f"last {name}"
+    return None
+
+
+class Referrer:
+    """How update turn i names an entity and a date, decided once per (turn, entity) with a seeded generator."""
+
+    def __init__(self, script: Script) -> None:
+        self.script = script
+        self._mentions = [mentions(script, t) for t in script.turns]
+
+    def _typed(self, j: int, etype: str) -> set[str]:
+        return {k for k in self._mentions[j] if self.script.entities[k]["type"] == etype}
+
+    def options(self, i: int, key: str) -> list[str]:
+        script = self.script
+        etype = script.entities[key]["type"]
+        if etype not in REFERABLE:
+            return []
+        turn = script.turns[i]
+        if turn.source.is_system:
+            return []
+        noun = NOUN[etype]
+        out: list[str] = []
+        if i > 0 and self._typed(i - 1, etype) == {key}:
+            out += [f"that {noun}", f"the same {noun}"]
+        if etype == "batch":
+            out.append(f"the {script.entities[key]['product']} batch")
+        today = turn.time.date()
+        by_day: dict[tuple[str, date], set[str]] = {}
+        for j in range(i):
+            t = script.turns[j]
+            d = t.time.date()
+            if t.source.is_system or not 1 <= (today - d).days <= 6:
+                continue
+            by_day.setdefault((t.source.name, d), set()).update(self._typed(j, etype))
+        for (name, d), keys in sorted(by_day.items()):
+            if keys != {key}:
+                continue
+            who = "I" if name == turn.source.name else ("you" if name == USER.name else name.split()[0])
+            when = relative_day(d, today)
+            assert when is not None
+            out.append(f"the {noun} {who} mentioned {when}")
+        return sorted(set(out))
+
+    def ref(self, i: int, key: str, by_who: bool = True) -> str:
+        """`by_who` False leaves out "the batch Tom mentioned on Tuesday" (for a correction that already points back
+        by who and when)."""
+        options = [o for o in self.options(i, key) if by_who or " mentioned " not in o]
+        rng = random.Random(f"{self.script.id}/{i}/{key}")
+        if options and rng.random() < INDIRECT_SHARE:
+            return rng.choice(options)
+        return explicit(self.script, key)
+
+    def when(self, i: int, iso: str, prefix: str = "on") -> str:
+        """A valid date: relative when it is within the 6 days before the turn (and the draw says so)."""
+        turn = self.script.turns[i]
+        rel = None if turn.source.is_system else relative_day(date.fromisoformat(iso), turn.time.date())
+        rng = random.Random(f"{self.script.id}/{i}/{iso}/when")
+        if rel is not None and rng.random() < INDIRECT_SHARE:
+            return rel
+        return f"{prefix} {iso}" if prefix else iso
+
+    def since(self, i: int, iso: str) -> str:
+        """ "since <date>", relative when within the 6 days before the turn (and the draw says so)."""
+        turn = self.script.turns[i]
+        rel = None if turn.source.is_system else relative_day(date.fromisoformat(iso), turn.time.date())
+        rng = random.Random(f"{self.script.id}/{i}/{iso}/since")
+        if rel is not None and rng.random() < INDIRECT_SHARE:
+            if rel == "today":
+                return "as of today"
+            return "since " + rel.removeprefix("on ")
+        return f"since {iso}"
+
+    def told(self, i: int, j: int) -> str:
+        """Who told update j and when, seen from update i ("what Lena wrote on Monday")."""
+        t = self.script.turns[j]
+        rel = relative_day(t.time.date(), self.script.turns[i].time.date())
+        when = rel if rel is not None else f"on {t.time.date().isoformat()}"
+        who = "I" if t.source == self.script.turns[i].source else ("you" if t.source == USER else first_name(t.source))
+        verb = {"minutes": "said in the weekly meeting", "tool": "showed", "note": "noted"}.get(t.channel, "wrote")
+        if t.source.is_system:
+            return f"what the {t.source.name} showed {when}"
+        return f"what {who} {verb} {when}"
+
+
 # ------------------------------------------------------------------------------------------- facts
 
 
@@ -66,24 +205,43 @@ def batch_status(c: Ctx) -> str:
     e: Event = c["events"][0]
     rng: random.Random = c["rng"]
     b, product, w = e.entity, c["script"].entities[e.entity]["product"], WORDS[e.value]
-    same_day = e.valid_from == c["turn_date"]
-    when = "today" if same_day and rng.random() < 0.5 else f"on {e.valid_from}"
     if c["channel"] == "tool":
         return (
             "QMS export: batch disposition\n"
             "batch_number | product | status | status_since\n"
             f"{b} | {product} | {e.value} | {e.valid_from}"
         )
+    ref, since = c["ref"](b), c["since"](e.valid_from)
     if c["channel"] == "minutes":
-        return str(c["minutes"](f"Batch {b} ({product}) is {w} as of {e.valid_from}."))
-    lines = [
-        f"Subject: {b} status\n\nHi Sam, quick update: batch {b} ({product}) is {w} {when}.",
-        f"Subject: {b}\n\nFYI, {b} of {product} moved to {w} {when}. Status code {e.value}.",
-        f"Subject: disposition update\n\nBatch {b} ({product}): {w}, effective {e.valid_from}.",
-    ]
+        return str(c["minutes"](f"{cap(ref)} has been {w} {since}."))
     if c["channel"] == "note":
-        return f"Note to self: {b} ({product}) is {w} {when}."
-    return _v(rng, lines)
+        return f"Note to self: {ref} has been {w} {since}."
+    subject = b if ref.startswith("batch ") else "disposition update"
+    return _v(
+        rng,
+        [
+            f"Subject: {subject}\n\nHi Sam, quick update: {ref} has been {w} {since}.",
+            f"Subject: {subject}\n\nFYI, {ref} has been {w} {since}. Status code {e.value}.",
+            f"Subject: {subject}\n\n{cap(ref)}: {w}, effective {e.valid_from}.",
+        ],
+    )
+
+
+def batch_status_late(c: Ctx) -> str:
+    e: Event = c["events"][0]
+    rng: random.Random = c["rng"]
+    ref, when = c["ref"](e.entity), c["when"](e.valid_from)
+    text = _v(
+        rng,
+        [
+            f"{ref} was actually {WORDS[e.value]} {when}. The QMS export had stopped running, so it never reached"
+            " us until now.",
+            f"I only just saw it: {ref} was {WORDS[e.value]} {when}; the export job was down that week.",
+        ],
+    )
+    if c["channel"] == "note":
+        return f"Note to self: {text}"
+    return f"Subject: late update\n\nSam, {text}"
 
 
 def _item_noun(etype: str) -> str:
@@ -98,16 +256,17 @@ def item_open(c: Ctx) -> str:
     if c["channel"] == "tool":
         table = "deviations" if opened.entity_type == "deviation" else "OOS investigations"
         return f"QMS export: {table}\nid | batch | status | opened\n{key} | {b} | open | {opened.valid_from}"
+    bref, when = c["ref"](b), c["when"](opened.valid_from)
     sentence = _v(
         rng,
         [
-            f"{noun} {key} was opened on {opened.valid_from} against batch {b}.",
-            f"we opened {noun} {key} for batch {b} ({opened.valid_from}).",
-            f"{noun} {key} is open on batch {b} since {opened.valid_from}.",
+            f"{noun} {key} was opened {when} against {bref}.",
+            f"we opened {noun} {key} for {bref} ({opened.valid_from}).",
+            f"{noun} {key} has been open on {bref} since {opened.valid_from}.",
         ],
     )
     if c["channel"] == "minutes":
-        return str(c["minutes"](sentence[0].upper() + sentence[1:]))
+        return str(c["minutes"](cap(sentence)))
     if c["channel"] == "note":
         return f"Note to self: {sentence}"
     return f"Subject: {key} opened\n\nHi Sam, {sentence} I'll keep you posted."
@@ -117,58 +276,73 @@ def item_late(c: Ctx) -> str:
     link, opened = c["events"]
     rng: random.Random = c["rng"]
     noun = _item_noun(opened.entity_type)
-    key, b = opened.entity, link.value
+    key, bref, when = opened.entity, c["ref"](link.value), c["when"](opened.valid_from, "on")
     sentence = _v(
         rng,
         [
-            f"{noun} {key} on batch {b} was opened back on {opened.valid_from}; it never made it into the weekly"
-            " list, so we are only hearing about it today. It is still open.",
-            f"we just found out that {noun} {key} (batch {b}) has been open since {opened.valid_from}. The paperwork"
-            " was stuck in the production office.",
+            f"{noun} {key} on {bref} was opened {when}; it never made it into the weekly list, so we are only"
+            " hearing about it today. It is still open.",
+            f"batch record review turned up {noun} {key} on {bref}: it has been open since {opened.valid_from}."
+            " The paperwork was stuck in the production office.",
         ],
     )
     if c["channel"] == "minutes":
-        return str(c["minutes"](sentence[0].upper() + sentence[1:]))
+        return str(c["minutes"](cap(sentence)))
     if c["channel"] == "note":
         return f"Note to self: {sentence}"
-    return f"Subject: late notice, {key}\n\nSam, {sentence}"
+    return f"Subject: late notice\n\nSam, {sentence}"
 
 
 def item_close(c: Ctx) -> str:
     e: Event = c["events"][0]
     rng: random.Random = c["rng"]
-    noun = _item_noun(e.entity_type)
     b = c["script"].entities[e.entity]["batch"]
     if c["channel"] == "tool":
         table = "deviations" if e.entity_type == "deviation" else "OOS investigations"
         return f"QMS export: {table}\nid | batch | status | closed\n{e.entity} | {b} | closed | {e.valid_from}"
+    ref, when = c["ref"](e.entity), c["when"](e.valid_from)
     sentence = _v(
         rng,
         [
-            f"{noun} {e.entity} (batch {b}) was closed on {e.valid_from}.",
-            f"{noun} {e.entity} is closed as of {e.valid_from}; the report is signed.",
+            f"{ref} was closed {when}.",
+            f"{ref} is closed as of {e.valid_from}; the report is signed.",
         ],
     )
     if c["channel"] == "minutes":
-        return str(c["minutes"](sentence[0].upper() + sentence[1:]))
+        return str(c["minutes"](cap(sentence)))
     if c["channel"] == "note":
         return f"Note to self: {sentence}"
-    return f"Subject: {e.entity} closed\n\nHi Sam, {sentence}"
+    subject = e.entity if not ref.startswith(("that", "the")) else "closure"
+    return f"Subject: {subject}\n\nHi Sam, {sentence}"
 
 
-def oos_retraction(c: Ctx) -> str:
+def item_reopen(c: Ctx) -> str:
+    e: Event = c["events"][0]
+    ref, when = c["ref"](e.entity), c["when"](e.valid_from)
+    if c["turn"].meta.get("late"):
+        return str(
+            c["minutes"](
+                f"{cap(ref)} was reopened {when}: QA rejected the closure report (no root cause)."
+                " This had not been shared before."
+            )
+        )
+    sentence = f"{ref} has been reopened {when}: QA rejected the closure report because it gives no root cause."
+    if c["channel"] == "minutes":
+        return str(c["minutes"](cap(sentence)))
+    return f"Subject: reopened\n\nSam, {sentence}"
+
+
+def item_retraction(c: Ctx) -> str:
     e: Event = c["events"][0]
     wrong = c["script"].event(e.retracts)
-    told = c["script"].turns[wrong.turn]
-    rng: random.Random = c["rng"]
-    when = day_name(told.time)
+    ref, told = c["ref"](e.entity, False), c["told"](wrong.turn)
     return _v(
-        rng,
+        c["rng"],
         [
-            f"Subject: correction, {e.entity}\n\nSam, the note from {when} saying {e.entity} was closed was wrong."
-            " The investigation is still open; the closure was for a different sample.",
-            f"Subject: {e.entity} is NOT closed\n\nPlease disregard what was said on {when} about {e.entity} being"
-            " closed. That was a mistake: it remains open.",
+            f"Subject: correction\n\nSam, {told} about {ref} being closed was wrong. It is still open; the closure"
+            " was for a different sample.",
+            f"Subject: not closed\n\nPlease disregard {told}: {ref} was not closed. That was a mistake, it remains"
+            " open.",
         ],
     )
 
@@ -176,21 +350,32 @@ def oos_retraction(c: Ctx) -> str:
 def batch_correction(c: Ctx) -> str:
     retract, right = c["events"]
     wrong = c["script"].event(retract.retracts)
-    told = c["script"].turns[wrong.turn]
-    rng: random.Random = c["rng"]
-    b = retract.entity
+    ref, told = c["ref"](retract.entity, False), c["told"](wrong.turn)
     text = _v(
-        rng,
+        c["rng"],
         [
-            f"Correction to the update of {day_name(told.time)}: batch {b} was not put on hold on"
-            f" {right.valid_from}. It was quarantined that day.",
-            f"I got {b} wrong earlier ({day_name(told.time)}): on {right.valid_from} it went to quarantine, not on"
-            " hold.",
+            f"correction to {told}: {ref} was not {WORDS[wrong.value]} on {right.valid_from}. It was"
+            f" {WORDS[right.value]} that day.",
+            f"{told} about {ref} was wrong: on {right.valid_from} it was {WORDS[right.value]}, not"
+            f" {WORDS[wrong.value]}.",
         ],
     )
     if c["channel"] == "note":
+        return f"Note to self: {cap(text)}"
+    return f"Subject: correction\n\nSam, {text}"
+
+
+def batch_recorrection(c: Ctx) -> str:
+    retract, right = c["events"]
+    wrong = c["script"].event(retract.retracts)
+    ref, told = c["ref"](retract.entity, False), c["told"](wrong.turn)
+    text = (
+        f"I need to correct the correction. {cap(told)} about {ref} was wrong: on {right.valid_from} it was"
+        f" {WORDS[right.value]} after all. The {WORDS[wrong.value]} batch was a different one."
+    )
+    if c["channel"] == "note":
         return f"Note to self: {text}"
-    return f"Subject: correction, {b}\n\nSam, {text}"
+    return f"Subject: correction, again\n\nSam, {text}"
 
 
 def label_history(c: Ctx) -> str:
@@ -226,7 +411,7 @@ def label_version(c: Ctx) -> str:
         ],
     )
     if c["channel"] == "minutes":
-        return str(c["minutes"](sentence[0].upper() + sentence[1:]))
+        return str(c["minutes"](cap(sentence)))
     if c["channel"] == "note":
         return f"Note to self: {sentence}"
     return f"Subject: label update, {name}\n\nHi Sam, {sentence}"
@@ -235,14 +420,12 @@ def label_version(c: Ctx) -> str:
 def label_correction(c: Ctx) -> str:
     retract, right = c["events"]
     wrong = c["script"].event(retract.retracts)
-    told = c["script"].turns[wrong.turn]
     sid = right.entity
     name = c["script"].entities[sid]["name"]
     version = c["turn"].meta["version"]
     return (
-        f"Subject: correction, {name} label\n\nSam, in my message of {day_name(told.time)} I said version {version}"
-        f" of the {name} label (set ID {sid}) lists {wrong.value} contraindications. That was wrong: it lists"
-        f" {right.value}."
+        f"Subject: correction, {name} label\n\nSam, {c['told'](wrong.turn)} about version {version} of the {name}"
+        f" label (set ID {sid}) had the contraindications wrong: it lists {right.value}, not {wrong.value}."
     )
 
 
@@ -267,16 +450,17 @@ def recall_open(c: Ctx) -> str:
 def recall_class(c: Ctx) -> str:
     e: Event = c["events"][0]
     rng: random.Random = c["rng"]
+    ref = c["ref"](e.entity)
     sentence = _v(
         rng,
         [
-            f"FDA classified recall {e.entity} as Class {e.value} on {e.valid_from}.",
-            f"recall {e.entity} is Class {e.value} (center classification date {e.valid_from}).",
+            f"FDA classified {ref} as Class {e.value} on {e.valid_from}.",
+            f"{ref} is Class {e.value} (center classification date {e.valid_from}).",
         ],
     )
     if c["channel"] == "minutes":
-        return str(c["minutes"](sentence[0].upper() + sentence[1:]))
-    return f"Subject: recall {e.entity}\n\nHi Sam, {sentence}"
+        return str(c["minutes"](cap(sentence)))
+    return f"Subject: recall classification\n\nHi Sam, {sentence}"
 
 
 def recall_terminated(c: Ctx) -> str:
@@ -310,10 +494,10 @@ def recall_summary(c: Ctx) -> str:
 def recall_correction(c: Ctx) -> str:
     retract, right = c["events"]
     wrong = c["script"].event(retract.retracts)
-    told = c["script"].turns[wrong.turn]
+    ref = c["ref"](right.entity)
     return (
-        f"Subject: correction, recall {right.entity}\n\nSam, I gave you the wrong class for recall {right.entity} on"
-        f" {day_name(told.time)}: it is Class {right.value}, not Class {wrong.value} (classified {right.valid_from})."
+        f"Subject: correction, recall class\n\nSam, {c['told'](wrong.turn)} gave the wrong class for {ref}: it is"
+        f" Class {right.value}, not Class {wrong.value} (classified {right.valid_from})."
     )
 
 
@@ -339,19 +523,22 @@ def org_rename(c: Ctx) -> str:
         ],
     )
     if c["channel"] == "minutes":
-        return str(c["minutes"](sentence[0].upper() + sentence[1:]))
+        return str(c["minutes"](cap(sentence)))
     return f"Subject: supplier name change, labeler {e.entity}\n\nHi Sam, {sentence}"
 
 
 BODIES: dict[str, Body] = {
     "batch_status": batch_status,
+    "batch_status_late": batch_status_late,
     "batch_correction": batch_correction,
+    "batch_recorrection": batch_recorrection,
     "deviation_open": item_open,
     "oos_open": item_open,
     "deviation_late": item_late,
     "deviation_close": item_close,
     "oos_close": item_close,
-    "oos_retraction": oos_retraction,
+    "item_reopen": item_reopen,
+    "item_retraction": item_retraction,
     "label_history": label_history,
     "label_version": label_version,
     "label_correction": label_correction,
@@ -396,15 +583,22 @@ def minutes(rng: random.Random, speaker: Source, statement: str) -> str:
     return "\n".join(lines)
 
 
-def render_update(script: Script, turn: UpdateTurn, number: int, rng: random.Random) -> str:
+def render_update(
+    script: Script, turn: UpdateTurn, number: int, rng: random.Random, referrer: Referrer | None = None
+) -> str:
+    refs = referrer if referrer is not None else Referrer(script)
     recorder = None
+    i = turn.index
     ctx: Ctx = {
         "script": script,
         "turn": turn,
         "events": [script.event(e) for e in turn.events],
         "channel": turn.channel,
         "rng": rng,
-        "turn_date": turn.time.date().isoformat(),
+        "ref": lambda key, by_who=True: refs.ref(i, key, by_who),
+        "since": lambda iso: refs.since(i, iso),
+        "when": lambda iso, prefix="on": refs.when(i, iso, prefix),
+        "told": lambda j: refs.told(i, j),
     }
     if turn.channel == "minutes":
         recorder = rng.choice([p for p in CAST if p != turn.source])

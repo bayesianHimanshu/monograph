@@ -3,8 +3,8 @@
 A question is asked after update turn `after` (and before the next one), at time `at`. Its gold is computed by
 `temporal/gold.py` from what was recorded before `at`. Rules that keep the questions honest:
 
-* M1, M2, M3 and M5 never concern a fact touched by a correction (a retraction, a corrected value or a late
-  arrival); those are M4's;
+* M1, M2 and M3 never concern a fact touched by a correction (a retraction, a corrected value or a late
+  arrival), and M5 never concerns a decision a correction changes; those are M4's;
 * M1 and M5 concern something that changed before (so a stale answer exists); M2 dates fall where the value
   differs from today's, never on a change date; M3 has at least one change after its date;
 * every M4 question is one whose answer would differ if the correction were ignored ("naive" knowledge: the
@@ -328,16 +328,33 @@ def _relevant(k: Knowledge, batch: str) -> list[tuple[str, str]]:
     return pairs
 
 
+_RELEASE: dict[tuple[str, int, str], bool] = {}
+_NAIVE: dict[str, Script] = {}
+
+
+def _release_at(script: Script, after: int, batch: str) -> bool:
+    key = (script.id, after, batch)
+    if key not in _RELEASE:
+        _RELEASE[key] = Knowledge(script, ask_time(script, after)).release(batch)[0]
+    return _RELEASE[key]
+
+
+def _naive(script: Script) -> Script:
+    if script.id not in _NAIVE or _NAIVE[script.id].events[0].id != script.events[0].id:
+        _NAIVE[script.id] = naive(script)
+    return _NAIVE[script.id]
+
+
 def m5(script: Script, rng: random.Random, after: int) -> Iterator[dict[str, Any]]:
     at = ask_time(script, after)
     k = Knowledge(script, at)
     for batch, info in script.entities.items():
         if info["type"] != "batch" or k.current(batch, "status") is None:
             continue
-        if any(touched(k, e, a) for e, a in _relevant(k, batch)):
-            continue
         ok, blockers = k.release(batch)
-        earlier = [Knowledge(script, ask_time(script, i)).release(batch)[0] for i in range(after)]
+        if Knowledge(_naive(script), at).release(batch)[0] != ok:
+            continue  # a correction decides this one: it is M4's
+        earlier = [_release_at(script, i, batch) for i in range(after)]
         if (not ok) not in earlier:
             continue  # the decision never was otherwise: no stale answer exists
         yield _q(
@@ -505,7 +522,13 @@ def generate(script: Script, per_type: int, seed: int = SEED) -> list[dict[str, 
     for qtype in TYPES:
         rng = random.Random(f"{seed}/{script.id}/{qtype}")
         cands = [q for after in range(first, len(script.turns)) for q in GENERATORS[qtype](script, rng, after)]
-        picked = _pick(cands, per_type, rng)
+        if qtype == "M5":  # balance the decision, so answering "no" every time is not rewarded
+            yes = [q for q in cands if q["gold"]["decision"] == "yes"]
+            no = [q for q in cands if q["gold"]["decision"] == "no"]
+            n_yes = min(len(yes), (per_type + 1) // 2)
+            picked = _pick(yes, n_yes, rng) + _pick(no, per_type - n_yes, rng)
+        else:
+            picked = _pick(cands, per_type, rng)
         if len(picked) < per_type:
             raise ValueError(f"{script.id}: only {len(picked)} {qtype} candidates, {per_type} needed")
         out += picked

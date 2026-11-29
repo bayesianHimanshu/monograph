@@ -92,13 +92,23 @@ def test_the_committed_stream_and_questions_are_what_the_build_writes(world: dic
     assert json.loads(json.dumps(qs)) == _read("questions.json")["questions"]
 
 
-def test_every_script_has_the_four_kinds_of_correction(scripts: list[Script]) -> None:
+def test_every_script_follows_the_v2_recipe(scripts: list[Script]) -> None:
+    """docs/h5/PLAN.md, "Redesign (v2)": at least 8 corrections, 2 of them corrections of a correction, 4 late
+    arrivals, 8 batches with 5 or more status changes, and reopened items."""
+    from monograph.temporal.gold import Knowledge
+
     for s in scripts:
-        notes = [e.note for e in s.events]
-        assert notes.count("retraction") >= 2, s.id
-        assert "late" in notes
-        assert notes.count("correction") >= 2
-        assert any(e.entity_type == "oos" and e.kind == "retract" for e in s.events)
+        retracted = {e.retracts for e in s.events if e.kind == "retract"}
+        assert len(retracted) >= 8, s.id
+        chained = [e for e in s.events if e.note == "correction" and e.id in retracted]
+        assert len(chained) >= 2, s.id
+        late_turns = {e.turn for e in s.events if e.note == "late"}
+        assert len(late_turns) >= 4, s.id
+        batches = [k for k, v in s.entities.items() if v["type"] == "batch"]
+        assert len(batches) == 8
+        everything = Knowledge(s, datetime(2100, 1, 1))
+        assert all(len(everything.timeline(b, "status")) >= 5 for b in batches), s.id
+        assert any(t.template == "item_reopen" for t in s.turns), s.id
 
 
 def test_no_fact_is_valid_after_the_turn_that_tells_it(scripts: list[Script]) -> None:
