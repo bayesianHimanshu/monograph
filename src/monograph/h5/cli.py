@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import time
 from pathlib import Path
-from typing import Annotated
+from typing import TYPE_CHECKING, Annotated
 
 import typer
 
@@ -14,6 +14,9 @@ h5_app = typer.Typer(no_args_is_help=True, help="H5: temporal graph memory beats
 Root = Annotated[Path, typer.Option("--root", help="Repository root.")]
 
 EXPERIMENT = "H5"
+
+if TYPE_CHECKING:
+    from monograph.h5.run import MemoryFactory
 
 
 @h5_app.command("fetch")
@@ -61,22 +64,158 @@ def fetch_cmd(
     typer.echo(f"wrote {f.write_json(root / f.FILLER, filler)} ({chars} characters of filler)")
 
 
+RESPONSES = Path("data/h5/responses")
+BUDGET_FILE = Path("experiments/h5/budget.json")
+PROBE_STOP_AT = 0.95
+
+
 @h5_app.command("build")
 def build_cmd(root: Root = Path()) -> None:
     """Write the event stream (fixtures/h5/stream.json) and the questions with gold (fixtures/h5/questions.json)."""
-    import json
     from collections import Counter
 
-    from monograph.temporal.questions import generate
-    from monograph.temporal.stream import build_scripts, scripts_json
+    from monograph.h5 import data
 
-    fixtures = root / "fixtures" / "h5"
-    scripts = build_scripts(json.loads((fixtures / "world.json").read_text(encoding="utf-8")))
-    per_type = {"probe": 4, "dev": 5, "test": 5}
-    questions = [q for s in scripts for q in generate(s, per_type[s.split])]
-    for name, payload in (("stream.json", scripts_json(scripts)), ("questions.json", {"questions": questions})):
-        text = json.dumps(payload, indent=1, sort_keys=True, ensure_ascii=False) + "\n"
-        (fixtures / name).write_text(text, encoding="utf-8")
+    scripts, questions = data.build(root)
+    events = sum(len(s.events) for s in scripts)
     notes = Counter(e.note for s in scripts for e in s.events)
-    typer.echo(f"wrote stream.json: {len(scripts)} scripts {dict(sorted(notes.items()))}")
-    typer.echo(f"wrote questions.json: {len(questions)} questions")
+    typer.echo(f"wrote {data.STREAM}: {len(scripts)} scripts, {events} events {dict(sorted(notes.items()))}")
+    by = Counter((q["split"], q["type"]) for q in questions)
+    typer.echo(f"wrote {data.QUESTIONS}: {len(questions)} questions {dict(sorted(by.items()))}")
+
+
+@h5_app.command("sessions")
+def sessions_cmd(root: Root = Path()) -> None:
+    """Render every session at its lengths; write the manifest fixtures/h5/sessions.json."""
+    from monograph.h5 import data
+
+    manifest = data.manifest(root)
+    for key, m in manifest.items():
+        typer.echo(
+            f"{key}: {m['turns']} turns ({m['update_turns']} updates), ~{m['tokens_at_last_question_est']}"
+            " tokens at the last question"
+        )
+    typer.echo(f"wrote {data.write(root / data.SESSIONS, manifest)}")
+
+
+def memory_factory(arm: str, model: str, length: str, root: Path, llm: object | None = None) -> MemoryFactory:
+    """The memory each session of an arm gets."""
+    if arm == "C0":
+        from monograph.memory.c0 import FullHistory
+
+        return lambda script, session, questions: FullHistory(session, questions)
+    raise typer.BadParameter(f"arm {arm} is not available yet")
+
+
+def _run(
+    root: Path, model: str, arm: str, length: str, split: str, workers: int, only: list[str] | None = None
+) -> list[dict[str, object]]:
+    from typing import Any
+
+    import anthropic
+
+    from monograph.agent.llm import AnthropicToolClient, CachedToolClient, ToolResponseCache
+    from monograph.h5 import data
+    from monograph.h5.run import PROBE, Config, configs, run_config
+    from monograph.qa.run import Writer
+
+    config = Config(model, arm, length)
+    allowed = [PROBE] if split == "probe" else configs()
+    if config not in allowed or split not in ("probe", "dev", "test"):
+        raise typer.BadParameter(f"{model} {arm} {length} {split} is not a pre-registered configuration")
+    clean = wiring.require_clean_tree(root) if split == "test" else None
+    if split == "test":
+        from monograph.h5 import pins
+
+        drift = pins.frozen_drift(root)
+        if drift:
+            typer.echo(f"refusing the test run: PREREG frozen files changed or missing: {drift}", err=True)
+            raise typer.Exit(1)
+    scripts = [s for s in data.scripts(root) if s.split == split and (not only or s.id in only)]
+    qs = [q for q in data.questions(root) if q["split"] == split and (not only or q["script"] in only)]
+    sessions = data.sessions(scripts, qs, data.filler(root), length)
+    writer = wiring.results_writer(root, EXPERIMENT, clean_commit=clean)
+    write = Writer(writer.write)
+    sdk = anthropic.Anthropic(max_retries=8)
+    network: Any = AnthropicToolClient(sdk)
+    extra: dict[str, Any] = {
+        "questions_sha256": data.sha256_file(data.path(root, data.QUESTIONS)),
+        "stream_sha256": data.sha256_file(data.path(root, data.STREAM)),
+    }
+    guard = None
+    if split == "test":
+        from monograph.agent.budget import BudgetedClient, BudgetExceeded, open_guard
+
+        try:
+            guard = open_guard(root / BUDGET_FILE, root / "results" / "h5", "h5", "test", write)
+        except BudgetExceeded as exc:
+            typer.echo(f"refusing the test run: {exc}", err=True)
+            raise typer.Exit(1) from exc
+        network = BudgetedClient(network, guard)
+        extra["ledgered"] = True
+    client = CachedToolClient(network, ToolResponseCache(root / RESPONSES / "agent"))
+    factory = memory_factory(arm, model, length, root, (sdk, guard))
+    totals = run_config(
+        config,
+        split,
+        scripts,
+        sessions,
+        qs,
+        factory,
+        client,
+        write,
+        workers,
+        typer.echo,
+        extra,
+    )
+    if guard is not None and guard.tripped:
+        typer.echo(
+            f"stopped at the approved cap: test spend USD {guard.spent:.2f} of USD {guard.cap.usd:.2f}", err=True
+        )
+    records = totals.records
+    correct = sum(bool(r["correct"]) for r in records)
+    cost = sum(float(r["cost_usd"]) for r in records if not r["from_cache"]) + float(totals.prepare_cost)
+    typer.echo(
+        f"{model} {arm} {length} {split}: {len(records)} questions, {correct} correct, "
+        f"{client.network_calls} API calls, new spend USD {cost:.2f}"
+    )
+    return records
+
+
+@h5_app.command("run")
+def run_cmd(
+    arm: Annotated[str, typer.Option(help="C0, C1, C2, C3 or C3-oracle")],
+    length: Annotated[str, typer.Option(help="L1 or L2")],
+    model: Annotated[str, typer.Option(help="claude-haiku-5-5 or claude-sonnet-5-5")],
+    split: Annotated[str, typer.Option(help="dev or test")] = "dev",
+    workers: Annotated[int, typer.Option(help="Sessions run concurrently.")] = 4,
+    only: Annotated[list[str] | None, typer.Option("--only", help="Only these scripts.")] = None,
+    root: Root = Path(),
+) -> None:
+    """Run one pre-registered configuration on one split (responses cached; results appended to results/h5)."""
+    _run(root, model, arm, length, split, workers, only)
+
+
+@h5_app.command("probe")
+def probe_cmd(root: Root = Path()) -> None:
+    """The floor probe: C0 with Haiku on the 24 probe questions. Stop if C0 scores 0.95 or more."""
+    from monograph.h5.run import HAIKU
+
+    records = _run(root, HAIKU, "C0", "probe", "probe", 1)
+    for line in probe_lines(records):
+        typer.echo(line)
+
+
+def probe_lines(records: list[dict[str, object]]) -> list[str]:
+    lines = []
+    for t in ("M1", "M2", "M3", "M4", "M5", "M6"):
+        rs = [r for r in records if r["type"] == t]
+        lines.append(f"{t}: {sum(bool(r['correct']) for r in rs)}/{len(rs)}")
+    acc = sum(bool(r["correct"]) for r in records) / len(records) if records else 0.0
+    verdict = (
+        "STOP: 0.95 or more, long chat history alone is enough" if acc >= PROBE_STOP_AT else "continue: under 0.95"
+    )
+    lines.append(
+        f"C0 accuracy on the probe: {acc:.3f} ({sum(bool(r['correct']) for r in records)}/{len(records)}); {verdict}"
+    )
+    return lines

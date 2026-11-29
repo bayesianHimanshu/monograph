@@ -1,0 +1,152 @@
+{
+ "probe/probe": {
+  "sha256": "10303585eff0c3f2cd0b1cc935831fa9f8db1e3b512c1188fb002703b3c5bf05",
+  "tokens_at_last_question_est": 73119,
+  "turns": 304,
+  "update_turns": 36
+ },
+ "s01/L1": {
+  "sha256": "6db4901b407a6b6dd0b6f89684cdc947d5aa8e61315b8ddf6f248079e5c6bb49",
+  "tokens_at_last_question_est": 29729,
+  "turns": 134,
+  "update_turns": 34
+ },
+ "s01/L2": {
+  "sha256": "29f221f296504c0d2b326f0ee742e137eb7126f9d7cae27ad90902e81b49f8ea",
+  "tokens_at_last_question_est": 146592,
+  "turns": 575,
+  "update_turns": 34
+ },
+ "s02/L1": {
+  "sha256": "68b033367782032028a601903170e320d4669c80ce61eb4ca6d3d5a6050d17fd",
+  "tokens_at_last_question_est": 29601,
+  "turns": 139,
+  "update_turns": 35
+ },
+ "s02/L2": {
+  "sha256": "85a9d937338db62516e685a7920f0b7960da1d1101262ff0c7ca3d54ea97bdfe",
+  "tokens_at_last_question_est": 145953,
+  "turns": 557,
+  "update_turns": 35
+ },
+ "s03/L1": {
+  "sha256": "621770a9409a9f2653e8fb2492ca43b8c045a44379455549058cdffa5e100693",
+  "tokens_at_last_question_est": 29935,
+  "turns": 142,
+  "update_turns": 36
+ },
+ "s03/L2": {
+  "sha256": "5ccc117639a82fa4ad8f4dc1ac920f85b5185ec0e46853c919ddec93ea27c606",
+  "tokens_at_last_question_est": 146746,
+  "turns": 591,
+  "update_turns": 36
+ },
+ "s04/L1": {
+  "sha256": "396b4bf91365a7d6ea0b0fc1e26fb4e4aa24aa33d8a5b1fba5324dab098f0067",
+  "tokens_at_last_question_est": 29663,
+  "turns": 136,
+  "update_turns": 34
+ },
+ "s04/L2": {
+  "sha256": "e4a9f44fbaeaf9c7c26e15056428a9d130cdc7f2a09389d7e0378d9f3df3bcfa",
+  "tokens_at_last_question_est": 145893,
+  "turns": 579,
+  "update_turns": 34
+ },
+ "s05/L1": {
+  "sha256": "19c6b85be613d1d9886199bd282ce84da0b87e414b9b36112f3f3c33ca96e8ae",
+  "tokens_at_last_question_est": 29790,
+  "turns": 142,
+  "update_turns": 34
+ },
+ "s05/L2": {
+  "sha256": "31c8c5b2e6fee6c223a9dabd22c9aadd180d5df577aaa650b797d886578e9620",
+  "tokens_at_last_question_est": 146387,
+  "turns": 595,
+  "update_turns": 34
+ },
+ "s06/L1": {
+  "sha256": "40144b2e4fdd9f21745a4269304c238fe0530da5a76051bbe1a09088aa73b136",
+  "tokens_at_last_question_est": 29322,
+  "turns": 135,
+  "update_turns": 35
+ },
+ "s06/L2": {
+  "sha256": "15019131a7ff38e006160d38832b243c3cfa0ea69b3ab7e9fb52d4067575f043",
+  "tokens_at_last_question_est": 146201,
+  "turns": 574,
+  "update_turns": 35
+ },
+ "s07/L1": {
+  "sha256": "1342dc526526167c706c6a34250094b1ec4fc6f5c6c077d2a9e5fe710db2dfb4",
+  "tokens_at_last_question_est": 29268,
+  "turns": 147,
+  "update_turns": 34
+ },
+ "s07/L2": {
+  "sha256": "42e4c3e93b977b574b82a3800fb99f6c1e5015e36e0ac2926acfcce32d72ba24",
+  "tokens_at_last_question_est": 146237,
+  "turns": 578,
+  "update_turns": 34
+ },
+ "s08/L1": {
+  "sha256": "440b2e10ddf75747cda4b0fcc3c53eb8409718565ef54476130dd30032b07c42",
+  "tokens_at_last_question_est": 29345,
+  "turns": 131,
+  "update_turns": 34
+ },
+ "s08/L2": {
+  "sha256": "8076162bcffbb9286087164ccf776535640b2476071952fcc89d98c5781f5864",
+  "tokens_at_last_question_est": 145394,
+  "turns": 576,
+  "update_turns": 34
+ },
+ "s09/L1": {
+  "sha256": "441d464e25d85f3e2b0162f29a4c8b0ba308007111aa53c4bbfd41d678770428",
+  "tokens_at_last_question_est": 29258,
+  "turns": 149,
+  "update_turns": 32
+ },
+ "s09/L2": {
+  "sha256": "c431119fafe7c9bbeb3f044bef11eb7399e87cbbd21b0aa798bbe2c1fa86b805",
+  "tokens_at_last_question_est": 145911,
+  "turns": 584,
+  "update_turns": 32
+ },
+ "s10/L1": {
+  "sha256": "2e34aa01bd348b48b333b086942d9016d4da7ddbc97bf591cd2818d9afd1a948",
+  "tokens_at_last_question_est": 29099,
+  "turns": 140,
+  "update_turns": 33
+ },
+ "s10/L2": {
+  "sha256": "15b0b6999332464b0dc652d145c2f314357225c7ce7d19b26c43696c5dc43563",
+  "tokens_at_last_question_est": 145547,
+  "turns": 591,
+  "update_turns": 33
+ },
+ "s11/L1": {
+  "sha256": "4128f7f05e193dbdb37e68d7ac16a4e9395ac7ff4ffe1faafd75d75712717577",
+  "tokens_at_last_question_est": 29427,
+  "turns": 132,
+  "update_turns": 34
+ },
+ "s11/L2": {
+  "sha256": "46acb4fa411de6a4dd95766b6af60c813dcc88a3409f88384b51e330159f76bf",
+  "tokens_at_last_question_est": 146320,
+  "turns": 576,
+  "update_turns": 34
+ },
+ "s12/L1": {
+  "sha256": "4a214939992402a1c9e75b945a1986d6bdf1d80f2968adb0e1ceeb7f9e737179",
+  "tokens_at_last_question_est": 29373,
+  "turns": 128,
+  "update_turns": 35
+ },
+ "s12/L2": {
+  "sha256": "41d4c9f308de885971bcd0a1130c68cea23f93dc898d0633550600b2106ebb5c",
+  "tokens_at_last_question_est": 146066,
+  "turns": 604,
+  "update_turns": 35
+ }
+}
