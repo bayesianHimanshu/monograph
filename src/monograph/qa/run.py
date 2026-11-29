@@ -60,11 +60,13 @@ def run_split(
     score: Callable[[dict[str, Any], Mapping[str, Any], set[str] | None], dict[str, Any]] | None = None,
     fresh_arm: bool = False,
     annotate: Callable[[dict[str, Any], Arm], None] | None = None,
+    arm_for: Callable[[Mapping[str, Any]], Arm] | None = None,
 ) -> list[dict[str, Any]]:
     """H2.1 passes its own metric prefix, cache tag, extra details (the cell), prompt versions, and a
     classifier that may refine a wrong answer's failure category. H1 also passes its answer model and scoring
     function, asks for a fresh arm per question (its arms hold per-question state) and annotates each record
-    from the arm."""
+    from the arm. H8 builds each question's arm from the question itself (`arm_for`: its world), which implies a
+    fresh arm per question."""
     versions = prompt_versions if prompt_versions is not None else PROMPT_VERSIONS
     local = threading.local()
     done: list[dict[str, Any]] = []
@@ -75,7 +77,9 @@ def run_split(
     def one(q: Mapping[str, Any]) -> None:
         if stopped.is_set():
             return  # the spend cap was reached: no new question starts
-        if fresh_arm or not hasattr(local, "arm"):
+        if arm_for is not None:
+            local.arm = arm_for(q)
+        elif fresh_arm or not hasattr(local, "arm"):
             local.arm = make_arm()
         arm: Arm = local.arm
         loop = AgentLoop(client, arm, model, system, settings, tag=tag, answer_model=answer_model)

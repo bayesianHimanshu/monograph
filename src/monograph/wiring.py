@@ -50,10 +50,18 @@ from monograph.validate.shacl_side import ShaclValidator
 
 
 def h2_excluded() -> tuple[type[BaseModel], ...]:
-    """Classes outside the H2 data: the H4 extraction views of the model (and their embedded values)."""
+    """Classes outside the H2 data: the H4 extraction views of the model (and their embedded values), and the H8
+    quality management system."""
     from monograph.core.models import LabelExtraction
 
-    return (LabelExtraction,)
+    return (LabelExtraction, *h8_classes())
+
+
+def h8_classes() -> tuple[type[BaseModel], ...]:
+    """The H8 quality management system's classes (docs/h8/PLAN.md)."""
+    from monograph.core import models as m
+
+    return (m.QmsUser, m.Batch, m.Deviation, m.OosInvestigation, m.Capa, m.Signature, m.Comment, m.AuditEvent)
 
 
 def build_spec() -> SchemaSpec:
@@ -102,13 +110,16 @@ def artifact_builder(spec: SchemaSpec, vocab: Vocabulary) -> ArtifactBuilder:
         renderers[AGE_FILE] = AgeProjectionGenerator(spec, h2_excluded()).render
         from monograph.ablation.cells import cell_renderers  # the H2.1 cells, from the same spec
 
-        renderers.update(cell_renderers(spec, check_pattern, h2_excluded()))
+        renderers.update(cell_renderers(spec, check_pattern, h2_excluded(), h8_classes()))
         from monograph.gen.warehouse import warehouse_renderers  # the H1 warehouse, from the same spec
 
         renderers.update(warehouse_renderers(spec, h2_excluded()))
         from monograph.gen.semantic_layer import semantic_renderers  # its semantic layer
 
         renderers.update(semantic_renderers(spec))
+        from monograph.actions.compile import action_renderers  # the H8 action ontology, from the same spec
+
+        renderers.update(action_renderers(spec))
     return ArtifactBuilder(renderers, time.perf_counter)
 
 

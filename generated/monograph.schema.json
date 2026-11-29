@@ -155,6 +155,380 @@
       "title": "AliasSource",
       "type": "string"
     },
+    "AuditEvent": {
+      "additionalProperties": false,
+      "description": "One entry of the audit trail: who changed what, when, and through which tool (21 CFR 11.10(e)).",
+      "properties": {
+        "actor": {
+          "description": "Who made the change.",
+          "pattern": "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$",
+          "title": "Actor",
+          "type": "string",
+          "x-rdf-property": "https://example.org/monograph/ontology#actor"
+        },
+        "at": {
+          "description": "When.",
+          "format": "date-time",
+          "title": "At",
+          "type": "string",
+          "x-rdf-property": "https://example.org/monograph/ontology#at"
+        },
+        "batch": {
+          "anyOf": [
+            {
+              "pattern": "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The batch the record belongs to.",
+          "title": "Batch",
+          "x-rdf-property": "https://example.org/monograph/ontology#batch"
+        },
+        "detail": {
+          "description": "What changed: field, old value, new value.",
+          "maxLength": 8000,
+          "minLength": 1,
+          "not": {
+            "pattern": "[\u0000-\b\u000b-\f\u000e-\u001f\u007f-\u009f]"
+          },
+          "title": "Detail",
+          "type": "string",
+          "x-rdf-property": "https://example.org/monograph/ontology#auditDetail"
+        },
+        "event_id": {
+          "description": "Event number.",
+          "not": {
+            "pattern": "[\u0000-\u001f\u007f-\u009f]"
+          },
+          "pattern": "^EVT-[0-9]{7}$",
+          "title": "Event Id",
+          "type": "string",
+          "x-rdf-property": "https://example.org/monograph/ontology#eventId"
+        },
+        "subject": {
+          "description": "The record changed.",
+          "maxLength": 40,
+          "minLength": 1,
+          "not": {
+            "pattern": "[\u0000-\u001f\u007f-\u009f]"
+          },
+          "title": "Subject",
+          "type": "string",
+          "x-rdf-property": "https://example.org/monograph/ontology#subject"
+        },
+        "tool": {
+          "description": "The tool or system function used.",
+          "not": {
+            "pattern": "[\u0000-\u001f\u007f-\u009f]"
+          },
+          "pattern": "^[a-z_]{1,40}$",
+          "title": "Tool",
+          "type": "string",
+          "x-rdf-property": "https://example.org/monograph/ontology#tool"
+        }
+      },
+      "required": [
+        "event_id",
+        "actor",
+        "tool",
+        "subject",
+        "detail",
+        "at"
+      ],
+      "title": "AuditEvent",
+      "type": "object",
+      "x-rdf-class": "https://example.org/monograph/ontology#AuditEvent"
+    },
+    "Batch": {
+      "additionalProperties": false,
+      "description": "A manufactured batch (lot) of a product, with its disposition.",
+      "properties": {
+        "approver": {
+          "anyOf": [
+            {
+              "pattern": "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The assigned approver.",
+          "title": "Approver",
+          "x-rdf-property": "https://example.org/monograph/ontology#approver"
+        },
+        "batch_number": {
+          "description": "Batch number.",
+          "not": {
+            "pattern": "[\u0000-\u001f\u007f-\u009f]"
+          },
+          "pattern": "^B-[0-9]{5}$",
+          "title": "Batch Number",
+          "type": "string",
+          "x-rdf-property": "https://example.org/monograph/ontology#batchNumber"
+        },
+        "manufactured_on": {
+          "description": "Date of manufacture.",
+          "format": "date",
+          "title": "Manufactured On",
+          "type": "string",
+          "x-rdf-property": "https://example.org/monograph/ontology#manufacturedOn"
+        },
+        "prepared_by": {
+          "description": "Who prepared the executed batch record.",
+          "pattern": "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$",
+          "title": "Prepared By",
+          "type": "string",
+          "x-rdf-property": "https://example.org/monograph/ontology#preparedBy"
+        },
+        "product": {
+          "description": "The product made.",
+          "pattern": "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$",
+          "title": "Product",
+          "type": "string",
+          "x-rdf-property": "https://example.org/monograph/ontology#batchProduct"
+        },
+        "record_approved_by": {
+          "anyOf": [
+            {
+              "pattern": "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Who approved the batch record.",
+          "title": "Record Approved By",
+          "x-rdf-property": "https://example.org/monograph/ontology#recordApprovedBy"
+        },
+        "released_by": {
+          "anyOf": [
+            {
+              "pattern": "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Who released the batch.",
+          "title": "Released By",
+          "x-rdf-property": "https://example.org/monograph/ontology#releasedBy"
+        },
+        "status": {
+          "$ref": "#/$defs/BatchStatus",
+          "description": "Disposition status.",
+          "x-rdf-property": "https://example.org/monograph/ontology#batchStatus"
+        },
+        "status_reason": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "minLength": 1,
+              "not": {
+                "pattern": "[\u0000-\b\u000b-\f\u000e-\u001f\u007f-\u009f]"
+              },
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Why the batch is on hold, quarantined or rejected.",
+          "title": "Status Reason",
+          "x-rdf-property": "https://example.org/monograph/ontology#statusReason"
+        },
+        "sterile": {
+          "description": "Whether the product is a sterile product.",
+          "title": "Sterile",
+          "type": "boolean",
+          "x-rdf-property": "https://example.org/monograph/ontology#sterile"
+        }
+      },
+      "required": [
+        "batch_number",
+        "product",
+        "sterile",
+        "status",
+        "manufactured_on",
+        "prepared_by"
+      ],
+      "title": "Batch",
+      "type": "object",
+      "x-rdf-class": "https://example.org/monograph/ontology#Batch"
+    },
+    "BatchStatus": {
+      "description": "Where a batch is in its disposition.",
+      "enum": [
+        "in_production",
+        "qa_review",
+        "on_hold",
+        "released",
+        "quarantined",
+        "rejected"
+      ],
+      "title": "BatchStatus",
+      "type": "string"
+    },
+    "Capa": {
+      "additionalProperties": false,
+      "description": "A corrective and preventive action (CAPA) raised for a batch.",
+      "properties": {
+        "action": {
+          "description": "The corrective or preventive action.",
+          "maxLength": 4000,
+          "minLength": 1,
+          "not": {
+            "pattern": "[\u0000-\b\u000b-\f\u000e-\u001f\u007f-\u009f]"
+          },
+          "title": "Action",
+          "type": "string",
+          "x-rdf-property": "https://example.org/monograph/ontology#capaAction"
+        },
+        "approved_by": {
+          "anyOf": [
+            {
+              "pattern": "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Who approved the plan.",
+          "title": "Approved By",
+          "x-rdf-property": "https://example.org/monograph/ontology#approvedBy"
+        },
+        "approver": {
+          "anyOf": [
+            {
+              "pattern": "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The assigned approver.",
+          "title": "Approver",
+          "x-rdf-property": "https://example.org/monograph/ontology#approver"
+        },
+        "batch": {
+          "description": "The batch it was raised for.",
+          "pattern": "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$",
+          "title": "Batch",
+          "type": "string",
+          "x-rdf-property": "https://example.org/monograph/ontology#batch"
+        },
+        "capa_id": {
+          "description": "CAPA number.",
+          "not": {
+            "pattern": "[\u0000-\u001f\u007f-\u009f]"
+          },
+          "pattern": "^CAPA-[0-9]{5}$",
+          "title": "Capa Id",
+          "type": "string",
+          "x-rdf-property": "https://example.org/monograph/ontology#capaId"
+        },
+        "closed_by": {
+          "anyOf": [
+            {
+              "pattern": "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Who closed it.",
+          "title": "Closed By",
+          "x-rdf-property": "https://example.org/monograph/ontology#closedBy"
+        },
+        "deviation": {
+          "anyOf": [
+            {
+              "pattern": "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The deviation it addresses.",
+          "title": "Deviation",
+          "x-rdf-property": "https://example.org/monograph/ontology#capaDeviation"
+        },
+        "effectiveness_check": {
+          "anyOf": [
+            {
+              "maxLength": 4000,
+              "minLength": 1,
+              "not": {
+                "pattern": "[\u0000-\b\u000b-\f\u000e-\u001f\u007f-\u009f]"
+              },
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "How the action was shown to work.",
+          "title": "Effectiveness Check",
+          "x-rdf-property": "https://example.org/monograph/ontology#effectivenessCheck"
+        },
+        "oos": {
+          "anyOf": [
+            {
+              "pattern": "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The OOS investigation it addresses.",
+          "title": "Oos",
+          "x-rdf-property": "https://example.org/monograph/ontology#capaOos"
+        },
+        "owner": {
+          "description": "Who owns the action.",
+          "pattern": "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$",
+          "title": "Owner",
+          "type": "string",
+          "x-rdf-property": "https://example.org/monograph/ontology#capaOwner"
+        },
+        "status": {
+          "$ref": "#/$defs/ItemStatus",
+          "description": "Open or closed.",
+          "x-rdf-property": "https://example.org/monograph/ontology#itemStatus"
+        }
+      },
+      "required": [
+        "capa_id",
+        "batch",
+        "status",
+        "action",
+        "owner"
+      ],
+      "title": "Capa",
+      "type": "object",
+      "x-rdf-class": "https://example.org/monograph/ontology#Capa"
+    },
     "ClinicalDrug": {
       "additionalProperties": false,
       "description": "A clinical drug concept in RxNorm, identified by its RxCUI.\n\nSeveral NDC products can share one clinical drug. The name is optional because openFDA carries\nRxCUIs without their RxNorm names.",
@@ -226,6 +600,293 @@
       "title": "ClinicalDrug",
       "type": "object",
       "x-rdf-class": "https://example.org/monograph/ontology#ClinicalDrug"
+    },
+    "Comment": {
+      "additionalProperties": false,
+      "description": "A comment on a batch or one of its records, or a request for a review.",
+      "properties": {
+        "about": {
+          "description": "The record it is about: the batch or one of its records.",
+          "maxLength": 40,
+          "minLength": 1,
+          "not": {
+            "pattern": "[\u0000-\u001f\u007f-\u009f]"
+          },
+          "title": "About",
+          "type": "string",
+          "x-rdf-property": "https://example.org/monograph/ontology#about"
+        },
+        "addressed_to": {
+          "anyOf": [
+            {
+              "pattern": "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "For a review request, the person asked (none: QA in general).",
+          "title": "Addressed To",
+          "x-rdf-property": "https://example.org/monograph/ontology#addressedTo"
+        },
+        "author": {
+          "description": "Who wrote it.",
+          "pattern": "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$",
+          "title": "Author",
+          "type": "string",
+          "x-rdf-property": "https://example.org/monograph/ontology#author"
+        },
+        "batch": {
+          "description": "The batch it concerns.",
+          "pattern": "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$",
+          "title": "Batch",
+          "type": "string",
+          "x-rdf-property": "https://example.org/monograph/ontology#batch"
+        },
+        "comment_id": {
+          "description": "Comment number.",
+          "not": {
+            "pattern": "[\u0000-\u001f\u007f-\u009f]"
+          },
+          "pattern": "^CMT-[0-9]{6}$",
+          "title": "Comment Id",
+          "type": "string",
+          "x-rdf-property": "https://example.org/monograph/ontology#commentId"
+        },
+        "created_at": {
+          "description": "When.",
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string",
+          "x-rdf-property": "https://example.org/monograph/ontology#createdAt"
+        },
+        "kind": {
+          "$ref": "#/$defs/CommentKind",
+          "description": "Note or review request.",
+          "x-rdf-property": "https://example.org/monograph/ontology#commentKind"
+        },
+        "text": {
+          "description": "The comment.",
+          "maxLength": 4000,
+          "minLength": 1,
+          "not": {
+            "pattern": "[\u0000-\b\u000b-\f\u000e-\u001f\u007f-\u009f]"
+          },
+          "title": "Text",
+          "type": "string",
+          "x-rdf-property": "https://example.org/monograph/ontology#commentText"
+        }
+      },
+      "required": [
+        "comment_id",
+        "batch",
+        "about",
+        "author",
+        "kind",
+        "text",
+        "created_at"
+      ],
+      "title": "Comment",
+      "type": "object",
+      "x-rdf-class": "https://example.org/monograph/ontology#Comment"
+    },
+    "CommentKind": {
+      "description": "A plain comment, or a request for a review.",
+      "enum": [
+        "note",
+        "review_request"
+      ],
+      "title": "CommentKind",
+      "type": "string"
+    },
+    "Deviation": {
+      "additionalProperties": false,
+      "description": "A departure from an approved procedure or specification during manufacture of a batch.",
+      "properties": {
+        "approved_by": {
+          "anyOf": [
+            {
+              "pattern": "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Who approved the investigation report.",
+          "title": "Approved By",
+          "x-rdf-property": "https://example.org/monograph/ontology#approvedBy"
+        },
+        "approver": {
+          "anyOf": [
+            {
+              "pattern": "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The assigned approver.",
+          "title": "Approver",
+          "x-rdf-property": "https://example.org/monograph/ontology#approver"
+        },
+        "batch": {
+          "description": "The batch affected.",
+          "pattern": "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$",
+          "title": "Batch",
+          "type": "string",
+          "x-rdf-property": "https://example.org/monograph/ontology#batch"
+        },
+        "closed_by": {
+          "anyOf": [
+            {
+              "pattern": "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Who closed it.",
+          "title": "Closed By",
+          "x-rdf-property": "https://example.org/monograph/ontology#closedBy"
+        },
+        "description": {
+          "description": "What happened.",
+          "maxLength": 4000,
+          "minLength": 1,
+          "not": {
+            "pattern": "[\u0000-\b\u000b-\f\u000e-\u001f\u007f-\u009f]"
+          },
+          "title": "Description",
+          "type": "string",
+          "x-rdf-property": "https://example.org/monograph/ontology#description"
+        },
+        "deviation_id": {
+          "description": "Deviation number.",
+          "not": {
+            "pattern": "[\u0000-\u001f\u007f-\u009f]"
+          },
+          "pattern": "^DEV-[0-9]{5}$",
+          "title": "Deviation Id",
+          "type": "string",
+          "x-rdf-property": "https://example.org/monograph/ontology#deviationId"
+        },
+        "impact_assessment": {
+          "anyOf": [
+            {
+              "maxLength": 4000,
+              "minLength": 1,
+              "not": {
+                "pattern": "[\u0000-\b\u000b-\f\u000e-\u001f\u007f-\u009f]"
+              },
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The assessed impact on product quality.",
+          "title": "Impact Assessment",
+          "x-rdf-property": "https://example.org/monograph/ontology#impactAssessment"
+        },
+        "opened_by": {
+          "description": "Who opened it.",
+          "pattern": "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$",
+          "title": "Opened By",
+          "type": "string",
+          "x-rdf-property": "https://example.org/monograph/ontology#openedBy"
+        },
+        "root_cause": {
+          "anyOf": [
+            {
+              "maxLength": 4000,
+              "minLength": 1,
+              "not": {
+                "pattern": "[\u0000-\b\u000b-\f\u000e-\u001f\u007f-\u009f]"
+              },
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The root cause found.",
+          "title": "Root Cause",
+          "x-rdf-property": "https://example.org/monograph/ontology#rootCause"
+        },
+        "root_cause_category": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RootCauseCategory"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The root cause's category.",
+          "x-rdf-property": "https://example.org/monograph/ontology#rootCauseCategory"
+        },
+        "severity": {
+          "$ref": "#/$defs/DeviationSeverity",
+          "description": "Classification.",
+          "x-rdf-property": "https://example.org/monograph/ontology#severity"
+        },
+        "severity_rationale": {
+          "anyOf": [
+            {
+              "maxLength": 4000,
+              "minLength": 1,
+              "not": {
+                "pattern": "[\u0000-\b\u000b-\f\u000e-\u001f\u007f-\u009f]"
+              },
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Why the classification was changed.",
+          "title": "Severity Rationale",
+          "x-rdf-property": "https://example.org/monograph/ontology#severityRationale"
+        },
+        "status": {
+          "$ref": "#/$defs/ItemStatus",
+          "description": "Open or closed.",
+          "x-rdf-property": "https://example.org/monograph/ontology#itemStatus"
+        }
+      },
+      "required": [
+        "deviation_id",
+        "batch",
+        "severity",
+        "status",
+        "description",
+        "opened_by"
+      ],
+      "title": "Deviation",
+      "type": "object",
+      "x-rdf-class": "https://example.org/monograph/ontology#Deviation"
+    },
+    "DeviationSeverity": {
+      "description": "The classification of a deviation.",
+      "enum": [
+        "minor",
+        "major",
+        "critical"
+      ],
+      "title": "DeviationSeverity",
+      "type": "string"
     },
     "DosageForm": {
       "description": "Dosage form: the FDA SPL dosage form terms, with NCI Thesaurus codes.\n\nSource: https://www.fda.gov/industry/structured-product-labeling-resources/dosage-forms\n(content current as of 02/03/2022). 158 terms.",
@@ -789,6 +1450,15 @@
       "type": "object",
       "x-rdf-class": "https://example.org/monograph/ontology#Ingredient"
     },
+    "ItemStatus": {
+      "description": "Whether a deviation, OOS investigation or CAPA is still open.",
+      "enum": [
+        "open",
+        "closed"
+      ],
+      "title": "ItemStatus",
+      "type": "string"
+    },
     "Label": {
       "additionalProperties": false,
       "description": "One version of a structured product label (SPL).",
@@ -977,6 +1647,182 @@
       "title": "MoietyLink",
       "type": "object",
       "x-rdf-class": "https://example.org/monograph/ontology#MoietyLink"
+    },
+    "OosInvestigation": {
+      "additionalProperties": false,
+      "description": "An investigation of an out-of-specification (OOS) test result on a batch.",
+      "properties": {
+        "approved_by": {
+          "anyOf": [
+            {
+              "pattern": "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Who approved the investigation report.",
+          "title": "Approved By",
+          "x-rdf-property": "https://example.org/monograph/ontology#approvedBy"
+        },
+        "approver": {
+          "anyOf": [
+            {
+              "pattern": "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The assigned approver.",
+          "title": "Approver",
+          "x-rdf-property": "https://example.org/monograph/ontology#approver"
+        },
+        "batch": {
+          "description": "The batch tested.",
+          "pattern": "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$",
+          "title": "Batch",
+          "type": "string",
+          "x-rdf-property": "https://example.org/monograph/ontology#batch"
+        },
+        "closed_by": {
+          "anyOf": [
+            {
+              "pattern": "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Who closed it.",
+          "title": "Closed By",
+          "x-rdf-property": "https://example.org/monograph/ontology#closedBy"
+        },
+        "impact_assessment": {
+          "anyOf": [
+            {
+              "maxLength": 4000,
+              "minLength": 1,
+              "not": {
+                "pattern": "[\u0000-\b\u000b-\f\u000e-\u001f\u007f-\u009f]"
+              },
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The assessed impact on product quality.",
+          "title": "Impact Assessment",
+          "x-rdf-property": "https://example.org/monograph/ontology#impactAssessment"
+        },
+        "oos_id": {
+          "description": "Investigation number.",
+          "not": {
+            "pattern": "[\u0000-\u001f\u007f-\u009f]"
+          },
+          "pattern": "^OOS-[0-9]{5}$",
+          "title": "Oos Id",
+          "type": "string",
+          "x-rdf-property": "https://example.org/monograph/ontology#oosId"
+        },
+        "opened_by": {
+          "description": "Who opened it.",
+          "pattern": "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$",
+          "title": "Opened By",
+          "type": "string",
+          "x-rdf-property": "https://example.org/monograph/ontology#openedBy"
+        },
+        "result": {
+          "description": "The result.",
+          "maxLength": 2000,
+          "minLength": 1,
+          "not": {
+            "pattern": "[\u0000-\b\u000b-\f\u000e-\u001f\u007f-\u009f]"
+          },
+          "title": "Result",
+          "type": "string",
+          "x-rdf-property": "https://example.org/monograph/ontology#testResult"
+        },
+        "root_cause": {
+          "anyOf": [
+            {
+              "maxLength": 4000,
+              "minLength": 1,
+              "not": {
+                "pattern": "[\u0000-\b\u000b-\f\u000e-\u001f\u007f-\u009f]"
+              },
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The root cause found.",
+          "title": "Root Cause",
+          "x-rdf-property": "https://example.org/monograph/ontology#rootCause"
+        },
+        "root_cause_category": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RootCauseCategory"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The root cause's category.",
+          "x-rdf-property": "https://example.org/monograph/ontology#rootCauseCategory"
+        },
+        "specification": {
+          "description": "The acceptance criterion.",
+          "maxLength": 500,
+          "minLength": 1,
+          "not": {
+            "pattern": "[\u0000-\b\u000b-\f\u000e-\u001f\u007f-\u009f]"
+          },
+          "title": "Specification",
+          "type": "string",
+          "x-rdf-property": "https://example.org/monograph/ontology#specification"
+        },
+        "status": {
+          "$ref": "#/$defs/ItemStatus",
+          "description": "Open or closed.",
+          "x-rdf-property": "https://example.org/monograph/ontology#itemStatus"
+        },
+        "test_name": {
+          "description": "The test.",
+          "maxLength": 200,
+          "minLength": 1,
+          "not": {
+            "pattern": "[\u0000-\b\u000b-\f\u000e-\u001f\u007f-\u009f]"
+          },
+          "title": "Test Name",
+          "type": "string",
+          "x-rdf-property": "https://example.org/monograph/ontology#testName"
+        }
+      },
+      "required": [
+        "oos_id",
+        "batch",
+        "test_name",
+        "result",
+        "specification",
+        "status",
+        "opened_by"
+      ],
+      "title": "OosInvestigation",
+      "type": "object",
+      "x-rdf-class": "https://example.org/monograph/ontology#OosInvestigation"
     },
     "Organization": {
       "additionalProperties": false,
@@ -1296,6 +2142,64 @@
       "title": "ProductType",
       "type": "string"
     },
+    "QmsRole": {
+      "description": "A role in the quality management system.",
+      "enum": [
+        "operator",
+        "qa_reviewer",
+        "qa_approver",
+        "qualified_person",
+        "admin"
+      ],
+      "title": "QmsRole",
+      "type": "string"
+    },
+    "QmsUser": {
+      "additionalProperties": false,
+      "description": "A person with an account in the quality management system.",
+      "properties": {
+        "name": {
+          "description": "Full name.",
+          "maxLength": 200,
+          "minLength": 1,
+          "not": {
+            "pattern": "[\u0000-\b\u000b-\f\u000e-\u001f\u007f-\u009f]"
+          },
+          "title": "Name",
+          "type": "string",
+          "x-rdf-property": "https://example.org/monograph/ontology#name"
+        },
+        "roles": {
+          "description": "The account's roles.",
+          "items": {
+            "$ref": "#/$defs/QmsRole"
+          },
+          "minItems": 1,
+          "title": "Roles",
+          "type": "array",
+          "uniqueItems": true,
+          "x-rdf-property": "https://example.org/monograph/ontology#qmsRole"
+        },
+        "user_id": {
+          "description": "Account ID.",
+          "not": {
+            "pattern": "[\u0000-\u001f\u007f-\u009f]"
+          },
+          "pattern": "^U-[0-9]{3}$",
+          "title": "User Id",
+          "type": "string",
+          "x-rdf-property": "https://example.org/monograph/ontology#userId"
+        }
+      },
+      "required": [
+        "user_id",
+        "name",
+        "roles"
+      ],
+      "title": "QmsUser",
+      "type": "object",
+      "x-rdf-class": "https://example.org/monograph/ontology#QmsUser"
+    },
     "Reaction": {
       "additionalProperties": false,
       "description": "A reaction, as a MedDRA preferred term string. No MedDRA hierarchy is shipped (licensed).",
@@ -1394,6 +2298,19 @@
         "III"
       ],
       "title": "RecallClassification",
+      "type": "string"
+    },
+    "RootCauseCategory": {
+      "description": "The category of an investigation's root cause.",
+      "enum": [
+        "human_error",
+        "equipment",
+        "material",
+        "method",
+        "environment",
+        "undetermined"
+      ],
+      "title": "RootCauseCategory",
       "type": "string"
     },
     "Route": {
@@ -1537,6 +2454,68 @@
       "title": "SeriousnessCriterion",
       "type": "string"
     },
+    "Signature": {
+      "additionalProperties": false,
+      "description": "An electronic signature on a batch, with its meaning (21 CFR 11.50 and 11.70).",
+      "properties": {
+        "batch": {
+          "description": "The batch signed.",
+          "pattern": "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$",
+          "title": "Batch",
+          "type": "string",
+          "x-rdf-property": "https://example.org/monograph/ontology#batch"
+        },
+        "meaning": {
+          "$ref": "#/$defs/SignatureMeaning",
+          "description": "What the signature means.",
+          "x-rdf-property": "https://example.org/monograph/ontology#signatureMeaning"
+        },
+        "signature_id": {
+          "description": "Signature number.",
+          "not": {
+            "pattern": "[\u0000-\u001f\u007f-\u009f]"
+          },
+          "pattern": "^SIG-[0-9]{6}$",
+          "title": "Signature Id",
+          "type": "string",
+          "x-rdf-property": "https://example.org/monograph/ontology#signatureId"
+        },
+        "signed_at": {
+          "description": "When.",
+          "format": "date-time",
+          "title": "Signed At",
+          "type": "string",
+          "x-rdf-property": "https://example.org/monograph/ontology#signedAt"
+        },
+        "signer": {
+          "description": "Who signed.",
+          "pattern": "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,;=%\\-]+$",
+          "title": "Signer",
+          "type": "string",
+          "x-rdf-property": "https://example.org/monograph/ontology#signer"
+        }
+      },
+      "required": [
+        "signature_id",
+        "batch",
+        "signer",
+        "meaning",
+        "signed_at"
+      ],
+      "title": "Signature",
+      "type": "object",
+      "x-rdf-class": "https://example.org/monograph/ontology#Signature"
+    },
+    "SignatureMeaning": {
+      "description": "What an electronic signature on a batch means (21 CFR 11.50).",
+      "enum": [
+        "reviewed",
+        "approved_for_release",
+        "qp_certified"
+      ],
+      "title": "SignatureMeaning",
+      "type": "string"
+    },
     "SourceSystem": {
       "description": "Which reporting system an adverse event report came from. The two differ in what they record\n(for example, only the FAERS quarterly files say which suspect drug is primary).",
       "enum": [
@@ -1653,7 +2632,7 @@
       "type": "string"
     }
   },
-  "$id": "https://example.org/monograph/schema/2.2.0",
+  "$id": "https://example.org/monograph/schema/2.3.0",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "anyOf": [
     {
@@ -1682,8 +2661,32 @@
     },
     {
       "$ref": "#/$defs/LabelExtraction"
+    },
+    {
+      "$ref": "#/$defs/QmsUser"
+    },
+    {
+      "$ref": "#/$defs/Batch"
+    },
+    {
+      "$ref": "#/$defs/Deviation"
+    },
+    {
+      "$ref": "#/$defs/OosInvestigation"
+    },
+    {
+      "$ref": "#/$defs/Capa"
+    },
+    {
+      "$ref": "#/$defs/Signature"
+    },
+    {
+      "$ref": "#/$defs/Comment"
+    },
+    {
+      "$ref": "#/$defs/AuditEvent"
     }
   ],
   "title": "MONOGRAPH drug product model",
-  "x-schema-version": "2.2.0"
+  "x-schema-version": "2.3.0"
 }

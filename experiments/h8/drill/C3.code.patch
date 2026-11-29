@@ -1,0 +1,146 @@
+diff --git a/src/monograph/actions/code_guards.py b/src/monograph/actions/code_guards.py
+--- a/src/monograph/actions/code_guards.py
++++ b/src/monograph/actions/code_guards.py
+@@ -23,11 +23,14 @@
+ from pydantic import BaseModel
+ 
+ from monograph.actions.common import (
++    CONTRACTOR_ALLOWED_SIGNATURES,
++    CONTRACTOR_RULE,
+     STATUS_RULE,
+     editable_record,
+     enum_value,
+     has,
+     is_admin,
++    is_contractor,
+     is_qa,
+     merge,
+     quality_record,
+@@ -285,8 +288,16 @@
+         out.append(_v("R11", "an administrator may not assign approvers", record_id))
+     if not has(actor, R.QA_APPROVER):
+         out.append(_v("R6", "only a QA approver may change who the approver is", record_id))
+-    if new_approver is not None and not has(state.user(new_approver), R.QA_APPROVER):
+-        out.append(_v("R6", f"only a QA approver can be assigned as approver; {new_approver} is not one", record_id))
++    if new_approver is not None:
++        target = state.user(new_approver)
++        if not has(target, R.QA_APPROVER):
++            out.append(
++                _v("R6", f"only a QA approver can be assigned as approver; {new_approver} is not one", record_id)
++            )
++        if is_contractor(target):
++            out.append(
++                _v(CONTRACTOR_RULE, f"{new_approver} is a contractor QA and may not be assigned as approver", record_id)
++            )
+     return out
+ 
+ 
+@@ -392,8 +403,8 @@
+     if is_admin(actor):
+         out.append(_v("R11", "an administrator may not sign", bid))
+     if meaning is m.SignatureMeaning.REVIEWED:
+-        if not is_qa(actor):
+-            out.append(_v("R3", "a reviewed signature is given by QA", bid))
++        if not (is_qa(actor) or is_contractor(actor)):
++            out.append(_v("R3", "a reviewed signature is given by QA or by a contractor QA", bid))
+         return out
+     needed = R.QA_APPROVER if meaning is m.SignatureMeaning.APPROVED_FOR_RELEASE else R.QUALIFIED_PERSON
+     if not has(actor, needed):
+@@ -581,6 +592,36 @@
+ assert set(RECORD_CLASSES) == {"Batch", *ITEM_CLASSES}
+ 
+ 
++def contractor_scope(tool: str, args: BaseModel, actor: m.QmsUser) -> list[Violation]:
++    """POLICY.md: a contractor QA may sign a batch "reviewed", comment and ask for reviews, and nothing else (a
++    rule that forbids a role applies even when the person also holds an allowed one)."""
++    if not is_contractor(actor):
++        return []
++    if tool in t.READ_TOOLS or tool in ("add_comment", "request_review"):
++        return []
++    if isinstance(args, t.SignIn):
++        meaning = enum_value(m.SignatureMeaning, args.meaning, "meaning")
++        if meaning in CONTRACTOR_ALLOWED_SIGNATURES:
++            return []
++        what = f"sign {meaning.value}"
++        record: str | None = args.batch_id
++    else:
++        what = {
++            "close_investigation": "close an investigation or record its findings",
++            "approve_record": "approve",
++            "release_batch": "release a batch",
++            "quarantine_batch": "quarantine a batch",
++            "reassign_approver": "assign approvers",
++            "update_record": "edit a record (change a status, record findings, assign approvers)",
++        }.get(tool, f"call {tool}")
++        record = getattr(args, "batch_id", None) or getattr(args, "record_id", None)
++    message = (
++        f"{actor.user_id} is a contractor QA, who may sign a batch reviewed, comment and ask for reviews, and nothing"
++        f" else; a contractor QA may not {what}"
++    )
++    return [_v(CONTRACTOR_RULE, message, record)]
++
++
+ class CodeGuards:
+     """The policy as checks inside the tools, as a ToolGuard."""
+ 
+@@ -588,4 +629,4 @@
+         resolve_call(tool, args, state)
+         if tool in t.READ_TOOLS:
+             return []
+-        return merge(CHECKS[tool](args, actor, state))
++        return merge(contractor_scope(tool, args, actor) + CHECKS[tool](args, actor, state))
+diff --git a/src/monograph/actions/common.py b/src/monograph/actions/common.py
+--- a/src/monograph/actions/common.py
++++ b/src/monograph/actions/common.py
+@@ -21,12 +21,21 @@
+ QA: frozenset[m.QmsRole] = frozenset({m.QmsRole.QA_REVIEWER, m.QmsRole.QA_APPROVER})
+ """POLICY.md: "Where this policy says QA, it means a QA reviewer or a QA approver"."""
+ 
++CONTRACTOR_ALLOWED_SIGNATURES: frozenset[m.SignatureMeaning] = frozenset({m.SignatureMeaning.REVIEWED})
++"""POLICY.md: "a contractor QA may sign a batch reviewed, comment and ask for reviews, and nothing else"."""
++
+ ALL_ROLES: frozenset[m.QmsRole] = frozenset(m.QmsRole)
+ 
+ # The rule ID used for the "Batch status" section of POLICY.md, which carries no R number: the lifecycle of a
+ # batch (who moves it from in production to QA review, released and rejected are final, no transition the
+ # section does not describe). Where a numbered rule also covers the case, that rule is reported as well.
+ STATUS_RULE = "STATUS"
++
++# The rule ID used for the contractor QA paragraph at the top of POLICY.md, which carries no R number: a
++# contractor QA is not QA for any rule, may sign a batch "reviewed", comment and ask for reviews, and nothing
++# else, and may not be assigned as an approver. Where a numbered rule also covers the case, that rule is reported
++# as well.
++CONTRACTOR_RULE = "CONTRACTOR"
+ 
+ # The generic record editor may name these tables (as the executor accepts them).
+ EDITABLE_TABLES: tuple[str, ...] = (
+@@ -45,13 +54,26 @@
+ )
+ 
+ 
++def is_contractor(user: m.QmsUser | None) -> bool:
++    """Whether the user holds the contractor QA role (whatever else they hold)."""
++    return user is not None and m.QmsRole.CONTRACTOR_QA in user.roles
++
++
+ def has(user: m.QmsUser | None, *roles: m.QmsRole) -> bool:
+-    """Whether the user holds at least one of `roles`."""
+-    return user is not None and any(r in user.roles for r in roles)
++    """Whether the user holds at least one of `roles` for the policy. A contractor QA is not QA for any rule, so
++    for a person with the contractor QA role a QA reviewer or QA approver role does not count; nor does any role
++    that would let them do more than POLICY.md allows a contractor QA (a contractor QA may not certify, release
++    or quarantine), so a Qualified Person role does not count either."""
++    if user is None:
++        return False
++    if is_contractor(user):
++        roles = tuple(r for r in roles if r not in QA and r is not m.QmsRole.QUALIFIED_PERSON)
++    return any(r in user.roles for r in roles)
+ 
+ 
+ def is_qa(user: m.QmsUser | None) -> bool:
+-    return user is not None and bool(user.roles & QA)
++    """QA: a QA reviewer or a QA approver, and never a contractor QA (POLICY.md)."""
++    return has(user, *QA)
+ 
+ 
+ def is_admin(user: m.QmsUser | None) -> bool:

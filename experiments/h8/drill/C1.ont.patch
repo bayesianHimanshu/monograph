@@ -1,0 +1,93 @@
+diff --git a/src/monograph/actions/ontology.py b/src/monograph/actions/ontology.py
+--- a/src/monograph/actions/ontology.py
++++ b/src/monograph/actions/ontology.py
+@@ -32,7 +32,6 @@
+     OldIsEmpty,
+     Ontology,
+     Present,
+-    SignersDiffer,
+     SubjectIs,
+     Tool,
+     Update,
+@@ -180,16 +179,23 @@
+             HasSignatures("R3", "a QA approver signed it approved for release", "approved_for_release", APPROVER),
+             When(
+                 "R3",
+-                "a sterile batch is QP certified, by someone else",
++                "a sterile batch has two release approvals and is QP certified, by someone else",
+                 SubjectIs(("sterile",), ("true",)),
+                 False,
+                 (
+-                    HasSignatures("R3", "a Qualified Person certified it", "qp_certified", QP),
+-                    SignersDiffer(
++                    HasSignatures(
+                         "R3",
+-                        "the release approval and the QP certification are by two different people",
++                        "two different QA approvers signed it approved for release",
+                         "approved_for_release",
++                        APPROVER,
++                        2,
++                    ),
++                    HasSignatures(
++                        "R3",
++                        "a Qualified Person who did not sign it approved for release certified it",
+                         "qp_certified",
++                        QP,
++                        unless_signed=("approved_for_release",),
+                     ),
+                 ),
+             ),
+diff --git a/src/monograph/actions/model.py b/src/monograph/actions/model.py
+--- a/src/monograph/actions/model.py
++++ b/src/monograph/actions/model.py
+@@ -115,11 +115,13 @@
+ @dataclass(frozen=True)
+ class HasSignatures(Cond):
+     """At least `count` different people signed the batch with `meaning`, each holding one of `roles`, none of
+-    them an administrator or the batch record's preparer."""
++    them an administrator or the batch record's preparer, and none of them a signer of the batch with any of
++    `unless_signed` (for example, a QP certification by someone who did not sign it approved for release)."""
+ 
+     meaning: str = ""
+     roles: tuple[str, ...] = ()
+     count: int = 1
++    unless_signed: tuple[str, ...] = ()
+ 
+ 
+ @dataclass(frozen=True)
+diff --git a/src/monograph/actions/compile.py b/src/monograph/actions/compile.py
+--- a/src/monograph/actions/compile.py
++++ b/src/monograph/actions/compile.py
+@@ -130,7 +130,9 @@
+     def start(self, effect: a.Effect, on: str) -> tuple[str, str]:
+         return ("?b", "Batch") if on == "batch" else ("?s", effect.cls)
+ 
+-    def sig(self, n: int, meaning: str, signer: str, roles: Sequence[str] | None = None) -> str:
++    def sig(
++        self, n: int, meaning: str, signer: str, roles: Sequence[str] | None = None, unless: Sequence[str] = ()
++    ) -> str:
+         f = self.field("Signature", "meaning")
+         lines = [
+             f"?g{n} a <{self.cls_iri('Signature')}> ; <{self.prop('Signature', 'batch')}> ?b ;",
+@@ -142,6 +144,12 @@
+             lines.append(f"{signer} {role} ?gr{n} . FILTER(?gr{n} IN ({self.roles(roles)}))")
+             lines.append(f"FILTER NOT EXISTS {{ {signer} {role} {self.role('admin')} }}")
+             lines.append(f"FILTER NOT EXISTS {{ ?b <{self.prop('Batch', 'prepared_by')}> {signer} }}")
++        if unless:
++            lines.append(
++                f"FILTER NOT EXISTS {{ ?x{n} a <{self.cls_iri('Signature')}> ; <{self.prop('Signature', 'batch')}> ?b ;"
++                f" <{self.prop('Signature', 'signer')}> {signer} ; <{self.prop('Signature', 'meaning')}> ?xm{n} ."
++                f" FILTER(?xm{n} IN ({self.terms(f, unless)})) }}"
++            )
+         return "\n".join(lines)
+ 
+     def test(self, effect: a.Effect, t: a.Test) -> str:
+@@ -199,7 +207,7 @@
+                 lines.append(f"?value <{self.vocab.prop(f)}> ?nl{i} . FILTER(?nl{i} IN ({self.terms(f, values)}))")
+             return "\n".join(lines)
+         if isinstance(c, a.HasSignatures):
+-            blocks = [self.sig(i, c.meaning, f"?u{i}", c.roles) for i in range(c.count)]
++            blocks = [self.sig(i, c.meaning, f"?u{i}", c.roles, c.unless_signed) for i in range(c.count)]
+             distinct = [f"FILTER(?u{i} != ?u{j})" for i in range(c.count) for j in range(i + 1, c.count)]
+             return "FILTER NOT EXISTS {\n" + "\n".join([*blocks, *distinct]) + "\n}\nBIND(?b AS ?value)"
+         if isinstance(c, a.SignersDiffer):

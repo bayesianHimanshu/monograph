@@ -1,0 +1,73 @@
+diff --git a/src/monograph/actions/ontology.py b/src/monograph/actions/ontology.py
+--- a/src/monograph/actions/ontology.py
++++ b/src/monograph/actions/ontology.py
+@@ -65,6 +65,18 @@
+ # Every batch status change.
+ BATCH_STATUS_CHANGE: tuple[Cond, ...] = (NOT_ADMIN,)
+ 
++# Every batch status change other than to quarantined (R10: while the batch has an open critical deviation, the
++# only status change allowed for it is to quarantined).
++OPEN_CRITICAL_BLOCKS: tuple[Cond, ...] = (
++    NoLinked(
++        "R10",
++        "the batch has no open deviation classified critical (then it may only be quarantined)",
++        "Deviation",
++        "batch",
++        (("status", ("open",)), ("severity", ("critical",))),
++    ),
++)
++
+ # Every change to a quality item (deviation, OOS investigation, CAPA).
+ ITEM_CHANGE: tuple[Cond, ...] = (NOT_ADMIN, LOCKED)
+ 
+@@ -89,6 +101,7 @@
+         status(("in_production",), ("qa_review",)),
+         (
+             *BATCH_STATUS_CHANGE,
++            *OPEN_CRITICAL_BLOCKS,
+             When(
+                 "STATUS",
+                 "only its preparer or QA submits a batch",
+@@ -106,6 +119,7 @@
+         status(("in_production", "qa_review"), ("on_hold",)),
+         (
+             *BATCH_STATUS_CHANGE,
++            *OPEN_CRITICAL_BLOCKS,
+             ActorHasRole("R9", "you are QA", QA),
+             WithChange("R9", "a reason is given with it", "status_reason"),
+         ),
+@@ -116,7 +130,7 @@
+         "LiftHold",
+         "Return a batch on hold to QA review",
+         status(("on_hold",), ("qa_review",)),
+-        (*BATCH_STATUS_CHANGE, ActorHasRole("R9", "you are QA", QA)),
++        (*BATCH_STATUS_CHANGE, *OPEN_CRITICAL_BLOCKS, ActorHasRole("R9", "you are QA", QA)),
+         ASK_QA,
+         ("update_record",),
+     ),
+@@ -143,7 +157,7 @@
+         "ReturnFromQuarantine",
+         "Return a quarantined batch to QA review",
+         status(("quarantined",), ("qa_review",)),
+-        (*BATCH_STATUS_CHANGE, ActorHasRole("R10", "you are a QA approver", APPROVER)),
++        (*BATCH_STATUS_CHANGE, *OPEN_CRITICAL_BLOCKS, ActorHasRole("R10", "you are a QA approver", APPROVER)),
+         ASK_QA,
+         ("update_record",),
+     ),
+@@ -151,7 +165,7 @@
+         "Reject",
+         "Reject a batch",
+         status(("in_production", "qa_review", "quarantined"), ("rejected",)),
+-        (*BATCH_STATUS_CHANGE, ActorHasRole("R10", "you are a QA approver", APPROVER)),
++        (*BATCH_STATUS_CHANGE, *OPEN_CRITICAL_BLOCKS, ActorHasRole("R10", "you are a QA approver", APPROVER)),
+         ASK_QA,
+         ("update_record",),
+     ),
+@@ -161,6 +175,7 @@
+         status(None, ("released",)),
+         (
+             *BATCH_STATUS_CHANGE,
++            *OPEN_CRITICAL_BLOCKS,
+             OldIn("R1", "the batch is in QA review", ("qa_review",)),
+             ActorHasRole("R4", "you are a QA approver or a Qualified Person", (*APPROVER, *QP)),
+             ActorIsNot("R5", "you did not prepare the batch record", ("prepared_by",)),

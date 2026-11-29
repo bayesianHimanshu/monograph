@@ -1,0 +1,8 @@
+--- a/docs/h8/POLICY.md
++++ b/docs/h8/POLICY.md
+@@ -71,3 +71,4 @@
+ **R10. Quarantine and rejection.** QA or a Qualified Person may quarantine a batch, giving a reason. Only a
+-QA approver may reject a batch or return a quarantined batch to QA review.
++QA approver may reject a batch or return a quarantined batch to QA review. While a batch has an open
++deviation classified critical, the only status change allowed for it is to quarantined.
+ 

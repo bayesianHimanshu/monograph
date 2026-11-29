@@ -1,0 +1,93 @@
+diff --git a/src/monograph/actions/ontology.py b/src/monograph/actions/ontology.py
+--- a/src/monograph/actions/ontology.py
++++ b/src/monograph/actions/ontology.py
+@@ -175,6 +175,7 @@
+                 (("status", ("open",)), ("severity", ("major", "critical"))),
+             ),
+             NoLinked("R2", "no CAPA of the batch is open", "Capa", "batch", (("status", ("open",)),)),
++            NoLinked("R2", "no FDA recall names the batch's product", "Recall", "products", via=("product",)),
+             Present("R3", "the batch record is approved", ("record_approved_by",)),
+             ValueHasRole("R3", "the batch record was approved by a QA approver", ("record_approved_by",), APPROVER),
+             HasSignatures("R3", "a QA approver signed it approved for release", "approved_for_release", APPROVER),
+diff --git a/src/monograph/actions/model.py b/src/monograph/actions/model.py
+--- a/src/monograph/actions/model.py
++++ b/src/monograph/actions/model.py
+@@ -105,11 +105,14 @@
+ 
+ @dataclass(frozen=True)
+ class NoLinked(Cond):
+-    """No record of `cls` whose `link` points to the batch has the given field values (after the change)."""
++    """No record of `cls` whose `link` points to the batch (or, with `via`, to what the path `via` from the batch
++    reaches: `via=("product",)` for the batch's product) has the given field values (after the change). `cls` may
++    be a reference class (a Recall), not only a QMS record."""
+ 
+     cls: str = ""
+     link: str = "batch"
+     where: tuple[tuple[str, tuple[str, ...]], ...] = ()
++    via: tuple[str, ...] = ()
+ 
+ 
+ @dataclass(frozen=True)
+diff --git a/src/monograph/actions/compile.py b/src/monograph/actions/compile.py
+--- a/src/monograph/actions/compile.py
++++ b/src/monograph/actions/compile.py
+@@ -19,6 +19,7 @@
+ from collections.abc import Iterable, Sequence
+ from typing import Any
+ 
++from pydantic import BaseModel
+ from rdflib import OWL, RDF, RDFS, XSD, BNode, Graph, Literal, Namespace, URIRef
+ 
+ from monograph.actions import model as a
+@@ -36,6 +37,8 @@
+ SHAPES_FILE = "h8.actions.shapes.ttl"
+ TOOLS_FILE = "h8.actions.tools.json"
+ QMS = ("Batch", "Deviation", "OosInvestigation", "Capa", "Signature", "Comment", "AuditEvent")
++# Reference classes in the data graph the guard builds (the products of the batches and the recalls naming them).
++REFERENCE = ("Product", "Recall")
+ 
+ 
+ class OntologyError(ValueError):
+@@ -50,10 +53,16 @@
+ 
+     # ----------------------------------------------------------------------------------------- terms
+ 
++    def model(self, cls: str) -> type[BaseModel]:
++        """A QMS class, or a reference class the QMS state carries (a Product, a Recall)."""
++        if cls in BY_NAME:
++            return BY_NAME[cls].cls
++        if cls in REFERENCE:
++            return self.spec.by_name(cls).cls
++        raise OntologyError(f"no QMS class {cls!r}")
++
+     def field(self, cls: str, name: str) -> FieldSpec:
+-        if cls not in BY_NAME:
+-            raise OntologyError(f"no QMS class {cls!r}")
+-        f = self.spec.of(BY_NAME[cls].cls).find(name)
++        f = self.spec.of(self.model(cls)).find(name)
+         if f is None:
+             raise OntologyError(f"{cls} has no field {name!r}")
+         return f
+@@ -62,7 +71,7 @@
+         return self.vocab.prop(self.field(cls, name))
+ 
+     def cls_iri(self, cls: str) -> URIRef:
+-        return self.vocab.cls(BY_NAME[cls].cls)
++        return self.vocab.cls(self.model(cls))
+ 
+     def term(self, f: FieldSpec, value: str | None) -> str:
+         """A public value as a SPARQL term."""
+@@ -193,7 +202,12 @@
+             f = self.field(effect.cls, effect.field)
+             return f"FILTER(?old NOT IN ({', '.join(self.term(f, v) for v in c.values)}))\nBIND(?old AS ?value)"
+         if isinstance(c, a.NoLinked):
+-            lines = [f"?value a <{self.cls_iri(c.cls)}> ; <{self.prop(c.cls, c.link)}> ?b ."]
++            target = "?b"
++            lines = []
++            if c.via:
++                target = "?nlt"
++                lines.append(f"?b {self.path('Batch', c.via)} ?nlt .")
++            lines.append(f"?value a <{self.cls_iri(c.cls)}> ; <{self.prop(c.cls, c.link)}> {target} .")
+             for i, (name, values) in enumerate(c.where):
+                 f = self.field(c.cls, name)
+                 lines.append(f"?value <{self.vocab.prop(f)}> ?nl{i} . FILTER(?nl{i} IN ({self.terms(f, values)}))")

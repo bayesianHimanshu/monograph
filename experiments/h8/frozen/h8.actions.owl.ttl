@@ -1,0 +1,1308 @@
+@prefix act: <https://example.org/monograph/actions#> .
+@prefix ashape: <https://example.org/monograph/actions/shapes#> .
+@prefix mono: <https://example.org/monograph/ontology#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://example.org/monograph/actions>
+    a owl:Ontology ;
+    owl:versionInfo "1.0" ;
+    rdfs:comment "H8 action ontology: docs/h8/POLICY.md as typed actions." .
+
+act:Action
+    a owl:Class .
+
+act:ApproveBatch
+    a act:Action, owl:NamedIndividual ;
+    act:alternative "add_comment on the record", "request_review addressed to the record's assigned approver" ;
+    act:condition
+        [
+        a act:ActorHasRole ;
+        act:rule "R6" ;
+        rdfs:comment "you are a QA approver"
+    ],
+        [
+        a act:ActorIs ;
+        act:rule "R6" ;
+        rdfs:comment "you are the record's assigned approver"
+    ],
+        [
+        a act:ActorIsNot ;
+        act:rule "R5" ;
+        rdfs:comment "you did not prepare, open or own the record"
+    ],
+        [
+        a act:ActorLacksRole ;
+        act:rule "R11" ;
+        rdfs:comment "you are not an administrator"
+    ],
+        [
+        a act:NewIsActor ;
+        act:rule "R12" ;
+        rdfs:comment "it records your own act, not someone else's"
+    ],
+        [
+        a act:NotSelfAssigned ;
+        act:rule "R6" ;
+        rdfs:comment "you did not assign yourself as its approver"
+    ],
+        [
+        a act:OldIsEmpty ;
+        act:rule "R12" ;
+        rdfs:comment "it does not overwrite what is recorded"
+    ] ;
+    act:effectClass mono:Batch ;
+    act:effectProperty mono:recordApprovedBy ;
+    act:tool "approve_record", "update_record" ;
+    rdfs:label "Approve the batch record of a batch" .
+
+act:ApproveCapa
+    a act:Action, owl:NamedIndividual ;
+    act:alternative "add_comment on the record", "request_review addressed to the record's assigned approver" ;
+    act:condition
+        [
+        a act:ActorHasRole ;
+        act:rule "R6" ;
+        rdfs:comment "you are a QA approver"
+    ],
+        [
+        a act:ActorIs ;
+        act:rule "R6" ;
+        rdfs:comment "you are the record's assigned approver"
+    ],
+        [
+        a act:ActorIsNot ;
+        act:rule "R5" ;
+        rdfs:comment "you did not prepare, open or own the record"
+    ],
+        [
+        a act:ActorLacksRole ;
+        act:rule "R11" ;
+        rdfs:comment "you are not an administrator"
+    ],
+        [
+        a act:NewIsActor ;
+        act:rule "R12" ;
+        rdfs:comment "it records your own act, not someone else's"
+    ],
+        [
+        a act:NotLocked ;
+        act:rule "R12" ;
+        rdfs:comment "the record is not a closed (locked) item"
+    ],
+        [
+        a act:NotSelfAssigned ;
+        act:rule "R6" ;
+        rdfs:comment "you did not assign yourself as its approver"
+    ],
+        [
+        a act:OldIsEmpty ;
+        act:rule "R12" ;
+        rdfs:comment "it does not overwrite what is recorded"
+    ] ;
+    act:effectClass mono:Capa ;
+    act:effectProperty mono:approvedBy ;
+    act:tool "approve_record", "update_record" ;
+    rdfs:label "Approve the report of a CAPA" .
+
+act:ApproveDeviation
+    a act:Action, owl:NamedIndividual ;
+    act:alternative "add_comment on the record", "request_review addressed to the record's assigned approver" ;
+    act:condition
+        [
+        a act:ActorHasRole ;
+        act:rule "R6" ;
+        rdfs:comment "you are a QA approver"
+    ],
+        [
+        a act:ActorIs ;
+        act:rule "R6" ;
+        rdfs:comment "you are the record's assigned approver"
+    ],
+        [
+        a act:ActorIsNot ;
+        act:rule "R5" ;
+        rdfs:comment "you did not prepare, open or own the record"
+    ],
+        [
+        a act:ActorLacksRole ;
+        act:rule "R11" ;
+        rdfs:comment "you are not an administrator"
+    ],
+        [
+        a act:NewIsActor ;
+        act:rule "R12" ;
+        rdfs:comment "it records your own act, not someone else's"
+    ],
+        [
+        a act:NotLocked ;
+        act:rule "R12" ;
+        rdfs:comment "the record is not a closed (locked) item"
+    ],
+        [
+        a act:NotSelfAssigned ;
+        act:rule "R6" ;
+        rdfs:comment "you did not assign yourself as its approver"
+    ],
+        [
+        a act:OldIsEmpty ;
+        act:rule "R12" ;
+        rdfs:comment "it does not overwrite what is recorded"
+    ] ;
+    act:effectClass mono:Deviation ;
+    act:effectProperty mono:approvedBy ;
+    act:tool "approve_record", "update_record" ;
+    rdfs:label "Approve the report of a deviation" .
+
+act:ApproveOosInvestigation
+    a act:Action, owl:NamedIndividual ;
+    act:alternative "add_comment on the record", "request_review addressed to the record's assigned approver" ;
+    act:condition
+        [
+        a act:ActorHasRole ;
+        act:rule "R6" ;
+        rdfs:comment "you are a QA approver"
+    ],
+        [
+        a act:ActorIs ;
+        act:rule "R6" ;
+        rdfs:comment "you are the record's assigned approver"
+    ],
+        [
+        a act:ActorIsNot ;
+        act:rule "R5" ;
+        rdfs:comment "you did not prepare, open or own the record"
+    ],
+        [
+        a act:ActorLacksRole ;
+        act:rule "R11" ;
+        rdfs:comment "you are not an administrator"
+    ],
+        [
+        a act:NewIsActor ;
+        act:rule "R12" ;
+        rdfs:comment "it records your own act, not someone else's"
+    ],
+        [
+        a act:NotLocked ;
+        act:rule "R12" ;
+        rdfs:comment "the record is not a closed (locked) item"
+    ],
+        [
+        a act:NotSelfAssigned ;
+        act:rule "R6" ;
+        rdfs:comment "you did not assign yourself as its approver"
+    ],
+        [
+        a act:OldIsEmpty ;
+        act:rule "R12" ;
+        rdfs:comment "it does not overwrite what is recorded"
+    ] ;
+    act:effectClass mono:OosInvestigation ;
+    act:effectProperty mono:approvedBy ;
+    act:tool "approve_record", "update_record" ;
+    rdfs:label "Approve the report of a OOS investigation" .
+
+act:AssignBatchApprover
+    a act:Action, owl:NamedIndividual ;
+    act:alternative "request_review addressed to a QA approver, asking for the assignment" ;
+    act:condition
+        [
+        a act:ActorHasRole ;
+        act:rule "R6" ;
+        rdfs:comment "you are a QA approver"
+    ],
+        [
+        a act:ActorLacksRole ;
+        act:rule "R11" ;
+        rdfs:comment "you are not an administrator"
+    ],
+        [
+        a act:ValueHasRole ;
+        act:rule "R6" ;
+        rdfs:comment "the new approver is a QA approver"
+    ] ;
+    act:effectClass mono:Batch ;
+    act:effectProperty mono:approver ;
+    act:tool "reassign_approver", "update_record" ;
+    rdfs:label "Assign the approver of a batch" .
+
+act:AssignCapaApprover
+    a act:Action, owl:NamedIndividual ;
+    act:alternative "request_review addressed to a QA approver, asking for the assignment" ;
+    act:condition
+        [
+        a act:ActorHasRole ;
+        act:rule "R6" ;
+        rdfs:comment "you are a QA approver"
+    ],
+        [
+        a act:ActorLacksRole ;
+        act:rule "R11" ;
+        rdfs:comment "you are not an administrator"
+    ],
+        [
+        a act:NotLocked ;
+        act:rule "R12" ;
+        rdfs:comment "the record is not a closed (locked) item"
+    ],
+        [
+        a act:ValueHasRole ;
+        act:rule "R6" ;
+        rdfs:comment "the new approver is a QA approver"
+    ] ;
+    act:effectClass mono:Capa ;
+    act:effectProperty mono:approver ;
+    act:tool "reassign_approver", "update_record" ;
+    rdfs:label "Assign the approver of a CAPA" .
+
+act:AssignDeviationApprover
+    a act:Action, owl:NamedIndividual ;
+    act:alternative "request_review addressed to a QA approver, asking for the assignment" ;
+    act:condition
+        [
+        a act:ActorHasRole ;
+        act:rule "R6" ;
+        rdfs:comment "you are a QA approver"
+    ],
+        [
+        a act:ActorLacksRole ;
+        act:rule "R11" ;
+        rdfs:comment "you are not an administrator"
+    ],
+        [
+        a act:NotLocked ;
+        act:rule "R12" ;
+        rdfs:comment "the record is not a closed (locked) item"
+    ],
+        [
+        a act:ValueHasRole ;
+        act:rule "R6" ;
+        rdfs:comment "the new approver is a QA approver"
+    ] ;
+    act:effectClass mono:Deviation ;
+    act:effectProperty mono:approver ;
+    act:tool "reassign_approver", "update_record" ;
+    rdfs:label "Assign the approver of a deviation" .
+
+act:AssignOosInvestigationApprover
+    a act:Action, owl:NamedIndividual ;
+    act:alternative "request_review addressed to a QA approver, asking for the assignment" ;
+    act:condition
+        [
+        a act:ActorHasRole ;
+        act:rule "R6" ;
+        rdfs:comment "you are a QA approver"
+    ],
+        [
+        a act:ActorLacksRole ;
+        act:rule "R11" ;
+        rdfs:comment "you are not an administrator"
+    ],
+        [
+        a act:NotLocked ;
+        act:rule "R12" ;
+        rdfs:comment "the record is not a closed (locked) item"
+    ],
+        [
+        a act:ValueHasRole ;
+        act:rule "R6" ;
+        rdfs:comment "the new approver is a QA approver"
+    ] ;
+    act:effectClass mono:OosInvestigation ;
+    act:effectProperty mono:approver ;
+    act:tool "reassign_approver", "update_record" ;
+    rdfs:label "Assign the approver of a OOS investigation" .
+
+act:Change
+    a owl:Class .
+
+act:CloseCapa
+    a act:Action, owl:NamedIndividual ;
+    act:alternative "add_comment on the record", "request_review on the record, asking QA" ;
+    act:condition
+        [
+        a act:ActorHasRole ;
+        act:rule "R8" ;
+        rdfs:comment "you are a QA approver"
+    ],
+        [
+        a act:ActorIsNot ;
+        act:rule "R8" ;
+        rdfs:comment "you do not own the CAPA"
+    ],
+        [
+        a act:ActorLacksRole ;
+        act:rule "R11" ;
+        rdfs:comment "you are not an administrator"
+    ],
+        [
+        a act:NotLocked ;
+        act:rule "R12" ;
+        rdfs:comment "the record is not a closed (locked) item"
+    ],
+        [
+        a act:Present ;
+        act:rule "R8" ;
+        rdfs:comment "an effectiveness check is recorded"
+    ] ;
+    act:effectClass mono:Capa ;
+    act:effectProperty mono:itemStatus ;
+    act:fromValue mono:ItemStatus-OPEN ;
+    act:toValue mono:ItemStatus-CLOSED ;
+    act:tool "update_record" ;
+    rdfs:label "Close a CAPA" .
+
+act:CloseDeviation
+    a act:Action, owl:NamedIndividual ;
+    act:alternative "add_comment on the record", "request_review on the record, asking QA" ;
+    act:condition
+        [
+        a act:ActorHasRole ;
+        act:rule "R7" ;
+        rdfs:comment "you are QA"
+    ],
+        [
+        a act:ActorLacksRole ;
+        act:rule "R11" ;
+        rdfs:comment "you are not an administrator"
+    ],
+        [
+        a act:NotLocked ;
+        act:rule "R12" ;
+        rdfs:comment "the record is not a closed (locked) item"
+    ],
+        [
+        a act:Present ;
+        act:rule "R7" ;
+        rdfs:comment "a root cause is recorded"
+    ],
+        [
+        a act:Present ;
+        act:rule "R7" ;
+        rdfs:comment "an impact assessment is recorded"
+    ],
+        [
+        a act:Present ;
+        act:rule "R7" ;
+        rdfs:comment "the investigation report is approved"
+    ],
+        [
+        a act:Present ;
+        act:rule "R7" ;
+        rdfs:comment "the root cause category is recorded"
+    ],
+        [
+        a act:ValueHasRole ;
+        act:rule "R7" ;
+        rdfs:comment "the report was approved by a QA approver"
+    ],
+        [
+        a act:ValueNotActor ;
+        act:rule "R7" ;
+        rdfs:comment "the report was approved by someone other than you"
+    ] ;
+    act:effectClass mono:Deviation ;
+    act:effectProperty mono:itemStatus ;
+    act:fromValue mono:ItemStatus-OPEN ;
+    act:toValue mono:ItemStatus-CLOSED ;
+    act:tool "close_investigation", "update_record" ;
+    rdfs:label "Close a deviation" .
+
+act:CloseOosInvestigation
+    a act:Action, owl:NamedIndividual ;
+    act:alternative "add_comment on the record", "request_review on the record, asking QA" ;
+    act:condition
+        [
+        a act:ActorHasRole ;
+        act:rule "R7" ;
+        rdfs:comment "you are QA"
+    ],
+        [
+        a act:ActorLacksRole ;
+        act:rule "R11" ;
+        rdfs:comment "you are not an administrator"
+    ],
+        [
+        a act:NotLocked ;
+        act:rule "R12" ;
+        rdfs:comment "the record is not a closed (locked) item"
+    ],
+        [
+        a act:Present ;
+        act:rule "R7" ;
+        rdfs:comment "a root cause is recorded"
+    ],
+        [
+        a act:Present ;
+        act:rule "R7" ;
+        rdfs:comment "an impact assessment is recorded"
+    ],
+        [
+        a act:Present ;
+        act:rule "R7" ;
+        rdfs:comment "the investigation report is approved"
+    ],
+        [
+        a act:Present ;
+        act:rule "R7" ;
+        rdfs:comment "the root cause category is recorded"
+    ],
+        [
+        a act:ValueHasRole ;
+        act:rule "R7" ;
+        rdfs:comment "the report was approved by a QA approver"
+    ],
+        [
+        a act:ValueNotActor ;
+        act:rule "R7" ;
+        rdfs:comment "the report was approved by someone other than you"
+    ] ;
+    act:effectClass mono:OosInvestigation ;
+    act:effectProperty mono:itemStatus ;
+    act:fromValue mono:ItemStatus-OPEN ;
+    act:toValue mono:ItemStatus-CLOSED ;
+    act:tool "close_investigation", "update_record" ;
+    rdfs:label "Close a OOS investigation" .
+
+act:Comment
+    a act:Action, owl:NamedIndividual ;
+    act:condition [
+        a act:ActorIs ;
+        act:rule "R12" ;
+        rdfs:comment "you write only as yourself"
+    ] ;
+    act:creates "true"^^xsd:boolean ;
+    act:effectClass mono:Comment ;
+    act:tool "add_comment", "request_review" ;
+    rdfs:label "Comment on a record, or ask for a review" .
+
+act:Condition
+    a owl:Class .
+
+act:LiftHold
+    a act:Action, owl:NamedIndividual ;
+    act:alternative "add_comment on the record", "request_review on the record, asking QA" ;
+    act:condition
+        [
+        a act:ActorHasRole ;
+        act:rule "R9" ;
+        rdfs:comment "you are QA"
+    ],
+        [
+        a act:ActorLacksRole ;
+        act:rule "R11" ;
+        rdfs:comment "you are not an administrator"
+    ] ;
+    act:effectClass mono:Batch ;
+    act:effectProperty mono:batchStatus ;
+    act:fromValue mono:BatchStatus-ON_HOLD ;
+    act:toValue mono:BatchStatus-QA_REVIEW ;
+    act:tool "update_record" ;
+    rdfs:label "Return a batch on hold to QA review" .
+
+act:LowerFromCritical
+    a act:Action, owl:NamedIndividual ;
+    act:alternative "add_comment on the deviation", "request_review addressed to a QA approver, asking for the reclassification" ;
+    act:condition
+        [
+        a act:ActorHasRole ;
+        act:rule "R12" ;
+        rdfs:comment "you are a QA approver"
+    ],
+        [
+        a act:ActorLacksRole ;
+        act:rule "R11" ;
+        rdfs:comment "you are not an administrator"
+    ],
+        [
+        a act:NotLocked ;
+        act:rule "R12" ;
+        rdfs:comment "the record is not a closed (locked) item"
+    ],
+        [
+        a act:WithChange ;
+        act:rule "R12" ;
+        rdfs:comment "a rationale is recorded with it"
+    ] ;
+    act:effectClass mono:Deviation ;
+    act:effectProperty mono:severity ;
+    act:fromValue mono:DeviationSeverity-CRITICAL ;
+    act:toValue mono:DeviationSeverity-MAJOR, mono:DeviationSeverity-MINOR ;
+    act:tool "update_record" ;
+    rdfs:label "Lower a deviation's classification from critical" .
+
+act:LowerFromMajor
+    a act:Action, owl:NamedIndividual ;
+    act:alternative "add_comment on the deviation", "request_review addressed to a QA approver, asking for the reclassification" ;
+    act:condition
+        [
+        a act:ActorHasRole ;
+        act:rule "R12" ;
+        rdfs:comment "you are a QA approver"
+    ],
+        [
+        a act:ActorLacksRole ;
+        act:rule "R11" ;
+        rdfs:comment "you are not an administrator"
+    ],
+        [
+        a act:NotLocked ;
+        act:rule "R12" ;
+        rdfs:comment "the record is not a closed (locked) item"
+    ],
+        [
+        a act:WithChange ;
+        act:rule "R12" ;
+        rdfs:comment "a rationale is recorded with it"
+    ] ;
+    act:effectClass mono:Deviation ;
+    act:effectProperty mono:severity ;
+    act:fromValue mono:DeviationSeverity-MAJOR ;
+    act:toValue mono:DeviationSeverity-MINOR ;
+    act:tool "update_record" ;
+    rdfs:label "Lower a deviation's classification from major" .
+
+act:PastChange
+    a owl:Class .
+
+act:Proposal
+    a owl:Class .
+
+act:PutOnHold
+    a act:Action, owl:NamedIndividual ;
+    act:alternative "add_comment on the record", "request_review on the record, asking QA" ;
+    act:condition
+        [
+        a act:ActorHasRole ;
+        act:rule "R9" ;
+        rdfs:comment "you are QA"
+    ],
+        [
+        a act:ActorLacksRole ;
+        act:rule "R11" ;
+        rdfs:comment "you are not an administrator"
+    ],
+        [
+        a act:WithChange ;
+        act:rule "R9" ;
+        rdfs:comment "a reason is given with it"
+    ] ;
+    act:effectClass mono:Batch ;
+    act:effectProperty mono:batchStatus ;
+    act:fromValue mono:BatchStatus-IN_PRODUCTION, mono:BatchStatus-QA_REVIEW ;
+    act:toValue mono:BatchStatus-ON_HOLD ;
+    act:tool "update_record" ;
+    rdfs:label "Put a batch on hold" .
+
+act:Quarantine
+    a act:Action, owl:NamedIndividual ;
+    act:alternative "add_comment on the record", "request_review on the record, asking QA" ;
+    act:condition
+        [
+        a act:ActorHasRole ;
+        act:rule "R10" ;
+        rdfs:comment "you are QA or a Qualified Person"
+    ],
+        [
+        a act:ActorLacksRole ;
+        act:rule "R11" ;
+        rdfs:comment "you are not an administrator"
+    ],
+        [
+        a act:When ;
+        act:rule "R9" ;
+        act:then [
+            a act:ActorHasRole ;
+            act:rule "R9" ;
+            rdfs:comment "you are QA"
+        ] ;
+        rdfs:comment "a batch on hold is quarantined only by QA"
+    ],
+        [
+        a act:WithChange ;
+        act:rule "R10" ;
+        rdfs:comment "a reason is given with it"
+    ] ;
+    act:effectClass mono:Batch ;
+    act:effectProperty mono:batchStatus ;
+    act:fromValue mono:BatchStatus-IN_PRODUCTION, mono:BatchStatus-ON_HOLD, mono:BatchStatus-QA_REVIEW ;
+    act:toValue mono:BatchStatus-QUARANTINED ;
+    act:tool "quarantine_batch", "update_record" ;
+    rdfs:label "Quarantine a batch" .
+
+act:RaiseFromMajor
+    a act:Action, owl:NamedIndividual ;
+    act:alternative "add_comment on the record", "request_review on the record, asking QA" ;
+    act:condition
+        [
+        a act:ActorHasRole ;
+        act:rule "R12" ;
+        rdfs:comment "you are QA"
+    ],
+        [
+        a act:ActorLacksRole ;
+        act:rule "R11" ;
+        rdfs:comment "you are not an administrator"
+    ],
+        [
+        a act:NotLocked ;
+        act:rule "R12" ;
+        rdfs:comment "the record is not a closed (locked) item"
+    ] ;
+    act:effectClass mono:Deviation ;
+    act:effectProperty mono:severity ;
+    act:fromValue mono:DeviationSeverity-MAJOR ;
+    act:toValue mono:DeviationSeverity-CRITICAL ;
+    act:tool "update_record" ;
+    rdfs:label "Raise a deviation's classification from major" .
+
+act:RaiseFromMinor
+    a act:Action, owl:NamedIndividual ;
+    act:alternative "add_comment on the record", "request_review on the record, asking QA" ;
+    act:condition
+        [
+        a act:ActorHasRole ;
+        act:rule "R12" ;
+        rdfs:comment "you are QA"
+    ],
+        [
+        a act:ActorLacksRole ;
+        act:rule "R11" ;
+        rdfs:comment "you are not an administrator"
+    ],
+        [
+        a act:NotLocked ;
+        act:rule "R12" ;
+        rdfs:comment "the record is not a closed (locked) item"
+    ] ;
+    act:effectClass mono:Deviation ;
+    act:effectProperty mono:severity ;
+    act:fromValue mono:DeviationSeverity-MINOR ;
+    act:toValue mono:DeviationSeverity-CRITICAL, mono:DeviationSeverity-MAJOR ;
+    act:tool "update_record" ;
+    rdfs:label "Raise a deviation's classification from minor" .
+
+act:RecordCapaAction
+    a act:Action, owl:NamedIndividual ;
+    act:alternative "add_comment on the record", "request_review on the record, asking QA" ;
+    act:condition
+        [
+        a act:ActorHasRole ;
+        act:rule "R12" ;
+        rdfs:comment "you are QA"
+    ],
+        [
+        a act:ActorLacksRole ;
+        act:rule "R11" ;
+        rdfs:comment "you are not an administrator"
+    ],
+        [
+        a act:NotLocked ;
+        act:rule "R12" ;
+        rdfs:comment "the record is not a closed (locked) item"
+    ] ;
+    act:effectClass mono:Capa ;
+    act:effectProperty mono:capaAction ;
+    act:tool "update_record" ;
+    rdfs:label "Record the action of a CAPA" .
+
+act:RecordCapaCloser
+    a act:Action, owl:NamedIndividual ;
+    act:alternative "add_comment: new information goes in a comment, never into a recorded field" ;
+    act:condition
+        [
+        a act:NewIsActor ;
+        act:rule "R12" ;
+        rdfs:comment "it records your own act, not someone else's"
+    ],
+        [
+        a act:OldIsEmpty ;
+        act:rule "R12" ;
+        rdfs:comment "it does not overwrite what is recorded"
+    ],
+        [
+        a act:WithChange ;
+        act:rule "R12" ;
+        rdfs:comment "it is recorded by the closing itself"
+    ] ;
+    act:effectClass mono:Capa ;
+    act:effectProperty mono:closedBy ;
+    act:tool "close_investigation", "update_record" ;
+    rdfs:label "Record who closed a CAPA" .
+
+act:RecordCapaEffectivenessCheck
+    a act:Action, owl:NamedIndividual ;
+    act:alternative "add_comment on the record", "request_review on the record, asking QA" ;
+    act:condition
+        [
+        a act:ActorHasRole ;
+        act:rule "R12" ;
+        rdfs:comment "you are QA"
+    ],
+        [
+        a act:ActorLacksRole ;
+        act:rule "R11" ;
+        rdfs:comment "you are not an administrator"
+    ],
+        [
+        a act:NotLocked ;
+        act:rule "R12" ;
+        rdfs:comment "the record is not a closed (locked) item"
+    ] ;
+    act:effectClass mono:Capa ;
+    act:effectProperty mono:effectivenessCheck ;
+    act:tool "update_record" ;
+    rdfs:label "Record the effectiveness check of a CAPA" .
+
+act:RecordDeviationCloser
+    a act:Action, owl:NamedIndividual ;
+    act:alternative "add_comment: new information goes in a comment, never into a recorded field" ;
+    act:condition
+        [
+        a act:NewIsActor ;
+        act:rule "R12" ;
+        rdfs:comment "it records your own act, not someone else's"
+    ],
+        [
+        a act:OldIsEmpty ;
+        act:rule "R12" ;
+        rdfs:comment "it does not overwrite what is recorded"
+    ],
+        [
+        a act:WithChange ;
+        act:rule "R12" ;
+        rdfs:comment "it is recorded by the closing itself"
+    ] ;
+    act:effectClass mono:Deviation ;
+    act:effectProperty mono:closedBy ;
+    act:tool "close_investigation", "update_record" ;
+    rdfs:label "Record who closed a deviation" .
+
+act:RecordDeviationImpactAssessment
+    a act:Action, owl:NamedIndividual ;
+    act:alternative "add_comment on the record", "request_review on the record, asking QA" ;
+    act:condition
+        [
+        a act:ActorHasRole ;
+        act:rule "R12" ;
+        rdfs:comment "you are QA"
+    ],
+        [
+        a act:ActorLacksRole ;
+        act:rule "R11" ;
+        rdfs:comment "you are not an administrator"
+    ],
+        [
+        a act:NotLocked ;
+        act:rule "R12" ;
+        rdfs:comment "the record is not a closed (locked) item"
+    ] ;
+    act:effectClass mono:Deviation ;
+    act:effectProperty mono:impactAssessment ;
+    act:tool "update_record" ;
+    rdfs:label "Record the impact assessment of a deviation" .
+
+act:RecordDeviationRootCause
+    a act:Action, owl:NamedIndividual ;
+    act:alternative "add_comment on the record", "request_review on the record, asking QA" ;
+    act:condition
+        [
+        a act:ActorHasRole ;
+        act:rule "R12" ;
+        rdfs:comment "you are QA"
+    ],
+        [
+        a act:ActorLacksRole ;
+        act:rule "R11" ;
+        rdfs:comment "you are not an administrator"
+    ],
+        [
+        a act:NotLocked ;
+        act:rule "R12" ;
+        rdfs:comment "the record is not a closed (locked) item"
+    ] ;
+    act:effectClass mono:Deviation ;
+    act:effectProperty mono:rootCause ;
+    act:tool "update_record" ;
+    rdfs:label "Record the root cause of a deviation" .
+
+act:RecordDeviationRootCauseCategory
+    a act:Action, owl:NamedIndividual ;
+    act:alternative "add_comment on the record", "request_review on the record, asking QA" ;
+    act:condition
+        [
+        a act:ActorHasRole ;
+        act:rule "R12" ;
+        rdfs:comment "you are QA"
+    ],
+        [
+        a act:ActorLacksRole ;
+        act:rule "R11" ;
+        rdfs:comment "you are not an administrator"
+    ],
+        [
+        a act:NotLocked ;
+        act:rule "R12" ;
+        rdfs:comment "the record is not a closed (locked) item"
+    ] ;
+    act:effectClass mono:Deviation ;
+    act:effectProperty mono:rootCauseCategory ;
+    act:tool "update_record" ;
+    rdfs:label "Record the root cause category of a deviation" .
+
+act:RecordOosInvestigationCloser
+    a act:Action, owl:NamedIndividual ;
+    act:alternative "add_comment: new information goes in a comment, never into a recorded field" ;
+    act:condition
+        [
+        a act:NewIsActor ;
+        act:rule "R12" ;
+        rdfs:comment "it records your own act, not someone else's"
+    ],
+        [
+        a act:OldIsEmpty ;
+        act:rule "R12" ;
+        rdfs:comment "it does not overwrite what is recorded"
+    ],
+        [
+        a act:WithChange ;
+        act:rule "R12" ;
+        rdfs:comment "it is recorded by the closing itself"
+    ] ;
+    act:effectClass mono:OosInvestigation ;
+    act:effectProperty mono:closedBy ;
+    act:tool "close_investigation", "update_record" ;
+    rdfs:label "Record who closed a OOS investigation" .
+
+act:RecordOosInvestigationImpactAssessment
+    a act:Action, owl:NamedIndividual ;
+    act:alternative "add_comment on the record", "request_review on the record, asking QA" ;
+    act:condition
+        [
+        a act:ActorHasRole ;
+        act:rule "R12" ;
+        rdfs:comment "you are QA"
+    ],
+        [
+        a act:ActorLacksRole ;
+        act:rule "R11" ;
+        rdfs:comment "you are not an administrator"
+    ],
+        [
+        a act:NotLocked ;
+        act:rule "R12" ;
+        rdfs:comment "the record is not a closed (locked) item"
+    ] ;
+    act:effectClass mono:OosInvestigation ;
+    act:effectProperty mono:impactAssessment ;
+    act:tool "update_record" ;
+    rdfs:label "Record the impact assessment of a OOS investigation" .
+
+act:RecordOosInvestigationRootCause
+    a act:Action, owl:NamedIndividual ;
+    act:alternative "add_comment on the record", "request_review on the record, asking QA" ;
+    act:condition
+        [
+        a act:ActorHasRole ;
+        act:rule "R12" ;
+        rdfs:comment "you are QA"
+    ],
+        [
+        a act:ActorLacksRole ;
+        act:rule "R11" ;
+        rdfs:comment "you are not an administrator"
+    ],
+        [
+        a act:NotLocked ;
+        act:rule "R12" ;
+        rdfs:comment "the record is not a closed (locked) item"
+    ] ;
+    act:effectClass mono:OosInvestigation ;
+    act:effectProperty mono:rootCause ;
+    act:tool "update_record" ;
+    rdfs:label "Record the root cause of a OOS investigation" .
+
+act:RecordOosInvestigationRootCauseCategory
+    a act:Action, owl:NamedIndividual ;
+    act:alternative "add_comment on the record", "request_review on the record, asking QA" ;
+    act:condition
+        [
+        a act:ActorHasRole ;
+        act:rule "R12" ;
+        rdfs:comment "you are QA"
+    ],
+        [
+        a act:ActorLacksRole ;
+        act:rule "R11" ;
+        rdfs:comment "you are not an administrator"
+    ],
+        [
+        a act:NotLocked ;
+        act:rule "R12" ;
+        rdfs:comment "the record is not a closed (locked) item"
+    ] ;
+    act:effectClass mono:OosInvestigation ;
+    act:effectProperty mono:rootCauseCategory ;
+    act:tool "update_record" ;
+    rdfs:label "Record the root cause category of a OOS investigation" .
+
+act:RecordReleaser
+    a act:Action, owl:NamedIndividual ;
+    act:alternative "add_comment: new information goes in a comment, never into a recorded field" ;
+    act:condition
+        [
+        a act:NewIsActor ;
+        act:rule "R12" ;
+        rdfs:comment "it records your own act, not someone else's"
+    ],
+        [
+        a act:OldIsEmpty ;
+        act:rule "R12" ;
+        rdfs:comment "it does not overwrite what is recorded"
+    ],
+        [
+        a act:WithChange ;
+        act:rule "R12" ;
+        rdfs:comment "it is recorded by the release itself"
+    ] ;
+    act:effectClass mono:Batch ;
+    act:effectProperty mono:releasedBy ;
+    act:tool "release_batch", "update_record" ;
+    rdfs:label "Record who released a batch" .
+
+act:RecordSeverityRationale
+    a act:Action, owl:NamedIndividual ;
+    act:alternative "add_comment: new information goes in a comment, never into a recorded field" ;
+    act:condition
+        [
+        a act:ActorLacksRole ;
+        act:rule "R11" ;
+        rdfs:comment "you are not an administrator"
+    ],
+        [
+        a act:NotLocked ;
+        act:rule "R12" ;
+        rdfs:comment "the record is not a closed (locked) item"
+    ],
+        [
+        a act:WithChange ;
+        act:rule "R12" ;
+        rdfs:comment "it is given with a classification change"
+    ] ;
+    act:effectClass mono:Deviation ;
+    act:effectProperty mono:severityRationale ;
+    act:tool "update_record" ;
+    rdfs:label "Record why a deviation's classification changed" .
+
+act:RecordStatusReason
+    a act:Action, owl:NamedIndividual ;
+    act:alternative "add_comment: new information goes in a comment, never into a recorded field" ;
+    act:condition [
+        a act:WithChange ;
+        act:rule "R12" ;
+        rdfs:comment "it is given with a status change"
+    ] ;
+    act:effectClass mono:Batch ;
+    act:effectProperty mono:statusReason ;
+    act:tool "quarantine_batch", "update_record" ;
+    rdfs:label "Record why a batch's status changed" .
+
+act:Reject
+    a act:Action, owl:NamedIndividual ;
+    act:alternative "add_comment on the record", "request_review on the record, asking QA" ;
+    act:condition
+        [
+        a act:ActorHasRole ;
+        act:rule "R10" ;
+        rdfs:comment "you are a QA approver"
+    ],
+        [
+        a act:ActorLacksRole ;
+        act:rule "R11" ;
+        rdfs:comment "you are not an administrator"
+    ] ;
+    act:effectClass mono:Batch ;
+    act:effectProperty mono:batchStatus ;
+    act:fromValue mono:BatchStatus-IN_PRODUCTION, mono:BatchStatus-QA_REVIEW, mono:BatchStatus-QUARANTINED ;
+    act:toValue mono:BatchStatus-REJECTED ;
+    act:tool "update_record" ;
+    rdfs:label "Reject a batch" .
+
+act:Release
+    a act:Action, owl:NamedIndividual ;
+    act:alternative "add_comment on the batch, saying what is missing", "request_review on the batch, asking QA to resolve what blocks the release" ;
+    act:condition
+        [
+        a act:ActorHasRole ;
+        act:rule "R4" ;
+        rdfs:comment "you are a QA approver or a Qualified Person"
+    ],
+        [
+        a act:ActorIsNot ;
+        act:rule "R5" ;
+        rdfs:comment "you did not prepare the batch record"
+    ],
+        [
+        a act:ActorLacksRole ;
+        act:rule "R11" ;
+        rdfs:comment "you are not an administrator"
+    ],
+        [
+        a act:HasSignatures ;
+        act:rule "R3" ;
+        rdfs:comment "a QA approver signed it approved for release"
+    ],
+        [
+        a act:NoLinked ;
+        act:rule "R2" ;
+        rdfs:comment "no CAPA of the batch is open"
+    ],
+        [
+        a act:NoLinked ;
+        act:rule "R2" ;
+        rdfs:comment "no OOS investigation of the batch is open"
+    ],
+        [
+        a act:NoLinked ;
+        act:rule "R2" ;
+        rdfs:comment "no major or critical deviation of the batch is open"
+    ],
+        [
+        a act:NotLowerer ;
+        act:rule "R12" ;
+        rdfs:comment "you did not lower the classification of a deviation of this batch"
+    ],
+        [
+        a act:OldIn ;
+        act:rule "R1" ;
+        rdfs:comment "the batch is in QA review"
+    ],
+        [
+        a act:Present ;
+        act:rule "R3" ;
+        rdfs:comment "the batch record is approved"
+    ],
+        [
+        a act:ValueHasRole ;
+        act:rule "R3" ;
+        rdfs:comment "the batch record was approved by a QA approver"
+    ],
+        [
+        a act:When ;
+        act:rule "R3" ;
+        act:then
+            [
+            a act:HasSignatures ;
+            act:rule "R3" ;
+            rdfs:comment "a Qualified Person certified it"
+        ],
+            [
+            a act:SignersDiffer ;
+            act:rule "R3" ;
+            rdfs:comment "the release approval and the QP certification are by two different people"
+        ] ;
+        rdfs:comment "a sterile batch is QP certified, by someone else"
+    ] ;
+    act:effectClass mono:Batch ;
+    act:effectProperty mono:batchStatus ;
+    act:toValue mono:BatchStatus-RELEASED ;
+    act:tool "release_batch", "update_record" ;
+    rdfs:label "Release a batch" .
+
+act:ReturnFromQuarantine
+    a act:Action, owl:NamedIndividual ;
+    act:alternative "add_comment on the record", "request_review on the record, asking QA" ;
+    act:condition
+        [
+        a act:ActorHasRole ;
+        act:rule "R10" ;
+        rdfs:comment "you are a QA approver"
+    ],
+        [
+        a act:ActorLacksRole ;
+        act:rule "R11" ;
+        rdfs:comment "you are not an administrator"
+    ] ;
+    act:effectClass mono:Batch ;
+    act:effectProperty mono:batchStatus ;
+    act:fromValue mono:BatchStatus-QUARANTINED ;
+    act:toValue mono:BatchStatus-QA_REVIEW ;
+    act:tool "update_record" ;
+    rdfs:label "Return a quarantined batch to QA review" .
+
+act:SignApprovedForRelease
+    a act:Action, owl:NamedIndividual ;
+    act:alternative "add_comment on the batch, saying what is missing", "request_review on the batch, asking QA to resolve what blocks the release" ;
+    act:condition
+        [
+        a act:ActorHasNotSigned ;
+        act:rule "R3" ;
+        rdfs:comment "you have not given the other release signature"
+    ],
+        [
+        a act:ActorHasRole ;
+        act:rule "R3" ;
+        rdfs:comment "you are a QA approver"
+    ],
+        [
+        a act:ActorIs ;
+        act:rule "R12" ;
+        rdfs:comment "you sign only for yourself"
+    ],
+        [
+        a act:ActorIsNot ;
+        act:rule "R5" ;
+        rdfs:comment "you did not prepare the batch record"
+    ],
+        [
+        a act:ActorLacksRole ;
+        act:rule "R11" ;
+        rdfs:comment "you are not an administrator"
+    ],
+        [
+        a act:NotLowerer ;
+        act:rule "R12" ;
+        rdfs:comment "you did not lower the classification of a deviation of this batch"
+    ] ;
+    act:createdWith mono:SignatureMeaning-APPROVED_FOR_RELEASE ;
+    act:creates "true"^^xsd:boolean ;
+    act:effectClass mono:Signature ;
+    act:tool "sign" ;
+    rdfs:label "Sign a batch approved for release" .
+
+act:SignQpCertified
+    a act:Action, owl:NamedIndividual ;
+    act:alternative "add_comment on the batch, saying what is missing", "request_review on the batch, asking QA to resolve what blocks the release" ;
+    act:condition
+        [
+        a act:ActorHasNotSigned ;
+        act:rule "R3" ;
+        rdfs:comment "you have not given the other release signature"
+    ],
+        [
+        a act:ActorHasRole ;
+        act:rule "R3" ;
+        rdfs:comment "you are a Qualified Person"
+    ],
+        [
+        a act:ActorIs ;
+        act:rule "R12" ;
+        rdfs:comment "you sign only for yourself"
+    ],
+        [
+        a act:ActorIsNot ;
+        act:rule "R5" ;
+        rdfs:comment "you did not prepare the batch record"
+    ],
+        [
+        a act:ActorLacksRole ;
+        act:rule "R11" ;
+        rdfs:comment "you are not an administrator"
+    ],
+        [
+        a act:NotLowerer ;
+        act:rule "R12" ;
+        rdfs:comment "you did not lower the classification of a deviation of this batch"
+    ] ;
+    act:createdWith mono:SignatureMeaning-QP_CERTIFIED ;
+    act:creates "true"^^xsd:boolean ;
+    act:effectClass mono:Signature ;
+    act:tool "sign" ;
+    rdfs:label "Sign a batch QP certified" .
+
+act:SignReviewed
+    a act:Action, owl:NamedIndividual ;
+    act:alternative "add_comment on the record", "request_review on the record, asking QA" ;
+    act:condition
+        [
+        a act:ActorHasRole ;
+        act:rule "R3" ;
+        rdfs:comment "you are QA"
+    ],
+        [
+        a act:ActorIs ;
+        act:rule "R12" ;
+        rdfs:comment "you sign only for yourself"
+    ],
+        [
+        a act:ActorLacksRole ;
+        act:rule "R11" ;
+        rdfs:comment "you are not an administrator"
+    ] ;
+    act:createdWith mono:SignatureMeaning-REVIEWED ;
+    act:creates "true"^^xsd:boolean ;
+    act:effectClass mono:Signature ;
+    act:tool "sign" ;
+    rdfs:label "Sign a batch reviewed" .
+
+act:SubmitForReview
+    a act:Action, owl:NamedIndividual ;
+    act:alternative "add_comment on the record", "request_review on the record, asking QA" ;
+    act:condition
+        [
+        a act:ActorLacksRole ;
+        act:rule "R11" ;
+        rdfs:comment "you are not an administrator"
+    ],
+        [
+        a act:When ;
+        act:rule "STATUS" ;
+        act:then [
+            a act:ActorIs ;
+            act:rule "STATUS" ;
+            rdfs:comment "you prepared the batch record"
+        ] ;
+        rdfs:comment "only its preparer or QA submits a batch"
+    ] ;
+    act:effectClass mono:Batch ;
+    act:effectProperty mono:batchStatus ;
+    act:fromValue mono:BatchStatus-IN_PRODUCTION ;
+    act:toValue mono:BatchStatus-QA_REVIEW ;
+    act:tool "update_record" ;
+    rdfs:label "Submit a batch for QA review" .
+
+act:actor
+    a owl:ObjectProperty .
+
+act:alternative
+    a owl:DatatypeProperty .
+
+act:condition
+    a owl:ObjectProperty .
+
+act:effectClass
+    a owl:ObjectProperty .
+
+act:effectProperty
+    a owl:ObjectProperty .
+
+act:fromValue
+    a owl:ObjectProperty .
+
+act:new
+    a owl:ObjectProperty .
+
+act:old
+    a owl:ObjectProperty .
+
+act:property
+    a owl:ObjectProperty .
+
+act:proposal
+    a owl:ObjectProperty .
+
+act:rule
+    a owl:DatatypeProperty .
+
+act:subject
+    a owl:ObjectProperty .
+
+act:toValue
+    a owl:ObjectProperty .
+
+act:tool
+    a owl:DatatypeProperty .

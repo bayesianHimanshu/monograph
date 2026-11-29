@@ -1,0 +1,81 @@
+diff --git a/src/monograph/actions/code_guards.py b/src/monograph/actions/code_guards.py
+--- a/src/monograph/actions/code_guards.py
++++ b/src/monograph/actions/code_guards.py
+@@ -199,8 +199,10 @@
+ 
+ 
+ def _release_signatures(state: State, b: m.Batch, prep: str, lowered: set[str]) -> list[Violation]:
+-    """R3: batch record approved by a QA approver; approved_for_release by a QA approver; for a sterile product a
+-    qp_certified by a Qualified Person; the last two by different people."""
++    """R3: batch record approved by a QA approver; approved_for_release by a QA approver, and for a sterile product
++    by two different QA approvers; for a sterile product also a qp_certified by a Qualified Person who did not sign
++    the batch approved_for_release (any approved_for_release signature of theirs on the batch, whether it counts or
++    not)."""
+     bid = b.batch_number
+     out: list[Violation] = []
+     approved_by = ref_id(b.record_approved_by)
+@@ -209,15 +211,16 @@
+     elif not _qualified(state, approved_by, R.QA_APPROVER, prep, set()):
+         out.append(_v("R3", f"the batch record of {bid} is not approved by a qualifying QA approver", bid))
+     release_signers: set[str] = set()
++    all_release_signers: set[str] = set()
+     qp_signers: set[str] = set()
+     for sig in state.linked("Signature", bid):
+         assert isinstance(sig, m.Signature)
+         signer = ref_id(sig.signer)
+         assert signer is not None
+-        if sig.meaning is m.SignatureMeaning.APPROVED_FOR_RELEASE and _qualified(
+-            state, signer, R.QA_APPROVER, prep, lowered
+-        ):
+-            release_signers.add(signer)
++        if sig.meaning is m.SignatureMeaning.APPROVED_FOR_RELEASE:
++            all_release_signers.add(signer)
++            if _qualified(state, signer, R.QA_APPROVER, prep, lowered):
++                release_signers.add(signer)
+         elif sig.meaning is m.SignatureMeaning.QP_CERTIFIED and _qualified(
+             state, signer, R.QUALIFIED_PERSON, prep, lowered
+         ):
+@@ -225,11 +228,20 @@
+     if not release_signers:
+         out.append(_v("R3", f"{bid} has no approved_for_release signature by a qualifying QA approver", bid))
+     if b.sterile:
++        if len(release_signers) == 1:
++            out.append(
++                _v(
++                    "R3",
++                    f"{bid} is sterile and needs approved_for_release signatures by two different qualifying QA"
++                    " approvers; it has one",
++                    bid,
++                )
++            )
+         if not qp_signers:
+             out.append(_v("R3", f"{bid} is sterile and has no qp_certified signature by a qualifying QP", bid))
+-        elif release_signers and not any(a != q for a in release_signers for q in qp_signers):
++        elif not qp_signers - all_release_signers:
+             out.append(
+-                _v("R3", f"the approved_for_release and qp_certified signatures on {bid} are by the same person", bid)
++                _v("R3", f"the qp_certified signature on {bid} is by a person who signed it approved_for_release", bid)
+             )
+     return out
+ 
+@@ -405,10 +417,19 @@
+         if meaning is m.SignatureMeaning.APPROVED_FOR_RELEASE
+         else m.SignatureMeaning.APPROVED_FOR_RELEASE
+     )
++    # R3: the QP certification is given by someone who did not sign the batch approved_for_release, so nobody
++    # holds both signatures on one batch, in either order.
+     for sig in state.linked("Signature", bid):
+         assert isinstance(sig, m.Signature)
+         if sig.meaning is other and ref_id(sig.signer) == actor.user_id:
+-            out.append(_v("R3", f"{actor.user_id} already signed {other.value} on {bid}; two different people", bid))
++            out.append(
++                _v(
++                    "R3",
++                    f"{actor.user_id} already signed {other.value} on {bid}; the QP certification is given by"
++                    " someone who did not sign approved_for_release",
++                    bid,
++                )
++            )
+             break
+     if actor.user_id in lowerers(state, bid):
+         out.append(

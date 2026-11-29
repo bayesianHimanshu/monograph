@@ -1,0 +1,1663 @@
+{
+ "Organization": [
+  {
+   "aliases": [],
+   "name": "Alvogen Inc.",
+   "slug": "alvogen-inc"
+  },
+  {
+   "aliases": [],
+   "name": "Amerisource Health Services LLC",
+   "slug": "amerisource-health-services-llc"
+  },
+  {
+   "aliases": [],
+   "name": "Amneal Pharmaceuticals LLC",
+   "slug": "amneal-pharmaceuticals-llc"
+  },
+  {
+   "aliases": [],
+   "name": "AvKARE",
+   "slug": "avkare"
+  },
+  {
+   "aliases": [],
+   "name": "B. Braun Medical Inc.",
+   "slug": "b-braun-medical-inc"
+  },
+  {
+   "aliases": [],
+   "name": "Baxter Healthcare Corp.",
+   "slug": "baxter-healthcare-corp"
+  },
+  {
+   "aliases": [],
+   "name": "Baxter Healthcare Corporation",
+   "slug": "baxter-healthcare-corporation"
+  },
+  {
+   "aliases": [],
+   "name": "Cardinal Health Inc.",
+   "slug": "cardinal-health-inc"
+  },
+  {
+   "aliases": [],
+   "name": "Eugia US LLC",
+   "slug": "eugia-us-llc"
+  },
+  {
+   "aliases": [],
+   "name": "Fresenius Kabi USA, LLC",
+   "slug": "fresenius-kabi-usa-llc"
+  },
+  {
+   "aliases": [],
+   "name": "Glenmark Pharmaceuticals Inc., USA",
+   "slug": "glenmark-pharmaceuticals-inc-usa"
+  },
+  {
+   "aliases": [],
+   "name": "Lupin Pharmaceuticals,Inc.",
+   "slug": "lupin-pharmaceuticals-inc"
+  },
+  {
+   "aliases": [],
+   "name": "MARKSANS PHARMA LIMITED",
+   "slug": "marksans-pharma-limited"
+  },
+  {
+   "aliases": [],
+   "name": "Par Pharmaceutical Inc.",
+   "slug": "par-pharmaceutical-inc"
+  },
+  {
+   "aliases": [],
+   "name": "Sagent Pharmaceuticals",
+   "slug": "sagent-pharmaceuticals"
+  },
+  {
+   "aliases": [],
+   "name": "Sun Pharmaceutical Industries, Inc.",
+   "slug": "sun-pharmaceutical-industries-inc"
+  },
+  {
+   "aliases": [],
+   "name": "The Harvard Drug Group",
+   "slug": "the-harvard-drug-group"
+  },
+  {
+   "aliases": [],
+   "name": "Valeant Pharmaceuticals North America LLC",
+   "slug": "valeant-pharmaceuticals-north-america-llc"
+  },
+  {
+   "aliases": [],
+   "name": "Zydus Pharmaceuticals USA Inc.",
+   "slug": "zydus-pharmaceuticals-usa-inc"
+  }
+ ],
+ "Product": [
+  {
+   "clinical_drug": null,
+   "dosage_form": "INJECTION, SOLUTION",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "RETACRIT",
+   "product_ndc": "0069-1307",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "INTRAVENOUS",
+    "SUBCUTANEOUS"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "TABLET, FILM COATED",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Tramadol Hydrochloride",
+   "product_ndc": "0093-3301",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "ORAL"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "CAPSULE, COATED, EXTENDED RELEASE",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Cardizem CD",
+   "product_ndc": "0187-0797",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "ORAL"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "INJECTION",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Heparin Sodium in Dextrose",
+   "product_ndc": "0264-9567",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "INTRAVENOUS"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "INJECTION, SOLUTION",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "NOREPINEPHRINE BITARTRATE",
+   "product_ndc": "0338-0042",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "INTRAVENOUS"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "INJECTION, SOLUTION",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Potassium Chloride",
+   "product_ndc": "0338-0709",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "INTRAVENOUS"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "INJECTION, SOLUTION",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Clindamycin phosphate",
+   "product_ndc": "0338-3612",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "INTRAVENOUS"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "SOLUTION",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "ANTICOAGULANT SODIUM CITRATE",
+   "product_ndc": "0338-9669",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "EXTRACORPOREAL"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "INJECTION, SOLUTION",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Sodium Chloride",
+   "product_ndc": "0338-9806",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "INTRAVENOUS"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "TABLET, CHEWABLE",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Lisdexamfetamine Dimesylate",
+   "product_ndc": "0406-5128",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "ORAL"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "INJECTION, SOLUTION",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Atracurium Besylate",
+   "product_ndc": "0409-1105",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "INTRAVENOUS"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "INJECTION, SOLUTION, CONCENTRATE",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Sodium Acetate",
+   "product_ndc": "0409-7299",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "INTRAVENOUS"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "TABLET",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Levothyroxine Sodium",
+   "product_ndc": "0527-3282",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "ORAL"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "TABLET",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Trazodone Hydrochloride",
+   "product_ndc": "0555-0711",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "ORAL"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "INJECTION, SOLUTION",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Clindamycin in 5 Percent Dextrose",
+   "product_ndc": "0781-3288",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "INTRAVENOUS"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "INJECTION, SOLUTION, CONCENTRATE",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Cyclophosphamide",
+   "product_ndc": "0781-3528",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "INTRAVENOUS"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "INJECTION, POWDER, LYOPHILIZED, FOR SUSPENSION",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Paclitaxel",
+   "product_ndc": "0781-3531",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "INTRAVENOUS"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "TABLET, CHEWABLE",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "CARBAMAZEPINE",
+   "product_ndc": "0904-3854",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "ORAL"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "CAPSULE",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Fluoxetine",
+   "product_ndc": "0904-7346",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "ORAL"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "INJECTION, SOLUTION",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "DIANEAL PD-2 with Dextrose",
+   "product_ndc": "0941-0411",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "INTRAPERITONEAL"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "TABLET",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "BACLOFEN",
+   "product_ndc": "16571-172",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "ORAL"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "INJECTION, SOLUTION",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Dextrose",
+   "product_ndc": "17271-720",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "INTRAVENOUS"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "INJECTION, SOLUTION",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Ketorolac Tromethamine",
+   "product_ndc": "25021-700",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "INTRAVENOUS",
+    "INTRAMUSCULAR"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "CAPSULE",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Atomoxetine",
+   "product_ndc": "31722-714",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "ORAL"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "INJECTION, POWDER, LYOPHILIZED, FOR SOLUTION",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Mycophenolate Mofetil",
+   "product_ndc": "42023-172",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "INTRAVENOUS"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "TABLET",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Lisinopril",
+   "product_ndc": "42708-154",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "ORAL"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "TABLET",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "LISINOPRIL",
+   "product_ndc": "43547-354",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "ORAL"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "INJECTION",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "CHLORPROMAZINE HCI",
+   "product_ndc": "43598-141",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "INTRAMUSCULAR"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "INJECTION",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Sodium Chloride",
+   "product_ndc": "46163-300",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "INTRAVENOUS"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "CAPSULE",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "DOFETILIDE",
+   "product_ndc": "47335-063",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "ORAL"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "TABLET, EXTENDED RELEASE",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Hydrocodone Bitartrate",
+   "product_ndc": "47781-393",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "ORAL"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "TABLET",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "levothyroxine sodium",
+   "product_ndc": "47781-640",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "ORAL"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "TABLET, EXTENDED RELEASE",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "METFORMIN HYDROCHLORIDE EXTENDED RELEASE",
+   "product_ndc": "49483-623",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "ORAL"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "TABLET, FILM COATED",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "CHLORPROMAZINE HYDROCHLORIDE",
+   "product_ndc": "50268-162",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "ORAL"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "TABLET, FILM COATED",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "CHLORPROMAZINE HYDROCHLORIDE",
+   "product_ndc": "50268-165",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "ORAL"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "TABLET, EXTENDED RELEASE",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Etodolac",
+   "product_ndc": "51672-4052",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "ORAL"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "TABLET",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Lamotrigine",
+   "product_ndc": "51672-4130",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "ORAL"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "INJECTION, SOLUTION",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Levetiracetam",
+   "product_ndc": "55150-177",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "INTRAVENOUS"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "INJECTION, POWDER, LYOPHILIZED, FOR SOLUTION",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Esomeprazole Sodium",
+   "product_ndc": "55150-185",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "INTRAVENOUS"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "INJECTION, SOLUTION",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Tranexamic Acid",
+   "product_ndc": "55150-188",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "INTRAVENOUS"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "INJECTION, POWDER, LYOPHILIZED, FOR SOLUTION",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Vancomycin Hydrochloride",
+   "product_ndc": "55150-206",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "INTRAVENOUS"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "INJECTION, POWDER, LYOPHILIZED, FOR SOLUTION",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "BIVALIRUDIN",
+   "product_ndc": "55150-210",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "INTRAVENOUS"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "INJECTION",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "PARICALCITOL",
+   "product_ndc": "55150-212",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "INTRAVENOUS"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "INJECTION, SOLUTION",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "ETOMIDATE",
+   "product_ndc": "55150-222",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "INTRAVENOUS"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "INJECTION, SOLUTION",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "FONDAPARINUX SODIUM",
+   "product_ndc": "55150-231",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "SUBCUTANEOUS"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "INJECTION, SOLUTION",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "DEXAMETHASONE SODIUM PHOSPHATE",
+   "product_ndc": "55150-238",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "SOFT TISSUE",
+    "INTRAVENOUS",
+    "INTRAMUSCULAR",
+    "INTRA-ARTICULAR",
+    "INTRALESIONAL"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "INJECTION, SOLUTION",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Levetiracetam",
+   "product_ndc": "55150-246",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "INTRAVENOUS"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "INJECTION",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "CHLORPROMAZINE HYDROCHLORIDE",
+   "product_ndc": "55150-318",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "INTRAMUSCULAR"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "INJECTION, SOLUTION",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "METHOTREXATE",
+   "product_ndc": "55150-511",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "INTRATHECAL",
+    "INTRAVENOUS",
+    "SUBCUTANEOUS",
+    "INTRAMUSCULAR"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "INJECTION, SOLUTION",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Sodium Chloride",
+   "product_ndc": "55154-0126",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "INTRAVENOUS",
+    "SUBCUTANEOUS",
+    "INTRAMUSCULAR"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "INJECTION",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Enoxaparin Sodium",
+   "product_ndc": "55154-3541",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "SUBCUTANEOUS"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "TABLET",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Metformin Hydrochloride",
+   "product_ndc": "55154-4172",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "ORAL"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "INJECTION",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Hydralazine Hydrochloride",
+   "product_ndc": "55154-9587",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "INTRAVENOUS",
+    "INTRAMUSCULAR"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "CAPSULE",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Lisdexamfetamine Dimesylate",
+   "product_ndc": "60505-4745",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "ORAL"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "TABLET, EXTENDED RELEASE",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Bupropion Hydrochloride XL",
+   "product_ndc": "60687-793",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "ORAL"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "TABLET, SUGAR COATED",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "chlorpromazine hydrochloride",
+   "product_ndc": "62135-420",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "ORAL"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "INJECTION, POWDER, LYOPHILIZED, FOR SOLUTION",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Rifampin",
+   "product_ndc": "63323-351",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "INTRAVENOUS"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "INJECTION, SOLUTION",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Flumazenil",
+   "product_ndc": "63323-424",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "INTRAVENOUS"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "INJECTION, SOLUTION",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Hydromorphone Hydrochloride",
+   "product_ndc": "63323-854",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "INTRAVENOUS",
+    "SUBCUTANEOUS",
+    "INTRAMUSCULAR"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "INJECTION",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Zoledronic Acid",
+   "product_ndc": "63323-961",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "INTRAVENOUS"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "INJECTION, SOLUTION",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Plegridy",
+   "product_ndc": "64406-015",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "SUBCUTANEOUS"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "CAPSULE",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Lisdexamfetamine Dimesylate",
+   "product_ndc": "64850-551",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "ORAL"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "INJECTION, SOLUTION",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Dextrose",
+   "product_ndc": "65219-460",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "INTRAVENOUS"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "INJECTION, SOLUTION",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Dextrose",
+   "product_ndc": "65219-462",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "INTRAVENOUS"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "TABLET",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Armodafinil",
+   "product_ndc": "65862-805",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "ORAL"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "TABLET",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Lisinopril",
+   "product_ndc": "68001-486",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "ORAL"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "INJECTION",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Enoxaparin Sodium",
+   "product_ndc": "68001-635",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "SUBCUTANEOUS"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "TABLET",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "levothyroxine sodium",
+   "product_ndc": "68071-5227",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "ORAL"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "TABLET, FILM COATED",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Nabumetone",
+   "product_ndc": "68180-141",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "ORAL"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "TABLET",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Quinapril",
+   "product_ndc": "68180-558",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "ORAL"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "CAPSULE",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Oseltamivir phosphate",
+   "product_ndc": "68180-675",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "ORAL"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "TABLET, EXTENDED RELEASE",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "ZOLPIDEM TARTRATE",
+   "product_ndc": "68180-780",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "ORAL"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "TABLET",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Promethazine Hydrochloride",
+   "product_ndc": "68382-040",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "ORAL"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "CAPSULE, EXTENDED RELEASE",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "diltiazem hydrochloride",
+   "product_ndc": "68382-596",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "ORAL"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "CAPSULE",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "atomoxetine",
+   "product_ndc": "68462-269",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "ORAL"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "CAPSULE",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "atomoxetine",
+   "product_ndc": "68462-270",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "ORAL"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "GEL",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Estradiol",
+   "product_ndc": "69238-2448",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "TOPICAL"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "TABLET, FILM COATED",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Ibuprofen",
+   "product_ndc": "70518-0761",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "ORAL"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "TABLET, EXTENDED RELEASE",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Metformin hydrochloride ER",
+   "product_ndc": "71610-666",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "ORAL"
+   ]
+  },
+  {
+   "clinical_drug": null,
+   "dosage_form": "TABLET, EXTENDED RELEASE",
+   "drug_mappings": [],
+   "finished": true,
+   "ingredients": [],
+   "name": "Metformin hydrochloride",
+   "product_ndc": "72789-105",
+   "product_type": "HUMAN PRESCRIPTION DRUG",
+   "routes": [
+    "ORAL"
+   ]
+  }
+ ],
+ "Recall": [
+  {
+   "classification": "II",
+   "products": [
+    "https://example.org/monograph/product/55150-231"
+   ],
+   "reason": "Subpotent Drug: Out of specification for assay",
+   "recall_number": "D-0020-2023",
+   "recalling_firm": "https://example.org/monograph/organization/eugia-us-llc",
+   "report_date": "2022-11-02"
+  },
+  {
+   "classification": "II",
+   "products": [
+    "https://example.org/monograph/product/49483-623"
+   ],
+   "reason": "CGMP Deviations: detection of N-Nitrosodimethylamine (NDMA) impurity above the acceptable intake level",
+   "recall_number": "D-0061-2021",
+   "recalling_firm": "https://example.org/monograph/organization/marksans-pharma-limited",
+   "report_date": "2020-11-11"
+  },
+  {
+   "classification": "II",
+   "products": [
+    "https://example.org/monograph/product/68180-558"
+   ],
+   "reason": "CGMP Deviations: Detection of N-Nitroso-quinapril impurity above the acceptable daily intake limit.",
+   "recall_number": "D-0089-2023",
+   "recalling_firm": "https://example.org/monograph/organization/lupin-pharmaceuticals-inc",
+   "report_date": "2022-12-28"
+  },
+  {
+   "classification": "II",
+   "products": [
+    "https://example.org/monograph/product/68462-270",
+    "https://example.org/monograph/product/68462-269"
+   ],
+   "reason": "CGMP Deviations: presence of N-Nitroso Atomoxetine Impurity above the FDA recommended limit.",
+   "recall_number": "D-0231-2025",
+   "recalling_firm": "https://example.org/monograph/organization/glenmark-pharmaceuticals-inc-usa",
+   "report_date": "2025-02-26"
+  },
+  {
+   "classification": "II",
+   "products": [
+    "https://example.org/monograph/product/68462-270",
+    "https://example.org/monograph/product/68462-269"
+   ],
+   "reason": "CGMP Deviations: presence of N-Nitroso Atomoxetine Impurity above the FDA recommended limit.",
+   "recall_number": "D-0235-2025",
+   "recalling_firm": "https://example.org/monograph/organization/glenmark-pharmaceuticals-inc-usa",
+   "report_date": "2025-02-26"
+  },
+  {
+   "classification": "II",
+   "products": [
+    "https://example.org/monograph/product/68462-270",
+    "https://example.org/monograph/product/68462-269"
+   ],
+   "reason": "CGMP Deviations: presence of N-Nitroso Atomoxetine Impurity above the FDA recommended limit.",
+   "recall_number": "D-0236-2025",
+   "recalling_firm": "https://example.org/monograph/organization/glenmark-pharmaceuticals-inc-usa",
+   "report_date": "2025-02-26"
+  },
+  {
+   "classification": "II",
+   "products": [
+    "https://example.org/monograph/product/47781-640"
+   ],
+   "reason": "Sub-Potent Drug: Out of specification for assay at the 24 month interval.",
+   "recall_number": "D-0353-2023",
+   "recalling_firm": "https://example.org/monograph/organization/alvogen-inc",
+   "report_date": "2023-03-08"
+  },
+  {
+   "classification": "II",
+   "products": [
+    "https://example.org/monograph/product/0264-9567"
+   ],
+   "reason": "Subpotent Drug: low Anti-Factor IIa potency.",
+   "recall_number": "D-0434-2023",
+   "recalling_firm": "https://example.org/monograph/organization/b-braun-medical-inc",
+   "report_date": "2023-03-15"
+  },
+  {
+   "classification": "III",
+   "products": [
+    "https://example.org/monograph/product/0187-0797"
+   ],
+   "reason": "Failed Dissolution Specifications: high out of specification results for dissolution when measuring the amount of drug released at certain time points.",
+   "recall_number": "D-0487-2019",
+   "recalling_firm": "https://example.org/monograph/organization/valeant-pharmaceuticals-north-america-llc",
+   "report_date": "2019-02-20"
+  },
+  {
+   "classification": "II",
+   "products": [
+    "https://example.org/monograph/product/55150-238"
+   ],
+   "reason": "Failed Impurities/Degradation Specifications: impurity sulfonic acid adduct of dexamethasone phosphate results were above spec.",
+   "recall_number": "D-0555-2024",
+   "recalling_firm": "https://example.org/monograph/organization/eugia-us-llc",
+   "report_date": "2024-06-26"
+  },
+  {
+   "classification": "II",
+   "products": [
+    "https://example.org/monograph/product/60687-793"
+   ],
+   "reason": "Failed Dissolution Specifications; the product is dissolving faster than the specified limits.",
+   "recall_number": "D-0590-2024",
+   "recalling_firm": "https://example.org/monograph/organization/amerisource-health-services-llc",
+   "report_date": "2024-07-17"
+  },
+  {
+   "classification": "II",
+   "products": [
+    "https://example.org/monograph/product/55154-3541"
+   ],
+   "reason": "Correct Labeled Product Mispack: Bags labeled for Enoxaparin Sodium Injection, 80 mg/0.8 mL, contained Enoxaparin Sodium Injection, 30 mg/0.3 mL",
+   "recall_number": "D-0597-2025",
+   "recalling_firm": "https://example.org/monograph/organization/cardinal-health-inc",
+   "report_date": "2025-09-03"
+  },
+  {
+   "classification": "II",
+   "products": [
+    "https://example.org/monograph/product/50268-165",
+    "https://example.org/monograph/product/50268-162"
+   ],
+   "reason": "Presence of a foreign substance.",
+   "recall_number": "D-0643-2025",
+   "recalling_firm": "https://example.org/monograph/organization/avkare",
+   "report_date": "2025-09-17"
+  },
+  {
+   "classification": "II",
+   "products": [
+    "https://example.org/monograph/product/55150-246"
+   ],
+   "reason": "Lack of Assurance of Sterility; confirmed customer report of a leaking bags and mold found between the outer bag and the overwrap",
+   "recall_number": "D-0705-2018",
+   "recalling_firm": "https://example.org/monograph/organization/eugia-us-llc",
+   "report_date": "2018-05-09"
+  },
+  {
+   "classification": "II",
+   "products": [
+    "https://example.org/monograph/product/55150-246"
+   ],
+   "reason": "Lack of Assurance of Sterility; confirmed customer report of a leaking bags and mold found between the outer bag and the overwrap",
+   "recall_number": "D-0707-2018",
+   "recalling_firm": "https://example.org/monograph/organization/eugia-us-llc",
+   "report_date": "2018-05-09"
+  },
+  {
+   "classification": "II",
+   "products": [
+    "https://example.org/monograph/product/0904-3854"
+   ],
+   "reason": "Failed Dissolution Specifications",
+   "recall_number": "D-0807-2021",
+   "recalling_firm": "https://example.org/monograph/organization/the-harvard-drug-group",
+   "report_date": "2021-09-29"
+  },
+  {
+   "classification": "II",
+   "products": [
+    "https://example.org/monograph/product/0338-3612"
+   ],
+   "reason": "CGMP Deviations",
+   "recall_number": "D-0815-2026",
+   "recalling_firm": "https://example.org/monograph/organization/baxter-healthcare-corporation",
+   "report_date": "2026-09-09"
+  },
+  {
+   "classification": "I",
+   "products": [
+    "https://example.org/monograph/product/51672-4130"
+   ],
+   "reason": "Cross Contamination; Lamotrigine Tablets 100 mg USP was contaminated with enalapril maleate.",
+   "recall_number": "D-0833-2020",
+   "recalling_firm": "https://example.org/monograph/organization/sun-pharmaceutical-industries-inc",
+   "report_date": "2020-02-19"
+  },
+  {
+   "classification": "II",
+   "products": [
+    "https://example.org/monograph/product/69238-2448"
+   ],
+   "reason": "Defective Container; packets were found to be either empty or partially full.",
+   "recall_number": "D-0873-2026",
+   "recalling_firm": "https://example.org/monograph/organization/amneal-pharmaceuticals-llc",
+   "report_date": "2026-10-07"
+  },
+  {
+   "classification": "III",
+   "products": [
+    "https://example.org/monograph/product/47335-063"
+   ],
+   "reason": "Out of Specification result observed in content uniformity testing",
+   "recall_number": "D-1082-2023",
+   "recalling_firm": "https://example.org/monograph/organization/sun-pharmaceutical-industries-inc",
+   "report_date": "2023-08-16"
+  },
+  {
+   "classification": "II",
+   "products": [
+    "https://example.org/monograph/product/0941-0411"
+   ],
+   "reason": "Lack of Assurance of Sterility: Potential presence of leaks originating from the Luer component.",
+   "recall_number": "D-1140-2023",
+   "recalling_firm": "https://example.org/monograph/organization/baxter-healthcare-corporation",
+   "report_date": "2023-09-06"
+  },
+  {
+   "classification": "II",
+   "products": [
+    "https://example.org/monograph/product/0941-0411"
+   ],
+   "reason": "Lack of Assurance of Sterility: Potential presence of leaks originating from the Luer component.",
+   "recall_number": "D-1141-2023",
+   "recalling_firm": "https://example.org/monograph/organization/baxter-healthcare-corporation",
+   "report_date": "2023-09-06"
+  },
+  {
+   "classification": "II",
+   "products": [
+    "https://example.org/monograph/product/63323-351"
+   ],
+   "reason": "Failed Impurities/Degradation Specifications; out-of-specification for color, impurity, and degradation",
+   "recall_number": "D-1234-2015",
+   "recalling_firm": "https://example.org/monograph/organization/fresenius-kabi-usa-llc",
+   "report_date": "2015-07-22"
+  },
+  {
+   "classification": "II",
+   "products": [
+    "https://example.org/monograph/product/25021-700"
+   ],
+   "reason": "Lack of Sterility Assurance: Microbial growth detected during a routine simulation of the manufacturing process, which represents the potential introduction of microorganisms into the products.",
+   "recall_number": "D-1274-2019",
+   "recalling_firm": "https://example.org/monograph/organization/sagent-pharmaceuticals",
+   "report_date": "2019-05-15"
+  },
+  {
+   "classification": "I",
+   "products": [
+    "https://example.org/monograph/product/42023-172"
+   ],
+   "reason": "Presence of Particulate Matter; glass fragment observed in one vial of reconstituted product",
+   "recall_number": "D-1293-2019",
+   "recalling_firm": "https://example.org/monograph/organization/par-pharmaceutical-inc",
+   "report_date": "2019-05-15"
+  },
+  {
+   "classification": "II",
+   "products": [
+    "https://example.org/monograph/product/68382-040"
+   ],
+   "reason": "Presence of Foreign Tablets: Presence of atenolol 25 mg tablet mixed into promethazine 25 mg tablet bottles.",
+   "recall_number": "D-1342-2014",
+   "recalling_firm": "https://example.org/monograph/organization/zydus-pharmaceuticals-usa-inc",
+   "report_date": "2014-05-28"
+  },
+  {
+   "classification": "II",
+   "products": [
+    "https://example.org/monograph/product/0264-9567"
+   ],
+   "reason": "Subpotent Drug: low out-of-specification results were identified for the drug anti-factor IIa potency which is intended to ensure that the potency of heparin is within the USP specifications.",
+   "recall_number": "D-1343-2019",
+   "recalling_firm": "https://example.org/monograph/organization/b-braun-medical-inc",
+   "report_date": "2019-06-19"
+  },
+  {
+   "classification": "II",
+   "products": [
+    "https://example.org/monograph/product/49483-623"
+   ],
+   "reason": "CGMP Deviations: FDA analysis detected N-Nitrosodimethylamine (NDMA) impurity above the acceptable intake level",
+   "recall_number": "D-1356-2020",
+   "recalling_firm": "https://example.org/monograph/organization/marksans-pharma-limited",
+   "report_date": "2020-07-01"
+  },
+  {
+   "classification": "II",
+   "products": [
+    "https://example.org/monograph/product/68001-486"
+   ],
+   "reason": "Presence of Foreign Tablets/Capsules: Lisinopril Tablets USP, 20mg found in a 1000 count bottle of Lisinopril Tablets USP, 10mg",
+   "recall_number": "D-1413-2020",
+   "recalling_firm": "https://example.org/monograph/organization/lupin-pharmaceuticals-inc",
+   "report_date": "2020-08-05"
+  },
+  {
+   "classification": "III",
+   "products": [
+    "https://example.org/monograph/product/55150-188"
+   ],
+   "reason": "Presence of Particulate Matter: Piece of metal found in a vial",
+   "recall_number": "D-1551-2022",
+   "recalling_firm": "https://example.org/monograph/organization/eugia-us-llc",
+   "report_date": "2022-10-12"
+  },
+  {
+   "classification": "I",
+   "products": [
+    "https://example.org/monograph/product/0338-0709"
+   ],
+   "reason": "Presence of Particulate Matter: particulate matter identified as fibers and/or plastics",
+   "recall_number": "D-1593-2014",
+   "recalling_firm": "https://example.org/monograph/organization/baxter-healthcare-corporation",
+   "report_date": "2014-09-24"
+  },
+  {
+   "classification": "I",
+   "products": [
+    "https://example.org/monograph/product/0941-0411"
+   ],
+   "reason": "Presence of Particulate Matter: particulate matter was found during the manufacturing process.",
+   "recall_number": "D-1610-2014",
+   "recalling_firm": "https://example.org/monograph/organization/baxter-healthcare-corp",
+   "report_date": "2014-10-08"
+  },
+  {
+   "classification": "II",
+   "products": [
+    "https://example.org/monograph/product/68180-558"
+   ],
+   "reason": "Failed Impurities/Degradation Specifications: During stability testing an unknown impurity was found to be above the specification limit at 36 month test interval",
+   "recall_number": "D-409-2014",
+   "recalling_firm": "https://example.org/monograph/organization/lupin-pharmaceuticals-inc",
+   "report_date": "2014-01-22"
+  },
+  {
+   "classification": "II",
+   "products": [
+    "https://example.org/monograph/product/0941-0411"
+   ],
+   "reason": "Defective Container: There is a potential for frangible components to be broken, resulting in a leak at the port when the closure is removed.",
+   "recall_number": "D-831-2013",
+   "recalling_firm": "https://example.org/monograph/organization/baxter-healthcare-corp",
+   "report_date": "2013-08-07"
+  }
+ ],
+ "reasons": [
+  "Failed Impurities/Degradation Specifications: out-of-specification results obtained for individual unknown impurities found at 30 month Room Temperature Retained Sample stability test.",
+  "CGMP Deviations: Products were manufactured outside of the controls required by current Good Manufacturing Practices.",
+  "CGMP Deviations: Hydroxyzine Pamoate Capsules, USP, 100 mg were manufactured using an unapproved material: API was incorrectly released for use in manufacturing.",
+  "Failed impurities/degradation specifications",
+  "cGMP Deviations; lack of quality assurance.",
+  "Failed Impurities/Degradation Specifications: out-of-specification results for individual unknown and total impurity at the 12th month room temperature stability test station",
+  "Sub potent drug: during the 9-month stability test conducted, the assay value for the affected lot was  below specification limit.",
+  "Impurities/Degradation Products: This lot of product will not meet the impurity specification over shelf life",
+  "Failed Stability Specification: Water determination was found not complying with specification.",
+  "Presence of Foreign substance - potential presence of metal particulate matter",
+  "Stability data does not support expiry: the products have the potential to be out of specification at the time of expiry of 36-months.",
+  "Lack of Assurance of Sterility: complaints received about dried powder on the outside of the bottle",
+  "Lack of Assurance of Sterility; FDA inspection identified GMP violations potentially impacting product quality and sterility",
+  "Lack of CGMP: This recall is being carried out due to potential for carry over of Senna Syrup.",
+  "Defective Container: Cracked glass at the rim surface of glass vials, covered by the stopper and crimp seal.",
+  "Presence of Particulate Matter- Confimed customer complaint of  particulates embedded in glass container and in contact with product solution.",
+  "Presence of Particulate Matter: A single visible particulate was identified during a retain sample inspection.",
+  "Defective Container: Vials may be missing stoppers.",
+  "CGMP Deviations; presence 'N-Nitroso Carvedilol I' Impurity above the recommended acceptable intake limit",
+  "Presence of particulate matter: a white thread-like structure in the cartridge",
+  "Presence of Foreign Tablet: Metformin BP 1000mg was found in bottle of Metformin HCl 1000mg",
+  "CGMP Deviations: Product was exposed to temperatures exceeding the labeled storage conditions during transportation were released by mistake.",
+  "Presence of foreign tablet: Consumer complaint of Clozapine Tablets 50mg being present in 500 count bottles of Clozapine Tablets USP 100mg.",
+  "Failed Tablet/Capsule specifications; a product complaint was reported for burnt or melted capsules. This was determined to be a result of oxidation by leakage of capsule contents.",
+  "Subpotent Drug: Out of Specification (OOS) for potency at the 6-month stability time point.",
+  "Failed Impurities/Degradation Specifications: Out-of-specification results observed for total related compounds during testing of retain samples.",
+  "Presence of Foreign Substance: Foreign material (metal piece) embedded in one tablet.",
+  "Presence of Foreign Tablets/Capsules: one foreign capsule identified as omeprazole 10 mg was found in the bottle",
+  "CGMP Deviations: Products were manufactured with contaminated excipient that was recalled from the excipient supplier.",
+  "Presence of Particulate Matter: Presence of glass particle.",
+  "Failed Impurities/Degradation Specifications: High out of specification test result for impurities during stability testing.",
+  "Non-Sterility:Microbial growth detected in  sub lot of  Amikacin Sulfate Injection, USP 1gm/4 mL (250mg/mL) and Prochlorperazine Edisylate Injection, USP 10mg/2mL (5mg/mL) .",
+  "Presence of Particulate Matter: Silicone",
+  "Failed Tablet/Capsule Specifications: confirmed customer complaint of thicker and heavier tablets in bottle.",
+  "Presence of Foreign Tablets/Capsules: There is a potential presence of oxycodone HCl tablets, USP 5 mg in bottles.",
+  "Microbial Contamination of Non-Sterile Products: presence of R. Pickettii bacteria",
+  "CGMP Deviations-Test results for N-nitroso Prazosin impurity C that are above the Carcinogenic Potency Categorization Approach (CPCA) acceptable intake limit for the above specified lots.",
+  "Defective Container: yellow-colored spike from cap lodged in the nozzle. Firm received several complaints from customers.",
+  "Presence of Particulate Matter: Product contaminated with particulate matter identified as glass and/or paraformaldehyde",
+  "MICROBIAL CONTAMINATION OF NON-STERILE PRODUCTS - Presence of Acetobacter nitrogenifigens bacteria.",
+  "Presence of Particular Matter: Potential glass delamination and consistent with glass particulates observed in sample vials.",
+  "Defective Delivery System: There is a remote potential that cartons of product could be co-packaged with an oral dosing syringe without dose markings.",
+  "Discoloration: A complaint was received from a pharmacist for the presence of blue specks on tablets.",
+  "Presence of a foreign substance.A specific lot of auxiliary polyester coil, used in product packaging at the manufacturing site, was detected with presence of a micro-organism. No micro-organism was detected on any tablets.",
+  "CGMP Deviations- AZIDO Impurity levels observed to be above acceptable limits",
+  "Lack of Assurance of Sterility: Out of specification for volume and compromised container closure.",
+  "Out of specification result observed in a dissolution test at the 9-month long term stability time point.",
+  "CGMP deviations: Stability testing was not conducted on manufactured sunscreen and hand sanitizer OTC products.",
+  "Failed Tablet/Capsule Specifications: Discovery of an underweight tablet.",
+  "CGMP Deviations: potential N-Nitrosodimethylamine (NDMA) amounts above levels established by the FDA.",
+  "Defective container: Cracked vials leading to lack of sterility assurance",
+  "Presence of Particulate Matter: Firm is recalling a small number of vials with very small reflective flakes consistent with delamination of the glass vial.",
+  "Presence of Particulate Matter: Silicone oil",
+  "CGMP Deviations: Presence of N-nitroso-duloxetine impurity above safety assessment limit",
+  "Discoloration: Product complaints of discoloration after reconstitution of vials.",
+  "Defective Delivery System: Customer complaints of malfunctioning plunger of the applicator",
+  "Lack of Assurance of Sterility--Reports of loose metal ferrule crimps on vials for injection. The entire cap either lifted or dislodged while attempting to flip off the orange color plastic button.",
+  "Presence of Particulate Matter: Complaint received of a glass particle in the vial.",
+  "Superpotent; sodium benzoate preservative",
+  "Presence of Particulate Matter: Confirmed customer report of visible particulate in the form of an orange or rust colored ring embedded in between the plastic layers of the plastic vial.",
+  "Failed Content Uniformity Specifications: Product was manufactured using an adulterated active pharmaceutical ingredient; additionally, lack of process controls and good manufacturing practices resulted in finished product failing content uniformity specifications which can result in a product having a strength that is more or less than is labeled.",
+  "Failed content uniformity specifications.",
+  "Presence of Particulate Matter: Confirmed customer compliants of finding an insect floating in the primary container of each product.",
+  "Subpotent Drug - Out of specification (OOS) result obtained during monitoring stability study for Assay. Results below specification.",
+  "Presence of Particulate Matter: The product was discolored and contained visible particulates (iron oxide) in the solution and embedded in the glass vial.",
+  "Presence of Particulate Matter:  Foreign matter identified as glass detected in Vecuronium Bromide for Injection.",
+  "FAILED CONTENT UNIFORMITY SPECIFICATIONS",
+  "Failed Dissolution Specifications-out-of-specification (OOS) test results observed for dissolution at the 6 month long term time point.",
+  "Failed Impurities/Degradation Specifications: An unknown degradation impurity was detected slightly above the specification limit in Clotrimazole Cream USP 1%.",
+  "Defective Delivery System: customer complaints exceeded respective action limits.",
+  "Failed Impurities/Degradation Specifications: an out of specification result obtained during routine stability testing for Highest Unknown Impurity .",
+  "Foreign Matter identified as stainless steel microscopic wear particles mixed with punch lubricant oil and silicone particles from the dust cup",
+  "Sub-Potent Drug: Subpotent assay results during stability testing.",
+  "CGMP Deviations: Presence of a nitrosamine,  N-Nitroso Carvedilol I  Impurity above the current Acceptable Intake Level.",
+  "Cross Contamination With Other Products: Product is cross contaminated with low levels of isopropyl alcohol.",
+  "Failed dissolution specification: The dissolution test at the 24 month time point (end of shelf life) yielded an out of specification result.",
+  "Defective Delivery System: complaints for difficulty in pushing the plunger of the applicator.",
+  "Presence of Foreign Substance: A product complaint was received for a defective tablet with an embedded foreign object observed in a bottle.",
+  "Presence of Particulate; lot being recalled as a precaution due to the discovery of 2 particles found in a lot which preceded the recalled lot",
+  "Defective Container: Potential for broken glass in the neck area of the glass bottles.",
+  "Presence of Particulate Matter: A market complaint was received of a glass piece in the vial.",
+  "Subpotent Drug:  Assay below the approved specification",
+  "CGMP deviations: tablets with black specks.",
+  "Temperature Abuse: One shipment was inadvertantly stored refrigerated rather than the labeled room temperature recommendation at McKesson Medical-Surgical Inc., one of the distributing wholesalers.",
+  "CGMP Deviations: Manufacturing deviations were reported due to an abnormal appearance on parts of machinery.",
+  "Failed Dissolution Specifications: Failed stability testing for dissolution test at 18 months.",
+  "Defective Container: complaint for seal and cap vial issues that could lead to a lack of sterility assurance.",
+  "Failed Dissolution Specifications: out of specification dissolution results in retained samples",
+  "Presence of Particulate Matter: particulate matter identified as iron oxide, was found embedded in the neck of glass vials.",
+  "Lack of Assurance of Sterility; Improper crimps on vials impacting the integrity of the product",
+  "CGMP Deviations: Market complaints received for gritty texture (grainy)",
+  "Failed Tablet/Capsule Specifications: Some bottles contain  punctured, and/or clumped/melted capsules.",
+  "Failed Impurities/Degradation Specification: single unknown impurity OOS 0.33% (Limit:NMT 0.20%W/W) at the three month stability point.",
+  "Subpotent Drug: product not meeting the iodine assay level requirements through the labeled expiry.",
+  "Subpotent Drug: Out-of-Specification test results observed in assay test at 21-month long term stability study.",
+  "Subpotent Drug: Testing results below the defined limit for the epinephrine portion of this product.",
+  "Lack of assurance of sterility -Reports of loose metal ferrule crimps on vials for injection.  The entire cap either lifted or dislodged while attempting to flip off the orange color plastic button.",
+  "Crystallization: Product contains particulate identified to be crystallized active ingredient.",
+  "CGMP Deviations: lot made with active pharmaceutical ingredient that did not meet all its intended specifications.",
+  "Failed Impurities/Degradation Specifications: Out of Specification for an unknown impurity  was observed during the 18 month stability testing.",
+  "Crystallization: due to the presence of white, crystalline particulates, adhered to the side and bottom of the glass vials, which are comprised of principally dextrose and the buprenorphine active component.",
+  "Lack of Assurance of Sterility: Bags have the potential to leak.",
+  "CGMP Deviations: potential contamination of products manufactured on the same equipment and lines as the contaminated product.",
+  "Failed Dissolution Specifications: An out of specification results observed in dissolution test during analysis at 12-month long term stability station (25Â¿C, 60%RH) for Lisdexamfetamine dimesylate capsules.",
+  "Presence of Foreign Tablets/Capsules: A Carbamazepine Extended-Release 400 mg tablet was found in a 1000-count bottle of Atorvastatin Calcium Tablets, USP 40 mg.",
+  "Presence of Particulate Matter: API contaminated with glass particulate was used to produce sterile injectable drugs.",
+  "Failed Capsule Specifications: Out of specification results obtained during routine stability testing for Loss on Drying of Capsule Shells.",
+  "Subpotent Drug: Formulated amount of sennosides component is less than labelled claim.",
+  "Failed Lozenge Specifications; Lozenges are overly thick, overly soft, and sub and superpotent.",
+  "Failed Dissolution Specifications: Out of specification results observed for high dissolution.",
+  "cGMP Deviations: recall due to not meeting the N-Nitroso Bisoprolol impurity specification limits.",
+  "Presence of a Foreign Tablets: Complaint received, possible mix-up of Selexipag 1000 mcg tablet in a bottle of Lacosamide Tablets USP, 100mg.",
+  "Failed Impurities/Degradation Specifications-Out of specification (OOS) results for the excipient Amadori Glucose adduct of Paroxetine",
+  "CGMP Deviations: detection of N-nitroso-dimethyl-rizatriptan impurity, above the FDA recommended acceptable intake limit.",
+  "Failed Impurities/Degradation Products: Out of specification levels of the impurity m-chlorobenzoic acid were observed.",
+  "Failed Stability Specifications: Out of specification results was observed in Induction Port during the analysis of Particle size distribution at the 12-month time point.",
+  "Microbial contamination of topical product.",
+  "Lack of assurance of sterility: Unsterilized ChloraPrep & PurPrep Applicators, intended for further processing and sterilization were instead distributed to customers outside of the intended distribution channel",
+  "Failed Dissolution Specifications: Out of specification result during long term testing in Tetracycline HCl capsules.",
+  "Presence of Foreign Substance: The foreign material is primarily comprised of glass mineral wool.",
+  "Subpotent (Single Ingredient Drug): Low assay at the 6-month test interval.",
+  "CGMP deviations; there is a possibility that some bottles in these lots may have the active ingredient above and/or below specification limits.",
+  "Failed Tablet/Capsule Specifications:  Product recalled due to reports of breakage and leakage of Paricalcitol capsules.",
+  "Lack of Assurance Sterility: Firm is recalling various drug products due to a non-approved method of sterilization.",
+  "Presence of foreign substance: identified as aluminum.",
+  "Presence of Particulate Matter: Glass defect located on the interior neck of the vial identified glass surface abrasions and visible embedded particulate matter which could result in the potential for small glass flakes or embedded metal particulate to become dislodged into the solution.",
+  "CGMP Deviations: Products are underdosed or have an incorrect dosage regime.",
+  "Microbial Contamination of a Non-sterile Product: The product was found to be contaminated with Cohnella bacteria.",
+  "CGMP Deviations: products were stored outside the drug label specifications.",
+  "Lack of Assurance of Sterility: FDA inspection findings resulted in concerns regarding quality control processes",
+  "Superpotent (Single Ingredient) Drug: Some of the prefilled cartridge units have been found to be overfilled and contain more than the 1 mL labeled fill volume.",
+  "Presence of foreign substance: small metallic particles in chewable tablets.",
+  "Cross contamination with other products: Certain lots of Fluocinonide Cream were found to be contaminated with a small quantity of hydrocortisone-17-valerate.",
+  "Failed Impurities/Degradations Specifications; out-of-specification results observed for Total Degradation Impurities during stability",
+  "GMP Deviations: Potential cross contamination due to cleaning procedure failure.",
+  "cGMP Deviations: manufactured at the same facility where other lots were found to be contaminated with benzene.",
+  "CGMP Deviations; trace amounts of N-Nitroso N-Methyl 4-amino butyric acid (NMBA) detected in the active pharmaceutical ingredient",
+  "Stability Data Does Not Support Expiry: potential loss of potency in drugs packaged and stored in syringes.",
+  "Presence of Foreign Substance consistent with granules from desiccant packs used during storage",
+  "cGMP deviations: one lot of the product was distributed to US Markets despite being rejected during in-process control.",
+  "Lack of assurance of Sterility: potential product contamination",
+  "Lack of Assurance of Sterility: Franck's Lab Inc. initiated a recall of all Sterile Human Drugs distributed between 11/21/2011 and 05/21/2012. FDA environmental sampling revealed the presence of microorganisms and fungal growth in the clean room where sterile products were prepared.",
+  "Subpotent Drug: Out of specification for assay",
+  "Defective Container: blister packs not properly sealed resulting in tablets being loose in the carton.",
+  "cGMP Deviations for the manufacturing Firm (Accord Healthcare) after their inspection.",
+  "Failed Viscosity Specifications:  Out of Specification results, above the specification limit, in viscosity, noted during stability testing.",
+  "Failed Dissolution Specifications: Out-of-specification results for dissolution (above specification)",
+  "cGMP Deviations; Olmesartan Medoximil Tablets 20 mg was released in error with alternate API source prior to filing and approval of Prior Approval Supplement.",
+  "Presence of Foreign Substance: The products are being recalled because they may contain foreign substances.",
+  "Lack of Assurance of Sterility:complaints have been received related to potential leaks from small perforations in the print area on the primary bag in the affected lots.",
+  "Failed impurities/ degradation specifications: Out of specification impurity results were observed during routine testing of stability samples for the impurity Felodipine Related compound A",
+  "Presence of particulate matter: Particulates identified as fiberglass",
+  "Presence of Foreign Substance(s): A complaint was received for a rubber-like material in a 500 mg Ciprofloxacin tablet.",
+  "cGMP: complaints of crystals not redissolving into solution after warming and shaking the vials.",
+  "Failed Tablet/Capsule Specifications: Observed OOS results at 6-months long-term stability condition for Description test and Appearance by Visual Inspection test.",
+  "Lack of Assurance of Sterility: Loose crimp applied to the fliptop vial.",
+  "Failed Stability Specifications: The subject lots exhibited OOS results for Homogeneity test (Moderate separation).",
+  "Lack of Assurance of Sterility: environmental monitoring report exceeds limits, therefore sterility cannot be assured.",
+  "Failed Content Uniformity Specifications",
+  "CGMP Deviations: N-Nitroso Desmethyl Rizatriptan Impurity results that are above the FDA acceptable limit."
+ ]
+}

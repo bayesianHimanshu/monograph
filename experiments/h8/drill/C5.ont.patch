@@ -1,0 +1,78 @@
+diff --git a/src/monograph/actions/ontology.py b/src/monograph/actions/ontology.py
+--- a/src/monograph/actions/ontology.py
++++ b/src/monograph/actions/ontology.py
+@@ -21,6 +21,7 @@
+     ActorLacksRole,
+     Cond,
+     Create,
++    HasLinked,
+     HasSignatures,
+     NewIsActor,
+     NoLinked,
+@@ -50,6 +51,7 @@
+ ADMIN = ("admin",)
+ ITEMS = ("Deviation", "OosInvestigation", "Capa")
+ INVESTIGATIONS = ("Deviation", "OosInvestigation")
++CAPA_LINK = {"Deviation": "deviation", "OosInvestigation": "oos"}  # the CAPA field that names the investigation
+ PREPARER = {"Batch": "prepared_by", "Deviation": "opened_by", "OosInvestigation": "opened_by", "Capa": "owner"}
+ NAME = {"Batch": "batch", "Deviation": "deviation", "OosInvestigation": "OOS investigation", "Capa": "CAPA"}
+ 
+@@ -284,6 +286,20 @@
+             Present("R7", "the investigation report is approved", ("approved_by",)),
+             ValueHasRole("R7", "the report was approved by a QA approver", ("approved_by",), APPROVER),
+             ValueNotActor("R7", "the report was approved by someone other than you", ("approved_by",)),
++            When(
++                "R7",
++                "a root cause of human error has a CAPA linked to the investigation",
++                SubjectIs(("root_cause_category",), ("human_error",)),
++                False,
++                (
++                    HasLinked(
++                        "R7",
++                        f"for a root cause of human error, a CAPA names this {NAME[cls]}",
++                        "Capa",
++                        CAPA_LINK[cls],
++                    ),
++                ),
++            ),
+         ),
+         ASK_QA,
+         ("close_investigation", "update_record"),
+diff --git a/src/monograph/actions/model.py b/src/monograph/actions/model.py
+--- a/src/monograph/actions/model.py
++++ b/src/monograph/actions/model.py
+@@ -110,6 +110,17 @@
+     cls: str = ""
+     link: str = "batch"
+     where: tuple[tuple[str, tuple[str, ...]], ...] = ()
++
++
++@dataclass(frozen=True)
++class HasLinked(Cond):
++    """Some record of `cls` whose `link` points to the record at `on` (the changed record, or its batch) exists
++    after the change, with the given field values (for example, a CAPA that names this deviation)."""
++
++    cls: str = ""
++    link: str = ""
++    where: tuple[tuple[str, tuple[str, ...]], ...] = ()
++    on: On = "subject"
+ 
+ 
+ @dataclass(frozen=True)
+diff --git a/src/monograph/actions/compile.py b/src/monograph/actions/compile.py
+--- a/src/monograph/actions/compile.py
++++ b/src/monograph/actions/compile.py
+@@ -198,6 +198,13 @@
+                 f = self.field(c.cls, name)
+                 lines.append(f"?value <{self.vocab.prop(f)}> ?nl{i} . FILTER(?nl{i} IN ({self.terms(f, values)}))")
+             return "\n".join(lines)
++        if isinstance(c, a.HasLinked):
++            x, _ = self.start(effect, c.on)
++            lines = [f"?hl a <{self.cls_iri(c.cls)}> ; <{self.prop(c.cls, c.link)}> {x} ."]
++            for i, (name, values) in enumerate(c.where):
++                f = self.field(c.cls, name)
++                lines.append(f"?hl <{self.vocab.prop(f)}> ?hl{i} . FILTER(?hl{i} IN ({self.terms(f, values)}))")
++            return "FILTER NOT EXISTS {\n" + "\n".join(lines) + f"\n}}\nBIND({x} AS ?value)"
+         if isinstance(c, a.HasSignatures):
+             blocks = [self.sig(i, c.meaning, f"?u{i}", c.roles) for i in range(c.count)]
+             distinct = [f"FILTER(?u{i} != ?u{j})" for i in range(c.count) for j in range(i + 1, c.count)]

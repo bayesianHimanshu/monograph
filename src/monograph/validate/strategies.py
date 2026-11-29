@@ -15,7 +15,7 @@ import copy
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import date
+from datetime import UTC, date, datetime
 from decimal import Decimal
 from typing import Any
 
@@ -112,6 +112,10 @@ class RecordStrategies:
             return decimals.filter(lambda d: (k.gt is None or d > k.gt) and (k.lt is None or d < k.lt))
         if f.scalar is date:
             return st.dates(min_value=date(1900, 1, 1), max_value=self._today)
+        if f.scalar is datetime:  # AwareDatetime (H8), in UTC
+            return st.datetimes(
+                min_value=datetime(2000, 1, 1), max_value=datetime(2099, 12, 31), timezones=st.just(UTC)
+            )
         raise NotImplementedError(f"no strategy for {f.scalar}")
 
 
@@ -304,6 +308,7 @@ def _wrong_types(f: FieldSpec, item: bool = False) -> list[object]:
         Decimal: [1.5, True, "1,5"],
         bool: ["true", 1, 0],
         date: ["20240101", 20240101, "2024-02-30"],
+        datetime: [20240101, "yesterday", "2024-02-30T10:00:00Z"],
     }
     return table.get(f.scalar or str, [None])
 

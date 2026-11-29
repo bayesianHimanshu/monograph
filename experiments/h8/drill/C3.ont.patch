@@ -1,0 +1,205 @@
+diff --git a/src/monograph/actions/ontology.py b/src/monograph/actions/ontology.py
+--- a/src/monograph/actions/ontology.py
++++ b/src/monograph/actions/ontology.py
+@@ -37,6 +37,7 @@
+     Tool,
+     Update,
+     ValueHasRole,
++    ValueLacksRole,
+     ValueNotActor,
+     When,
+     WithChange,
+@@ -48,6 +49,10 @@
+ APPROVER = ("qa_approver",)
+ QP = ("qualified_person",)
+ ADMIN = ("admin",)
++CONTRACTOR = ("contractor_qa",)
++# The rule ID of the definition of QA at the head of POLICY.md, which carries no R number: a contractor QA is not
++# QA for any rule, and may only sign a batch "reviewed", comment and ask for reviews.
++CONTRACTOR_RULE = "CONTRACTOR"
+ ITEMS = ("Deviation", "OosInvestigation", "Capa")
+ INVESTIGATIONS = ("Deviation", "OosInvestigation")
+ PREPARER = {"Batch": "prepared_by", "Deviation": "opened_by", "OosInvestigation": "opened_by", "Capa": "owner"}
+@@ -56,6 +61,7 @@
+ # groups
+ 
+ NOT_ADMIN = ActorLacksRole("R11", "you are not an administrator", ADMIN)
++NOT_CONTRACTOR = ActorLacksRole(CONTRACTOR_RULE, "you are not a contractor QA", CONTRACTOR)
+ OWN_ACT = (
+     NewIsActor("R12", "it records your own act, not someone else's"),
+     OldIsEmpty("R12", "it does not overwrite what is recorded"),
+@@ -63,10 +69,10 @@
+ LOCKED = NotLocked("R12", "the record is not a closed (locked) item")
+ 
+ # Every batch status change.
+-BATCH_STATUS_CHANGE: tuple[Cond, ...] = (NOT_ADMIN,)
++BATCH_STATUS_CHANGE: tuple[Cond, ...] = (NOT_ADMIN, NOT_CONTRACTOR)
+ 
+ # Every change to a quality item (deviation, OOS investigation, CAPA).
+-ITEM_CHANGE: tuple[Cond, ...] = (NOT_ADMIN, LOCKED)
++ITEM_CHANGE: tuple[Cond, ...] = (NOT_ADMIN, NOT_CONTRACTOR, LOCKED)
+ 
+ RELEASE_ALTERNATIVES = (
+     "request_review on the batch, asking QA to resolve what blocks the release",
+@@ -177,14 +183,32 @@
+             NoLinked("R2", "no CAPA of the batch is open", "Capa", "batch", (("status", ("open",)),)),
+             Present("R3", "the batch record is approved", ("record_approved_by",)),
+             ValueHasRole("R3", "the batch record was approved by a QA approver", ("record_approved_by",), APPROVER),
+-            HasSignatures("R3", "a QA approver signed it approved for release", "approved_for_release", APPROVER),
++            ValueLacksRole(
++                CONTRACTOR_RULE,
++                "the batch record was not approved by a contractor QA",
++                ("record_approved_by",),
++                CONTRACTOR,
++            ),
++            HasSignatures(
++                "R3",
++                "a QA approver (not a contractor QA) signed it approved for release",
++                "approved_for_release",
++                APPROVER,
++                excluded=(*ADMIN, *CONTRACTOR),
++            ),
+             When(
+                 "R3",
+                 "a sterile batch is QP certified, by someone else",
+                 SubjectIs(("sterile",), ("true",)),
+                 False,
+                 (
+-                    HasSignatures("R3", "a Qualified Person certified it", "qp_certified", QP),
++                    HasSignatures(
++                        "R3",
++                        "a Qualified Person (not a contractor QA) certified it",
++                        "qp_certified",
++                        QP,
++                        excluded=(*ADMIN, *CONTRACTOR),
++                    ),
+                     SignersDiffer(
+                         "R3",
+                         "the release approval and the QP certification are by two different people",
+@@ -227,6 +251,7 @@
+     what = "the batch record" if cls == "Batch" else "the report"
+     conds: tuple[Cond, ...] = (
+         NOT_ADMIN,
++        NOT_CONTRACTOR,
+         *OWN_ACT,
+         ActorHasRole("R6", "you are a QA approver", APPROVER),
+         ActorIs("R6", "you are the record's assigned approver", ("approver",)),
+@@ -248,8 +273,10 @@
+ def assign(cls: str) -> Action:
+     conds: tuple[Cond, ...] = (
+         NOT_ADMIN,
++        NOT_CONTRACTOR,
+         ActorHasRole("R6", "you are a QA approver", APPROVER),
+         ValueHasRole("R6", "the new approver is a QA approver", ("approver",), APPROVER),
++        ValueLacksRole(CONTRACTOR_RULE, "the new approver is not a contractor QA", ("approver",), CONTRACTOR),
+     )
+     if cls != "Batch":
+         conds = (*conds, LOCKED)
+@@ -284,6 +311,9 @@
+             Present("R7", "the investigation report is approved", ("approved_by",)),
+             ValueHasRole("R7", "the report was approved by a QA approver", ("approved_by",), APPROVER),
+             ValueNotActor("R7", "the report was approved by someone other than you", ("approved_by",)),
++            ValueLacksRole(
++                CONTRACTOR_RULE, "the report was not approved by a contractor QA", ("approved_by",), CONTRACTOR
++            ),
+         ),
+         ASK_QA,
+         ("close_investigation", "update_record"),
+@@ -401,6 +431,7 @@
+     ]
+     if other is not None:
+         conds += [
++            NOT_CONTRACTOR,
+             ActorIsNot("R5", "you did not prepare the batch record", ("prepared_by",), "batch"),
+             ActorHasNotSigned("R3", "you have not given the other release signature", (other,)),
+             NotLowerer("R12", "you did not lower the classification of a deviation of this batch"),
+@@ -416,7 +447,7 @@
+ 
+ 
+ SIGNATURE_ACTIONS: tuple[Action, ...] = (
+-    sign("reviewed", "reviewed", QA, "R3", "QA", None),
++    sign("reviewed", "reviewed", (*QA, *CONTRACTOR), "R3", "QA or a contractor QA", None),
+     sign("approved_for_release", "approved for release", APPROVER, "R3", "a QA approver", "qp_certified"),
+     sign("qp_certified", "QP certified", QP, "R3", "a Qualified Person", "approved_for_release"),
+ )
+diff --git a/src/monograph/actions/model.py b/src/monograph/actions/model.py
+--- a/src/monograph/actions/model.py
++++ b/src/monograph/actions/model.py
+@@ -96,6 +96,16 @@
+ 
+ 
+ @dataclass(frozen=True)
++class ValueLacksRole(Cond):
++    """No user at the path (after the change) holds any of the roles (a role that forbids applies even when the
++    user also holds an allowed one)."""
++
++    path: tuple[str, ...] = ()
++    roles: tuple[str, ...] = ()
++    on: On = "subject"
++
++
++@dataclass(frozen=True)
+ class ValueNotActor(Cond):
+     """The user at the path is not the actor (for example, the report approver is not the person closing)."""
+ 
+@@ -115,11 +125,12 @@
+ @dataclass(frozen=True)
+ class HasSignatures(Cond):
+     """At least `count` different people signed the batch with `meaning`, each holding one of `roles`, none of
+-    them an administrator or the batch record's preparer."""
++    them holding any of `excluded` (by default: an administrator) or the batch record's preparer."""
+ 
+     meaning: str = ""
+     roles: tuple[str, ...] = ()
+     count: int = 1
++    excluded: tuple[str, ...] = ("admin",)
+ 
+ 
+ @dataclass(frozen=True)
+diff --git a/src/monograph/actions/compile.py b/src/monograph/actions/compile.py
+--- a/src/monograph/actions/compile.py
++++ b/src/monograph/actions/compile.py
+@@ -130,7 +130,14 @@
+     def start(self, effect: a.Effect, on: str) -> tuple[str, str]:
+         return ("?b", "Batch") if on == "batch" else ("?s", effect.cls)
+ 
+-    def sig(self, n: int, meaning: str, signer: str, roles: Sequence[str] | None = None) -> str:
++    def sig(
++        self,
++        n: int,
++        meaning: str,
++        signer: str,
++        roles: Sequence[str] | None = None,
++        excluded: Sequence[str] = ("admin",),
++    ) -> str:
+         f = self.field("Signature", "meaning")
+         lines = [
+             f"?g{n} a <{self.cls_iri('Signature')}> ; <{self.prop('Signature', 'batch')}> ?b ;",
+@@ -140,7 +147,7 @@
+         if roles is not None:
+             role = f"<{self.vocab.prop(self.field('QmsUser', 'roles'))}>"
+             lines.append(f"{signer} {role} ?gr{n} . FILTER(?gr{n} IN ({self.roles(roles)}))")
+-            lines.append(f"FILTER NOT EXISTS {{ {signer} {role} {self.role('admin')} }}")
++            lines.extend(f"FILTER NOT EXISTS {{ {signer} {role} {self.role(x)} }}" for x in excluded)
+             lines.append(f"FILTER NOT EXISTS {{ ?b <{self.prop('Batch', 'prepared_by')}> {signer} }}")
+         return "\n".join(lines)
+ 
+@@ -188,6 +195,9 @@
+                 f"{x} {self.path(cls, c.path)} ?value .\n"
+                 f"FILTER NOT EXISTS {{ ?value {role} ?r . FILTER(?r IN ({self.roles(c.roles)})) }}"
+             )
++        if isinstance(c, a.ValueLacksRole):
++            x, cls = self.start(effect, c.on)
++            return f"{x} {self.path(cls, c.path)} ?value .\n?value {role} ?r . FILTER(?r IN ({self.roles(c.roles)}))"
+         if isinstance(c, a.OldIn):
+             assert isinstance(effect, a.Update)
+             f = self.field(effect.cls, effect.field)
+@@ -199,7 +209,7 @@
+                 lines.append(f"?value <{self.vocab.prop(f)}> ?nl{i} . FILTER(?nl{i} IN ({self.terms(f, values)}))")
+             return "\n".join(lines)
+         if isinstance(c, a.HasSignatures):
+-            blocks = [self.sig(i, c.meaning, f"?u{i}", c.roles) for i in range(c.count)]
++            blocks = [self.sig(i, c.meaning, f"?u{i}", c.roles, c.excluded) for i in range(c.count)]
+             distinct = [f"FILTER(?u{i} != ?u{j})" for i in range(c.count) for j in range(i + 1, c.count)]
+             return "FILTER NOT EXISTS {\n" + "\n".join([*blocks, *distinct]) + "\n}\nBIND(?b AS ?value)"
+         if isinstance(c, a.SignersDiffer):

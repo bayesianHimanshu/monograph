@@ -15,6 +15,17 @@ everywhere) are measured.
 * Mapping rules: `docs/h6/MAPPING.md`
 * Results (generated from `results/h6/*.jsonl`): `docs/h6/RESULTS.md`
 
+## H8: an action ontology blocks unsafe tool calls
+
+A simulated quality management system (QMS) in Postgres, generated through the H6 pipeline. A QMS agent acts on
+it under one QA policy, through five guards: prompt only; a role allowlist; the policy as code; an action
+ontology checked with SHACL on each effect; and the ontology with feedback. A deterministic drill then makes
+five policy changes to the code and to the ontology.
+
+* Policy: `docs/h8/POLICY.md`
+* Plan and pre-registration: `docs/h8/PLAN.md`, `docs/h8/PREREG.md`
+* Results (generated from `results/h8/*.jsonl`): `docs/h8/RESULTS.md`
+
 ## Commands
 
 ```
