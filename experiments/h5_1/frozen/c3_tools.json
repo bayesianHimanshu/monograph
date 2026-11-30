@@ -1,0 +1,137 @@
+[
+  {
+    "description": "What the log says is true today. Give `entity` (and optionally `attribute`) for that entity's current values; or give `entity_type`, `attribute` and `value` (and no entity) for the entities of that type whose value today is that value, e.g. the deviations whose batch is B-42774.",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "attribute": {
+          "description": "label: version, boxed_warning, contraindications; recall: status, classification; organization: name; batch: status; deviation and oos: status, batch.",
+          "type": "string"
+        },
+        "entity": {
+          "description": "The entity's key, e.g. B-42774, DEV-10234, D-1234-2021, or a set ID.",
+          "type": "string"
+        },
+        "entity_type": {
+          "enum": [
+            "label",
+            "recall",
+            "organization",
+            "batch",
+            "deviation",
+            "oos"
+          ],
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "name": "current"
+  },
+  {
+    "description": "The value an attribute had on a date (valid time), as known now.",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "attribute": {
+          "description": "label: version, boxed_warning, contraindications; recall: status, classification; organization: name; batch: status; deviation and oos: status, batch.",
+          "type": "string"
+        },
+        "date": {
+          "description": "YYYY-MM-DD",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "type": "string"
+        },
+        "entity": {
+          "description": "The entity's key, e.g. B-42774, DEV-10234, D-1234-2021, or a set ID.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "entity",
+        "attribute",
+        "date"
+      ],
+      "type": "object"
+    },
+    "name": "as_of"
+  },
+  {
+    "description": "An attribute's whole timeline as known now, oldest first, with each value's valid interval, and the statements that were taken back (with the correction that took them back).",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "attribute": {
+          "description": "label: version, boxed_warning, contraindications; recall: status, classification; organization: name; batch: status; deviation and oos: status, batch.",
+          "type": "string"
+        },
+        "entity": {
+          "description": "The entity's key, e.g. B-42774, DEV-10234, D-1234-2021, or a set ID.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "entity",
+        "attribute"
+      ],
+      "type": "object"
+    },
+    "name": "history"
+  },
+  {
+    "description": "The values an attribute changed to after a date, in order (one per change).",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "attribute": {
+          "description": "label: version, boxed_warning, contraindications; recall: status, classification; organization: name; batch: status; deviation and oos: status, batch.",
+          "type": "string"
+        },
+        "date": {
+          "description": "YYYY-MM-DD",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "type": "string"
+        },
+        "entity": {
+          "description": "The entity's key, e.g. B-42774, DEV-10234, D-1234-2021, or a set ID.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "entity",
+        "attribute",
+        "date"
+      ],
+      "type": "object"
+    },
+    "name": "changes_since"
+  },
+  {
+    "description": "Who told us an attribute's values (or one value), on which channel, and when we learned it. Only statements still valid are listed.",
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "attribute": {
+          "description": "label: version, boxed_warning, contraindications; recall: status, classification; organization: name; batch: status; deviation and oos: status, batch.",
+          "type": "string"
+        },
+        "entity": {
+          "description": "The entity's key, e.g. B-42774, DEV-10234, D-1234-2021, or a set ID.",
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "entity",
+        "attribute"
+      ],
+      "type": "object"
+    },
+    "name": "provenance"
+  }
+]
