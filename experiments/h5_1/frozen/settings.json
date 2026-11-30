@@ -1,0 +1,36 @@
+{
+  "agent_settings": {
+    "effort": "medium",
+    "max_output_tokens": 40000,
+    "max_tokens": 8000,
+    "max_tool_calls": 12,
+    "max_turns": 16,
+    "refusal_fallbacks": false,
+    "result_char_cap": 20000,
+    "thinking": "adaptive (default; not sent)"
+  },
+  "c1": {
+    "K": 10,
+    "N": 20,
+    "max_repair_rounds": 3,
+    "max_words": 800
+  },
+  "c3": {
+    "recent_turns": 10
+  },
+  "model": "claude-haiku-5-5",
+  "prompt_versions": {
+    "C0": "v1",
+    "C1": "v2",
+    "C2": "v1",
+    "C3": "v2",
+    "C3-oracle": "v2",
+    "base": "v1"
+  },
+  "structured_settings": {
+    "effort": "medium",
+    "max_tokens": 16000,
+    "refusal_fallbacks": false,
+    "thinking": "adaptive (default; not sent)"
+  }
+}

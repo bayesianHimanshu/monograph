@@ -48,13 +48,15 @@ from monograph.validate.agreement import AgreementChecker
 from monograph.validate.pydantic_side import PydanticValidator
 from monograph.validate.shacl_side import ShaclValidator
 
+H5_1_EXTRACTION_SCHEMA_FILE = "monograph.h5_1.extraction.schema.json"
+
 
 def h2_excluded() -> tuple[type[BaseModel], ...]:
     """Classes outside the H2 data: the H4 extraction views of the model (and their embedded values), and the H8
     quality management system."""
-    from monograph.core.models import LabelExtraction
+    from monograph.core.models import AssertionExtraction, ExtractedAssertion, LabelExtraction
 
-    return (LabelExtraction, *h8_classes())
+    return (LabelExtraction, AssertionExtraction, ExtractedAssertion, *h8_classes())
 
 
 def h8_classes() -> tuple[type[BaseModel], ...]:
@@ -62,6 +64,18 @@ def h8_classes() -> tuple[type[BaseModel], ...]:
     from monograph.core import models as m
 
     return (m.QmsUser, m.Batch, m.Deviation, m.OosInvestigation, m.Capa, m.Signature, m.Comment, m.AuditEvent)
+
+
+def h5_1_classes() -> tuple[type[BaseModel], ...]:
+    """H5.1's extraction target (docs/h5_1/PLAN.md), added after H2.1: left out of the H2.1 cells, as H8's are."""
+    from monograph.core.models import AssertionExtraction, ExtractedAssertion
+
+    return (AssertionExtraction, ExtractedAssertion)
+
+
+def cells_dropped() -> tuple[type[BaseModel], ...]:
+    """Classes added after H2.1 ran (H8's, H5.1's): left out of the H2.1 cells, so their artifacts stay as run."""
+    return (*h8_classes(), *h5_1_classes())
 
 
 def build_spec() -> SchemaSpec:
@@ -106,11 +120,15 @@ def artifact_builder(spec: SchemaSpec, vocab: Vocabulary) -> ArtifactBuilder:
             spec, context_vocab(), turtle_writer(context_vocab()), check_pattern, (LabelExtraction,)
         )
         renderers[EXTRACTION_SCHEMA_FILE] = lambda: json_schema.render_extraction(LabelExtraction)
+        if any(c.cls.__name__ == "AssertionExtraction" for c in spec.classes):  # H5.1's extraction target
+            from monograph.core.models import AssertionExtraction
+
+            renderers[H5_1_EXTRACTION_SCHEMA_FILE] = lambda: json_schema.render_extraction(AssertionExtraction)
         renderers[CONTEXT_SHACL_FILE] = context.render
         renderers[AGE_FILE] = AgeProjectionGenerator(spec, h2_excluded()).render
         from monograph.ablation.cells import cell_renderers  # the H2.1 cells, from the same spec
 
-        renderers.update(cell_renderers(spec, check_pattern, h2_excluded(), h8_classes()))
+        renderers.update(cell_renderers(spec, check_pattern, h2_excluded(), cells_dropped()))
         from monograph.gen.warehouse import warehouse_renderers  # the H1 warehouse, from the same spec
 
         renderers.update(warehouse_renderers(spec, h2_excluded()))

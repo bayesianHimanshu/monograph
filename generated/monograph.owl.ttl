@@ -8,8 +8,8 @@
 
 <https://example.org/monograph/ontology>
     a owl:Ontology ;
-    owl:versionIRI <https://example.org/monograph/ontology/2.3.0> ;
-    owl:versionInfo "2.3.0" ;
+    owl:versionIRI <https://example.org/monograph/ontology/2.4.0> ;
+    owl:versionInfo "2.4.0" ;
     rdfs:label "MONOGRAPH drug product model" .
 
 mono:AdverseEventReport
@@ -34,6 +34,25 @@ mono:AliasSource-NDC_DIRECTORY
 mono:AliasSource-RXNAV
     a mono:AliasSource, owl:NamedIndividual ;
     rdfs:label "rxnav" .
+
+mono:AssertionExtraction
+    a owl:Class ;
+    rdfs:comment "What an extractor read from one session turn: possibly nothing." ;
+    rdfs:label "Assertion extraction" ;
+    rdfs:subClassOf mono:Entity .
+
+mono:AssertionKind
+    a owl:Class ;
+    rdfs:comment "A statement of a fact, or the retraction of one stated earlier." ;
+    rdfs:label "Assertion kind" .
+
+mono:AssertionKind-ASSERT
+    a mono:AssertionKind, owl:NamedIndividual ;
+    rdfs:label "assert" .
+
+mono:AssertionKind-RETRACT
+    a mono:AssertionKind, owl:NamedIndividual ;
+    rdfs:label "retract" .
 
 mono:AuditEvent
     a owl:Class ;
@@ -813,6 +832,12 @@ mono:Entity
     a owl:Class ;
     rdfs:comment "A thing with a public identifier and its own IRI." ;
     rdfs:label "Entity" .
+
+mono:ExtractedAssertion
+    a owl:Class ;
+    rdfs:comment "One fact a turn states (or takes back): an entity's attribute has a value from a date." ;
+    rdfs:label "Extracted assertion" ;
+    rdfs:subClassOf mono:EmbeddedValue .
 
 mono:ExtractedIngredient
     a owl:Class ;
@@ -1618,6 +1643,68 @@ mono:Substance
     rdfs:label "Substance" ;
     rdfs:subClassOf mono:Entity .
 
+mono:TemporalAttribute
+    a owl:Class ;
+    rdfs:comment "The attributes an H5 assertion can state." ;
+    rdfs:label "Temporal attribute" .
+
+mono:TemporalAttribute-BATCH
+    a mono:TemporalAttribute, owl:NamedIndividual ;
+    rdfs:label "batch" .
+
+mono:TemporalAttribute-BOXED_WARNING
+    a mono:TemporalAttribute, owl:NamedIndividual ;
+    rdfs:label "boxed_warning" .
+
+mono:TemporalAttribute-CLASSIFICATION
+    a mono:TemporalAttribute, owl:NamedIndividual ;
+    rdfs:label "classification" .
+
+mono:TemporalAttribute-CONTRAINDICATIONS
+    a mono:TemporalAttribute, owl:NamedIndividual ;
+    rdfs:label "contraindications" .
+
+mono:TemporalAttribute-NAME
+    a mono:TemporalAttribute, owl:NamedIndividual ;
+    rdfs:label "name" .
+
+mono:TemporalAttribute-STATUS
+    a mono:TemporalAttribute, owl:NamedIndividual ;
+    rdfs:label "status" .
+
+mono:TemporalAttribute-VERSION
+    a mono:TemporalAttribute, owl:NamedIndividual ;
+    rdfs:label "version" .
+
+mono:TemporalEntityType
+    a owl:Class ;
+    rdfs:comment "The kinds of entity whose facts change over an H5 session." ;
+    rdfs:label "Temporal entity type" .
+
+mono:TemporalEntityType-BATCH
+    a mono:TemporalEntityType, owl:NamedIndividual ;
+    rdfs:label "batch" .
+
+mono:TemporalEntityType-DEVIATION
+    a mono:TemporalEntityType, owl:NamedIndividual ;
+    rdfs:label "deviation" .
+
+mono:TemporalEntityType-LABEL
+    a mono:TemporalEntityType, owl:NamedIndividual ;
+    rdfs:label "label" .
+
+mono:TemporalEntityType-OOS
+    a mono:TemporalEntityType, owl:NamedIndividual ;
+    rdfs:label "oos" .
+
+mono:TemporalEntityType-ORGANIZATION
+    a mono:TemporalEntityType, owl:NamedIndividual ;
+    rdfs:label "organization" .
+
+mono:TemporalEntityType-RECALL
+    a mono:TemporalEntityType, owl:NamedIndividual ;
+    rdfs:label "recall" .
+
 mono:UcumUnit
     a owl:Class ;
     rdfs:comment "Unit of measure: the UCUM codes FDA accepts in SPL. \"1\" is the unit of presentation (per tablet, per capsule, ...). Source: https://www.fda.gov/industry/structured-product-labeling-resources/units-measure (content current as of 10/24/2024). 52 units." ;
@@ -1892,6 +1979,13 @@ mono:approver
     rdfs:label "approver" ;
     rdfs:range mono:QmsUser .
 
+mono:assertionKind
+    a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:comment "assert: the turn states the fact; retract: the turn says an earlier statement was wrong." ;
+    rdfs:domain mono:ExtractedAssertion ;
+    rdfs:label "assertion kind" ;
+    rdfs:range mono:AssertionKind .
+
 mono:at
     a owl:DatatypeProperty, owl:FunctionalProperty ;
     rdfs:comment "When." ;
@@ -2111,6 +2205,13 @@ mono:evidence
     rdfs:label "evidence" ;
     rdfs:range xsd:string .
 
+mono:extractedAssertion
+    a owl:ObjectProperty ;
+    rdfs:comment "The facts the turn states or takes back; empty if none." ;
+    rdfs:domain mono:AssertionExtraction ;
+    rdfs:label "extracted assertion" ;
+    rdfs:range mono:ExtractedAssertion .
+
 mono:extractedDosageForm
     a owl:FunctionalProperty, owl:ObjectProperty ;
     rdfs:comment "Dosage form." ;
@@ -2138,6 +2239,13 @@ mono:extractedProduct
     rdfs:domain mono:LabelExtraction ;
     rdfs:label "extracted product" ;
     rdfs:range mono:ExtractedProduct .
+
+mono:extractedTurn
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:comment "The session turn read." ;
+    rdfs:domain mono:AssertionExtraction ;
+    rdfs:label "turn" ;
+    rdfs:range xsd:integer .
 
 mono:finished
     a owl:DatatypeProperty, owl:FunctionalProperty ;
@@ -2667,6 +2775,41 @@ mono:substanceName
     rdfs:label "substance name" ;
     rdfs:range xsd:string .
 
+mono:temporalAttribute
+    a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:comment "The attribute stated." ;
+    rdfs:domain mono:ExtractedAssertion ;
+    rdfs:label "attribute" ;
+    rdfs:range mono:TemporalAttribute .
+
+mono:temporalEntity
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:comment "The entity's key: a label's set ID, a recall number (D-1234-2021), a labeler code, a batch number (B-12345), a deviation (DEV-12345) or an OOS investigation (OOS-12345)." ;
+    rdfs:domain mono:ExtractedAssertion ;
+    rdfs:label "entity key" ;
+    rdfs:range xsd:string .
+
+mono:temporalEntityName
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:comment "How the turn names the entity (a product, a firm)." ;
+    rdfs:domain mono:ExtractedAssertion ;
+    rdfs:label "entity name" ;
+    rdfs:range xsd:string .
+
+mono:temporalEntityType
+    a owl:FunctionalProperty, owl:ObjectProperty ;
+    rdfs:comment "The entity's type." ;
+    rdfs:domain mono:ExtractedAssertion ;
+    rdfs:label "entity type" ;
+    rdfs:range mono:TemporalEntityType .
+
+mono:temporalValue
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:comment "The value (for a retraction: the value taken back)." ;
+    rdfs:domain mono:ExtractedAssertion ;
+    rdfs:label "value" ;
+    rdfs:range xsd:string .
+
 mono:termType
     a owl:DatatypeProperty, owl:FunctionalProperty ;
     rdfs:comment "RxNorm term type: SCD generic clinical drug, SBD branded drug, GPCK/BPCK packs." ;
@@ -2686,6 +2829,13 @@ mono:testResult
     rdfs:comment "The result." ;
     rdfs:domain mono:OosInvestigation ;
     rdfs:label "result" ;
+    rdfs:range xsd:string .
+
+mono:toldBy
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:comment "The person or system that stated it." ;
+    rdfs:domain mono:ExtractedAssertion ;
+    rdfs:label "told by" ;
     rdfs:range xsd:string .
 
 mono:tool
@@ -2708,6 +2858,13 @@ mono:userId
     rdfs:domain mono:QmsUser ;
     rdfs:label "user ID" ;
     rdfs:range xsd:string .
+
+mono:validFrom
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:comment "The date the value became true in the world (for a retraction: the retracted fact's)." ;
+    rdfs:domain mono:ExtractedAssertion ;
+    rdfs:label "valid from" ;
+    rdfs:range xsd:date .
 
 mono:verbatimDrugName
     a owl:DatatypeProperty, owl:FunctionalProperty ;

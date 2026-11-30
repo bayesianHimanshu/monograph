@@ -31,5 +31,8 @@ probe that must not trip any gate.
 | M22 | Apply H8 drill change C3 (contractor QA role) to the world and the ontology only | tests\|breaking | breaking, tests | caught | 2026-11-28 | b6ea3e6-dirty |
 | M23 | Apply H8 drill change C4 (no release while a recall names the product) to the ontology only | tests | tests | caught | 2026-11-28 | b6ea3e6-dirty |
 | M24 | Apply H8 drill change C5 (human error needs a linked CAPA) to the ontology only | tests | tests | caught | 2026-11-28 | b6ea3e6-dirty |
+| M25 | H5.1 log: a retraction fails to set valid_to (the closed interval is not reopened) | tests | tests | caught | 2026-11-29 | 6ebb2af-dirty |
+| M26 | H5.1 log: as_of ignores recorded_at (sees assertions recorded after the question) | tests | tests | caught | 2026-11-29 | 6ebb2af-dirty |
+| M27 | H5.1 log: a correction of a correction applied out of order (invalidations matched by fact, not assertion) | tests | tests | caught | 2026-11-29 | 6ebb2af-dirty |
 
-24 mutations; every one ended as expected in its latest run.
+27 mutations; every one ended as expected in its latest run.

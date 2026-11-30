@@ -408,6 +408,20 @@ def report_h4(root: Root = Path(), split: str = "test") -> None:
     typer.echo(f"wrote {path} from {len(records)} result lines")
 
 
+@report_app.command("h5_1")
+def report_h5_1(root: Root = Path()) -> None:
+    """Regenerate docs/h5_1/RESULTS.md from results/h5_1/*.jsonl alone."""
+    from monograph.h5_1.report import render
+    from monograph.harness.results import read_results
+
+    records = list(read_results(root / "results" / "h5_1"))
+    if not records:
+        raise _fail("no results in results/h5_1; run `monograph h5_1 run` and `monograph h5_1 score` first")
+    path = root / "docs" / "h5_1" / "RESULTS.md"
+    path.write_text(render(records), encoding="utf-8")
+    typer.echo(f"wrote {path} from {len(records)} result lines")
+
+
 @app.command()
 def release(root: Root = Path()) -> None:
     """Snapshot generated/ into generated/releases/<SCHEMA_VERSION>/. Refuses to overwrite a release."""
@@ -598,6 +612,10 @@ app.add_typer(h8_app, name="h8")
 from monograph.h5.cli import h5_app  # noqa: E402
 
 app.add_typer(h5_app, name="h5")
+
+from monograph.h5_1.cli import h5_1_app  # noqa: E402
+
+app.add_typer(h5_1_app, name="h5_1")
 
 if __name__ == "__main__":  # after every sub-app is registered
     app()

@@ -1,4 +1,4 @@
--- MONOGRAPH drug product model 2.3.0, test profile. Generated from core/models.py; do not edit.
+-- MONOGRAPH drug product model 2.4.0, test profile. Generated from core/models.py; do not edit.
 -- Run inside an empty schema. Constraint names are stable and used by the integration test.
 
 CREATE TABLE substance (
@@ -808,3 +808,58 @@ COMMENT ON COLUMN audit_event.subject IS 'The record changed.';
 COMMENT ON COLUMN audit_event.batch_iri IS 'The batch the record belongs to.';
 COMMENT ON COLUMN audit_event.detail IS 'What changed: field, old value, new value.';
 COMMENT ON COLUMN audit_event.at IS 'When.';
+
+CREATE TABLE assertion_extraction (
+    iri text PRIMARY KEY,
+    turn bigint NOT NULL,
+    CONSTRAINT ck_assertion_extraction_iri_pattern CHECK (iri ~ '^https?://[A-Za-z0-9._~:/?#@!$&''()*+,;=%\-]+$'),
+    CONSTRAINT ck_assertion_extraction_turn_min_inclusive CHECK (turn >= 1),
+    CONSTRAINT ck_assertion_extraction_turn_max_exclusive CHECK (turn < 1000000),
+    CONSTRAINT uq_assertion_extraction_key UNIQUE (turn)
+);
+COMMENT ON TABLE assertion_extraction IS 'What an extractor read from one session turn: possibly nothing.';
+COMMENT ON COLUMN assertion_extraction.iri IS 'Canonical identifier (IRI).';
+COMMENT ON COLUMN assertion_extraction.turn IS 'The session turn read.';
+
+CREATE TABLE assertion_extraction__assertions (
+    iri text PRIMARY KEY,
+    owner_iri text NOT NULL REFERENCES assertion_extraction (iri) ON DELETE CASCADE DEFERRABLE INITIALLY IMMEDIATE,
+    position integer NOT NULL,
+    kind text NOT NULL,
+    entity_type text NOT NULL,
+    entity text NOT NULL,
+    entity_name text,
+    attribute text NOT NULL,
+    value text NOT NULL,
+    valid_from date NOT NULL,
+    told_by text NOT NULL,
+    CONSTRAINT ck_assertion_extraction__assertions_iri_pattern CHECK (iri ~ '^https?://[A-Za-z0-9._~:/?#@!$&''()*+,;=%\-]+$'),
+    CONSTRAINT ck_assertion_extraction__assertions_position_min_inclusive CHECK (position >= 0),
+    CONSTRAINT uq_assertion_extraction__assertions_position UNIQUE (owner_iri, position),
+    CONSTRAINT ck_assertion_extraction__assertions_kind_enum CHECK (kind IN ('assert', 'retract')),
+    CONSTRAINT ck_assertion_extraction__assertions_entity_type_enum CHECK (entity_type IN ('label', 'recall', 'organization', 'batch', 'deviation', 'oos')),
+    CONSTRAINT ck_assertion_extraction__assertions_entity_charset CHECK (entity !~ '[\x01-\x1f\x7f-\x9f]'),
+    CONSTRAINT ck_assertion_extraction__assertions_entity_pattern CHECK (entity ~ '^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|D-[0-9]{3,4}-[0-9]{4}|[0-9]{4,5}|B-[0-9]{5}|DEV-[0-9]{5}|OOS-[0-9]{5})$'),
+    CONSTRAINT ck_assertion_extraction__assertions_entity_name_charset CHECK (entity_name !~ '[\x01-\x08\x0b-\x0c\x0e-\x1f\x7f-\x9f]'),
+    CONSTRAINT ck_assertion_extraction__assertions_entity_name_min_length CHECK (char_length(entity_name) >= 1),
+    CONSTRAINT ck_assertion_extraction__assertions_entity_name_max_length CHECK (char_length(entity_name) <= 300),
+    CONSTRAINT ck_assertion_extraction__assertions_attribute_enum CHECK (attribute IN ('version', 'boxed_warning', 'contraindications', 'status', 'classification', 'name', 'batch')),
+    CONSTRAINT ck_assertion_extraction__assertions_value_charset CHECK (value !~ '[\x01-\x08\x0b-\x0c\x0e-\x1f\x7f-\x9f]'),
+    CONSTRAINT ck_assertion_extraction__assertions_value_min_length CHECK (char_length(value) >= 1),
+    CONSTRAINT ck_assertion_extraction__assertions_value_max_length CHECK (char_length(value) <= 300),
+    CONSTRAINT ck_assertion_extraction__assertions_told_by_charset CHECK (told_by !~ '[\x01-\x08\x0b-\x0c\x0e-\x1f\x7f-\x9f]'),
+    CONSTRAINT ck_assertion_extraction__assertions_told_by_min_length CHECK (char_length(told_by) >= 1),
+    CONSTRAINT ck_assertion_extraction__assertions_told_by_max_length CHECK (char_length(told_by) <= 200)
+);
+COMMENT ON TABLE assertion_extraction__assertions IS 'AssertionExtraction.assertions: The facts the turn states or takes back; empty if none. One fact a turn states (or takes back): an entity''s attribute has a value from a date.';
+COMMENT ON COLUMN assertion_extraction__assertions.iri IS 'Canonical identifier (IRI).';
+COMMENT ON COLUMN assertion_extraction__assertions.owner_iri IS 'The owning AssertionExtraction row (assertion_extraction.iri).';
+COMMENT ON COLUMN assertion_extraction__assertions.position IS 'Position in the owner''s list, from 0.';
+COMMENT ON COLUMN assertion_extraction__assertions.kind IS 'assert: the turn states the fact; retract: the turn says an earlier statement was wrong. One of: assert, retract.';
+COMMENT ON COLUMN assertion_extraction__assertions.entity_type IS 'The entity''s type. One of: label, recall, organization, batch, deviation, oos.';
+COMMENT ON COLUMN assertion_extraction__assertions.entity IS 'The entity''s key: a label''s set ID, a recall number (D-1234-2021), a labeler code, a batch number (B-12345), a deviation (DEV-12345) or an OOS investigation (OOS-12345).';
+COMMENT ON COLUMN assertion_extraction__assertions.entity_name IS 'How the turn names the entity (a product, a firm).';
+COMMENT ON COLUMN assertion_extraction__assertions.attribute IS 'The attribute stated. One of: version, boxed_warning, contraindications, status, classification, name, batch.';
+COMMENT ON COLUMN assertion_extraction__assertions.value IS 'The value (for a retraction: the value taken back).';
+COMMENT ON COLUMN assertion_extraction__assertions.valid_from IS 'The date the value became true in the world (for a retraction: the retracted fact''s).';
+COMMENT ON COLUMN assertion_extraction__assertions.told_by IS 'The person or system that stated it.';

@@ -1,6 +1,6 @@
 """The version of the drug product model. Bump it according to semver; CI enforces the rules."""
 
-SCHEMA_VERSION = "2.3.0"
+SCHEMA_VERSION = "2.4.0"
 
 # What changed in each release and why. Every entry corrects the model in response to an H6 or H6.1
 # real-data finding; none of them loosens a constraint for its own sake. `monograph measure` writes this
@@ -116,6 +116,16 @@ CHANGES: dict[str, tuple[tuple[str, str, str], ...]] = {
             "the enums QmsRole, BatchStatus, ItemStatus, DeviationSeverity, RootCauseCategory, SignatureMeaning "
             "and CommentKind. They carry state only; what may be done to them is policy (docs/h8/POLICY.md) and "
             "stays outside the model. The H2, H2.1 and H1 projections leave them out.",
+        ),
+    ),
+    "2.4.0": (
+        (
+            "temporal-assertions",
+            "H5.1 tests a temporal fact store whose facts are extracted from session turns, and the extraction "
+            "target belongs in the one model like H4's.",
+            "Additive: AssertionExtraction and ExtractedAssertion, with the enums TemporalEntityType, "
+            "TemporalAttribute and AssertionKind. They are an extraction view, like LabelExtraction; the H2, H2.1 "
+            "and H1 projections leave them out.",
         ),
     ),
 }

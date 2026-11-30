@@ -85,6 +85,33 @@ shape:AdverseEventReport-sourceSystem
     sh:name "source system" ;
     sh:path mono:sourceSystem .
 
+shape:AssertionExtraction
+    a sh:NodeShape ;
+    rdfs:label "Assertion extraction" ;
+    sh:closed "true"^^xsd:boolean ;
+    sh:ignoredProperties ( rdf:type ) ;
+    sh:property shape:AssertionExtraction-extractedAssertion, shape:AssertionExtraction-extractedTurn ;
+    sh:targetClass mono:AssertionExtraction .
+
+shape:AssertionExtraction-extractedAssertion
+    a sh:PropertyShape ;
+    sh:class mono:ExtractedAssertion ;
+    sh:maxCount "50"^^xsd:integer ;
+    sh:name "extracted assertion" ;
+    sh:node shape:ExtractedAssertion ;
+    sh:nodeKind sh:IRI ;
+    sh:path mono:extractedAssertion .
+
+shape:AssertionExtraction-extractedTurn
+    a sh:PropertyShape ;
+    sh:datatype xsd:integer ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:maxExclusive "1000000"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:minInclusive "1"^^xsd:integer ;
+    sh:name "turn" ;
+    sh:path mono:extractedTurn .
+
 shape:AuditEvent
     a sh:NodeShape ;
     rdfs:label "Audit event" ;
@@ -852,6 +879,97 @@ shape:Entity
     a sh:NodeShape ;
     rdfs:label "Entity" ;
     sh:targetClass mono:Entity .
+
+shape:ExtractedAssertion
+    a sh:NodeShape ;
+    rdfs:label "Extracted assertion" ;
+    sh:closed "true"^^xsd:boolean ;
+    sh:ignoredProperties ( rdf:type ) ;
+    sh:property shape:ExtractedAssertion-assertionKind, shape:ExtractedAssertion-temporalAttribute, shape:ExtractedAssertion-temporalEntity, shape:ExtractedAssertion-temporalEntityName, shape:ExtractedAssertion-temporalEntityType, shape:ExtractedAssertion-temporalValue, shape:ExtractedAssertion-toldBy, shape:ExtractedAssertion-validFrom ;
+    sh:targetClass mono:ExtractedAssertion .
+
+shape:ExtractedAssertion-assertionKind
+    a sh:PropertyShape ;
+    sh:in ( mono:AssertionKind-ASSERT mono:AssertionKind-RETRACT ) ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:name "assertion kind" ;
+    sh:path mono:assertionKind .
+
+shape:ExtractedAssertion-temporalAttribute
+    a sh:PropertyShape ;
+    sh:in ( mono:TemporalAttribute-VERSION mono:TemporalAttribute-BOXED_WARNING mono:TemporalAttribute-CONTRAINDICATIONS mono:TemporalAttribute-STATUS mono:TemporalAttribute-CLASSIFICATION mono:TemporalAttribute-NAME mono:TemporalAttribute-BATCH ) ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:name "attribute" ;
+    sh:path mono:temporalAttribute .
+
+shape:ExtractedAssertion-temporalEntity
+    a sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:maxLength "36"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:name "entity key" ;
+    sh:not [
+        sh:pattern "[\u0000-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:temporalEntity ;
+    sh:pattern "^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|D-[0-9]{3,4}-[0-9]{4}|[0-9]{4,5}|B-[0-9]{5}|DEV-[0-9]{5}|OOS-[0-9]{5})$" .
+
+shape:ExtractedAssertion-temporalEntityName
+    a sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:maxLength "300"^^xsd:integer ;
+    sh:minLength "1"^^xsd:integer ;
+    sh:name "entity name" ;
+    sh:not [
+        sh:pattern "[\u0000-\u0008\u000B-\u000C\u000E-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:temporalEntityName .
+
+shape:ExtractedAssertion-temporalEntityType
+    a sh:PropertyShape ;
+    sh:in ( mono:TemporalEntityType-LABEL mono:TemporalEntityType-RECALL mono:TemporalEntityType-ORGANIZATION mono:TemporalEntityType-BATCH mono:TemporalEntityType-DEVIATION mono:TemporalEntityType-OOS ) ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:name "entity type" ;
+    sh:path mono:temporalEntityType .
+
+shape:ExtractedAssertion-temporalValue
+    a sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:maxLength "300"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:minLength "1"^^xsd:integer ;
+    sh:name "value" ;
+    sh:not [
+        sh:pattern "[\u0000-\u0008\u000B-\u000C\u000E-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:temporalValue .
+
+shape:ExtractedAssertion-toldBy
+    a sh:PropertyShape ;
+    sh:datatype xsd:string ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:maxLength "200"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:minLength "1"^^xsd:integer ;
+    sh:name "told by" ;
+    sh:not [
+        sh:pattern "[\u0000-\u0008\u000B-\u000C\u000E-\u001F\u007F-\u009F]"
+    ] ;
+    sh:path mono:toldBy .
+
+shape:ExtractedAssertion-validFrom
+    a sh:PropertyShape ;
+    sh:datatype xsd:date ;
+    sh:maxCount "1"^^xsd:integer ;
+    sh:minCount "1"^^xsd:integer ;
+    sh:name "valid from" ;
+    sh:path mono:validFrom .
 
 shape:ExtractedIngredient
     a sh:NodeShape ;
