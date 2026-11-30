@@ -26,11 +26,13 @@ if TYPE_CHECKING:
     from monograph.h5.run import Config, MemoryFactory
 
 
-def configs() -> list[Config]:
+def configs(split: str = "dev") -> list[Config]:
+    """The pre-registered configurations of a split. Sonnet runs C0 and C3 at L2 on dev only: its test estimate
+    took the total past USD 40 and test is Haiku only (docs/h5_1/DEVIATIONS.md, 2026-11-30)."""
     from monograph.h5.run import HAIKU, SONNET, Config
 
     out = [Config(HAIKU, a, length) for length in ("L1", "L2") for a in ("C0", "C1", "C3", "C3-oracle")]
-    return out + [Config(SONNET, a, "L2") for a in ("C0", "C3")]
+    return out if split == "test" else out + [Config(SONNET, a, "L2") for a in ("C0", "C3")]
 
 
 def admin_dsn() -> str:
@@ -106,7 +108,7 @@ def _run(
     from monograph.qa.run import Writer
 
     config = Config(model, arm, length)
-    if config not in configs() or split not in SPLITS:
+    if split not in SPLITS or config not in configs(split):
         raise typer.BadParameter(f"{model} {arm} {length} {split} is not a pre-registered configuration")
     clean = wiring.require_clean_tree(root) if split == "test" else None
     if split == "test":
@@ -270,7 +272,7 @@ def estimate_cmd(split: Annotated[str, typer.Option(help="dev or test")] = "test
     qs = [q for q in data.questions(root) if q["split"] == split]
     total = Decimal(0)
     by_model: dict[str, Decimal] = {}
-    for config in configs():
+    for config in configs(split):
         ids = [s.id for s in all_scripts if s.split == split]
         if split == "dev" and config.model == SONNET:
             ids = list(SONNET_DEV_SCRIPTS)
@@ -305,3 +307,25 @@ def estimate_cmd(split: Annotated[str, typer.Option(help="dev or test")] = "test
     for model, usd in by_model.items():
         typer.echo(f"{model}: USD {usd:.2f}")
     typer.echo(f"{split} total: USD {total:.2f} ({counter.calls} token-counting calls)")
+
+
+@h5_1_app.command("prereg")
+def prereg_cmd(root: Root = Path()) -> None:
+    """Write docs/h5_1/PREREG.md and the pins under experiments/h5_1/frozen/, once, from a clean tree after dev."""
+    from monograph.h5 import data
+    from monograph.h5_1 import pins, prereg
+    from monograph.harness.results import read_results
+
+    path = root / pins.PREREG
+    if path.exists():
+        typer.echo(f"refusing: {path} exists; a PREREG is never rewritten (log a deviation instead)", err=True)
+        raise typer.Exit(1)
+    wiring.require_clean_tree(root)
+    records = list(read_results(root / "results" / "h5_1"))
+    if not any(r["details"].get("split") == "dev" for r in records):
+        typer.echo("refusing: no dev results; the ceiling marks come from dev", err=True)
+        raise typer.Exit(1)
+    settings = prereg.settings_snapshot()
+    hashes = pins.write_pins(root, prereg.extra_pins(settings))
+    path.write_text(prereg.render(records, data.questions(root), hashes, settings), encoding="utf-8")
+    typer.echo(f"wrote {path} with {len(hashes)} pins under {pins.FROZEN}")

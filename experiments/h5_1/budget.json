@@ -1,0 +1,6 @@
+{
+  "test": {
+    "cap_usd": "40.00",
+    "approved": "Himanshu, 2026-11-30: H5.1 test, Haiku only (C0, C1, C3, C3-oracle at L1 and L2, 9 sessions, 270 questions per configuration); docs/h5_1/DEVIATIONS.md. Estimate measured from dev before the runs: USD 34.72."
+  }
+}

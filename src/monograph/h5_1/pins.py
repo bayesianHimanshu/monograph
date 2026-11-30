@@ -23,7 +23,8 @@ PREREG = Path("docs/h5_1/PREREG.md")
 FIXTURES: tuple[Path, ...] = (data.WORLD, data.FILLER, data.STREAM, data.QUESTIONS, data.SESSIONS)
 GENERATED: tuple[str, ...] = (wiring.H5_1_EXTRACTION_SCHEMA_FILE, "monograph.shapes.ttl")
 
-# Code that executes in a run, pinned under frozen/code/ (the same relative path).
+# Code that executes in a run or decides its verdict, and the prompt files it reads, pinned under frozen/code/
+# (the same relative path).
 CODE: tuple[str, ...] = (
     "src/monograph/agent/budget.py",
     "src/monograph/agent/llm.py",
@@ -38,10 +39,17 @@ CODE: tuple[str, ...] = (
     "src/monograph/h5_1/cli.py",
     "src/monograph/h5_1/cost.py",
     "src/monograph/h5_1/pins.py",
+    "src/monograph/h5_1/report.py",
+    "src/monograph/h5_1/score.py",
     "src/monograph/memory/answer.py",
     "src/monograph/memory/c0.py",
     "src/monograph/memory/c1.py",
     "src/monograph/memory/c3.py",
+    "src/monograph/memory/prompts/arm_C0_v1.md",
+    "src/monograph/memory/prompts/arm_C1_v2.md",
+    "src/monograph/memory/prompts/arm_C3_v2.md",
+    "src/monograph/memory/prompts/base_v1.md",
+    "src/monograph/memory/prompts/summarize_v1.md",
     "src/monograph/sessions/generate.py",
     "src/monograph/sessions/templates.py",
     "src/monograph/temporal/events.py",
@@ -49,6 +57,7 @@ CODE: tuple[str, ...] = (
     "src/monograph/temporal/gold.py",
     "src/monograph/temporal/ingest.py",
     "src/monograph/temporal/log.py",
+    "src/monograph/temporal/prompts/extract_v1.md",
     "src/monograph/temporal/query.py",
     "src/monograph/temporal/questions.py",
     "src/monograph/temporal/stream.py",
